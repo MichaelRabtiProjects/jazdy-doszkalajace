@@ -102,6 +102,8 @@ function jazda(nadpisz = {}) {
   return {
     data: '2026-10-22', start_min: 840, koniec_min: 960, miejsce: 'ferio', jezyk: 'pl', doplata_h: 0,
     imie: 'Anna Kowalska', email: 'anna@example.com', telefon: '600100200', kwota_zadatku: 80, kod_rezerwacji: 'JD-2210-14',
+    // zapis sprzed podwyżki — stawka 160 zł/h (testy/stawka.test.mjs)
+    utworzono_o: '2026-10-20 10:00:00',
     ...nadpisz,
   };
 }

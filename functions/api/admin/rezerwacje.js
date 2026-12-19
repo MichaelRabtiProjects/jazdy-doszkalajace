@@ -23,6 +23,7 @@ import { wyslijEmail } from '../../../lib/email.js';
 import { mailPotwierdzonaDoKursanta, mailOdrzuconaDoKursanta, mailWstepnaDoKursanta } from '../../../lib/maile.js';
 import { dataPL, dodajDni } from '../../../lib/czas.js';
 import { wyslijPrzypomnienia } from '../../../lib/przypomnienia.js';
+import { stawkaZaGodzine } from '../../../lib/dostepnosc.js';
 import { json, blad, wymagajBazy } from '../../../lib/http.js';
 
 const ZAJMUJACE = ['wstepna', 'potwierdzona', 'oczekuje', 'oplacone'];
@@ -45,7 +46,8 @@ export async function onRequestGet({ request, env }) {
       .bind(od)
       .all();
     const miejsca = MIEJSCA.map((m) => ({ id: m.id, nazwa: m.nazwa, wawer: m.wawer }));
-    return json({ dzisiaj: dataPL(), rezerwacje: results, miejsca });
+    const rezerwacje = results.map((r) => ({ ...r, stawka_h: stawkaZaGodzine(r.utworzono_o) }));
+    return json({ dzisiaj: dataPL(), rezerwacje, miejsca });
   } catch (err) {
     console.error('Błąd GET /api/admin/rezerwacje:', err);
     return blad('Nie udało się wczytać rezerwacji.', 500);

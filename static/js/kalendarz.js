@@ -720,8 +720,10 @@
     var start = P.minuty(F.elements.start.value);
     var koniec = P.minuty(F.elements.koniec.value);
     var min = koniec - start;
-    var stawka = 160 + Number(F.elements.doplata_h.value || 0);
-    $('nowa-cena').textContent = min > 0
+    // Formularz dodaje nową jazdę, więc liczy się stawka obowiązująca teraz
+    var baza = (K.dane && K.dane.stawka_godzinowa) || 0;
+    var stawka = baza + Number(F.elements.doplata_h.value || 0);
+    $('nowa-cena').textContent = min > 0 && baza
       ? 'Cena: ' + dlugoscTekst(min) + ' × ' + stawka + ' zł/h = ' + Math.round((min / 60) * stawka) + ' zł'
       : '';
   }

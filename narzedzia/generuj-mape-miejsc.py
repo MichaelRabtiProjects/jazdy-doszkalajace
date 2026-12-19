@@ -48,7 +48,7 @@ KADRY = [
     ('-telefon', 60, 1 / 1.15, [1100]),   # trochę wyższy niż szeroki: nad i pod pinezkami mieści się dymek
 ]
 
-# typ: 'gratis' = dojazd bezpłatny (160 zł/h), 'uzgodnienie' = 175 zł/h.
+# typ: 'gratis' = dojazd bezpłatny (170 zł/h), 'uzgodnienie' = 185 zł/h.
 # Te same miejsca (i współrzędne) są w lib/miejsca.js — grafik rezerwacji.
 MIEJSCA = [
     ('bedzinska-km-park', 'Będzińska / K&M Park', 52.18149683839272, 21.190286834215232, 'gratis'),
@@ -135,10 +135,10 @@ def main():
 
     # KML do Moich Map Google (Importuj -> ten plik). Kolory w KML: aabbggrr.
     style = {
-        'gratis': ('ff589d0f', '160 zł/h — dojazd bezpłatny, niezależnie od dnia tygodnia'),
-        'uzgodnienie': ('ff007cf5', '175 zł/h (dopłata 15 zł/h za dojazd) — do uzgodnienia: WhatsApp, SMS bądź telefon 690 360 164. Gdy tego dnia i tak jestem w pobliżu — 160 zł/h.'),
+        'gratis': ('ff589d0f', '170 zł/h — dojazd bezpłatny, niezależnie od dnia tygodnia'),
+        'uzgodnienie': ('ff007cf5', '185 zł/h (dopłata 15 zł/h za dojazd) — do uzgodnienia: WhatsApp, SMS bądź telefon 690 360 164. Gdy tego dnia i tak jestem w pobliżu — 170 zł/h.'),
     }
-    cena = {'gratis': '160 zł/h', 'uzgodnienie': '175 zł/h'}
+    cena = {'gratis': '170 zł/h', 'uzgodnienie': '185 zł/h'}
     # Nazwy, „co jest obok” i przystanki — te same co w dymkach na stronie
     # (narzedzia/miejsca-opisy.json, w tej samej kolejności co MIEJSCA).
     with open(os.path.join('narzedzia', 'miejsca-opisy.json'), encoding='utf-8') as f:

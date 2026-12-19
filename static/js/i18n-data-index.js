@@ -9,11 +9,11 @@ window.I18N = {
   '__tytul': 'Driving Lessons in English, Warsaw (Wawer) – Refresher Lessons | LajtELka',
   '__opis':
     'Refresher driving lessons (category B) in Warsaw – Wawer, Mokotów and nearby – also in ' +
-    'English. Get back behind the wheel after a break or practise WORD exam routes. 160 zł/h. ' +
+    'English. Get back behind the wheel after a break or practise WORD exam routes. 170 zł/h. ' +
     'Call: +48 690 360 164.',
   '__og-opis':
     'Refresher driving lessons in Warsaw, also in English. Getting back behind the wheel after a ' +
-    'break and WORD exam route practice. 160 zł/h. Call: +48 690 360 164.',
+    'break and WORD exam route practice. 170 zł/h. Call: +48 690 360 164.',
 
   /* --- Nawigacja --- */
   'nav-oferta': 'Offer',
@@ -173,7 +173,7 @@ window.I18N = {
   'cennik-za-godzine': 'per hour',
   'cennik-pakiet-badge': 'Package',
   'cennik-pakiet-godzin': '10 hours',
-  'cennik-pakiet-note': '150 zł/h — 10 zł cheaper per hour',
+  'cennik-pakiet-note': '160 zł/h — 10 zł cheaper per hour',
   'cennik-kurs-badge': 'Babska Autoszkoła',
   'cennik-kurs-nazwa': 'Category B course',
   'cennik-kurs-note':
@@ -320,11 +320,11 @@ window.I18N = {
   'mapa-wroc': 'Previous view',
   'mapa-nota': 'the Google map loads only after you click “Zoom in” — Google may then set its own cookies.',
   'mapy-atrybucja': 'Satellite imagery and labels:',
-  'mapa-legenda-1': '160 zł/h — free travel, any day',
-  'mapa-legenda-2': '175 zł/h — to be agreed: WhatsApp, SMS or a phone call (160 zł/h if I’m already nearby that day)',
+  'mapa-legenda-1': '170 zł/h — free travel, any day',
+  'mapa-legenda-2': '185 zł/h — to be agreed: WhatsApp, SMS or a phone call (170 zł/h if I’m already nearby that day)',
   'mapa-dymek-zamknij': 'Close',
-  'miejsce-gratis': 'Free travel · 160 zł/h',
-  'miejsce-uzg': 'To be agreed · 175 zł/h',
+  'miejsce-gratis': 'Free travel · 170 zł/h',
+  'miejsce-uzg': 'To be agreed · 185 zł/h',
   'miejsce-trasa': 'Public transport',
   'mo-1': 'K&amp;M Park Radość shopping centre, ul. Patriotów 193',
   'md-1': 'SKM/KM train: Warszawa Radość — 1 min on foot · buses: PKP Radość, Tomaszowska — 1–2 min',
@@ -365,8 +365,8 @@ window.I18N = {
   'faq-title': 'Frequently asked questions',
   'faq-1-q': 'How much does a refresher lesson cost?',
   'faq-1-a':
-    '<p>160 zł per hour: 2 hours is 320 zł, 3 hours – 480 zł, 4 hours – 640 zł. A 10-hour package ' +
-    'costs 1500 zł (150 zł/h). At the additional meeting spots I add 15 zł/h for travel — the ' +
+    '<p>170 zł per hour: 2 hours is 340 zł, 3 hours – 510 zł, 4 hours – 680 zł. A 10-hour package ' +
+    'costs 1600 zł (160 zł/h). At the additional meeting spots I add 15 zł/h for travel — the ' +
     'schedule shows the exact price next to every time slot.</p>',
   'faq-2-q': 'How long is one lesson?',
   'faq-2-a':

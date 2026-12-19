@@ -281,7 +281,7 @@
       '<article class="admin-karta rez rez-' + esc(r.status) + '" data-id="' + r.id + '">' +
       '<div class="rez-termin"><strong>' + esc(krotko(r.data)) + '</strong> ' + zakres(r) +
       ' <span class="rez-dl">' + godziny(dl) + '</span></div>' +
-      '<div class="rez-miejsce">' + esc(nazwaMiejsca(r.miejsce)) + ' · <strong>' + (160 + (r.doplata_h || 0)) + ' zł/h</strong>' +
+      '<div class="rez-miejsce">' + esc(nazwaMiejsca(r.miejsce)) + ' · <strong>' + (r.stawka_h + (r.doplata_h || 0)) + ' zł/h</strong>' +
       (r.doplata_h ? ' <span class="znaczek">+' + r.doplata_h + ' zł/h dojazd</span>' : '') + '</div>' +
       '<div class="rez-osoba">' + esc(r.imie) + '</div>' +
       // Rezerwacja z panelu może nie mieć telefonu ani e-maila
@@ -332,8 +332,8 @@
       '<label>Długość <select class="ed-dlugosc">' + opcjeDl + '</select></label>' +
       '<label>Miejsce <select class="ed-miejsce">' + opcjeMiejsc(r.miejsce, true) + '</select></label>' +
       '<label>Dopłata <select class="ed-doplata">' +
-      '<option value="0"' + (!r.doplata_h ? ' selected' : '') + '>brak (160 zł/h)</option>' +
-      '<option value="15"' + (r.doplata_h ? ' selected' : '') + '>+15 zł/h (175 zł/h)</option>' +
+      '<option value="0"' + (!r.doplata_h ? ' selected' : '') + '>brak (' + r.stawka_h + ' zł/h)</option>' +
+      '<option value="15"' + (r.doplata_h ? ' selected' : '') + '>+15 zł/h (' + (r.stawka_h + 15) + ' zł/h)</option>' +
       '</select></label>' +
       '</div>' +
       '<p class="admin-drobne">Możesz ustawić dowolny dzień i godzinę, także z krótszym buforem niż wyliczył grafik — pilnuję tylko, żeby jazdy na siebie nie nachodziły. Kursant nie dostaje automatycznej wiadomości o zmianie, a jeśli przypomnienie już wyszło, nowego nie będzie — daj mu znać sam.</p>' +

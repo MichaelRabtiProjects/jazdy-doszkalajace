@@ -18,7 +18,7 @@
  * /api/admin/grafik (akcja "dzien").
  */
 
-import { otwarteGodziny, przedzialyMinut, blokadyWZakresie, ZYWE_SQL } from '../../../lib/dostepnosc.js';
+import { otwarteGodziny, przedzialyMinut, blokadyWZakresie, ZYWE_SQL, stawkaZaGodzine } from '../../../lib/dostepnosc.js';
 import { utworzBlokade, zmienBlokade, usunBlokade } from '../../../lib/blokady.js';
 import { pierwszeRezerwacje, wszystkieDoPierwszych } from '../../../lib/kursanci.js';
 import { BladRezerwacji } from '../../../lib/rezerwacje.js';
@@ -72,6 +72,7 @@ export async function onRequestGet({ request, env }) {
       teraz: minutyPL(),
       od,
       do: do_,
+      stawka_godzinowa: stawkaZaGodzine(),
       rezerwacje: rezerwacje.results.map((r) => ({ ...r, pierwsza: pierwsze.has(r.id) })),
       blokady,
       dni,
