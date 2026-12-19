@@ -296,6 +296,10 @@ window.I18N = {
   'gal-35-alt': 'Smiling student in the driver’s seat with the instructor beside her — stress-free refresher driving lessons in Warsaw',
   'gal-36': 'A refresher driving lesson in the rain — student with the instructor in Warsaw',
   'gal-36-alt': 'Student wearing glasses and the instructor in the car on a rainy day during a refresher driving lesson in Warsaw',
+  'gal-37': 'Handmade bracelet — a gift from Weronika',
+  'gal-37-alt': 'Handmade bracelet with a stone on a wrist, with an inset photo of the instructor and his student Weronika in the car — a gift after driving lessons in Warsaw',
+  'gal-38': 'Hand embroidery on a hoodie — a gift from Zuzia',
+  'gal-38-alt': 'Black hoodie with a hand-embroidered red dragon on the back, with an inset photo of the instructor and his student Zuzia in the car — a gift after driving lessons in Warsaw',
 
   /* --- Kontakt / Contact --- */
   'kontakt-kicker': 'Book a lesson',
