@@ -230,6 +230,7 @@ window.I18N = {
   'rev-m14': 'Message from student Paweł — passed the exam on the first try',
   'rev-m15': 'Message from student Bartek — passed the exam in pouring rain',
   'rev-m16': 'Student review from the time the instructor worked at Babska Autoszkoła',
+  'rev-m17': 'Message from student Zuzia — passed the driving exam on the first try',
 
   /* --- Galeria / Gallery --- */
   'galeria-kicker': 'Photos & videos',
