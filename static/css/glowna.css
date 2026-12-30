@@ -1704,6 +1704,10 @@ html:not(.js-reveal) .pasek-stery {
 .pojazd .pa { fill: var(--amber); }
 .pojazd .pj { fill: #f4f5f7; }
 .pojazd .pb { fill: #1d6fd1; }
+.pojazd .pk2 { fill: #2a2d33; } /* kamuflaż Leoparda */
+.pojazd .pg { fill: none; } /* gąsienica: taśma i ogniwa, które przesuwa js/main.js */
+.pojazd .pg-tasma { stroke: var(--asphalt); stroke-width: 2; }
+.pojazd .pg-ogniwa { stroke: #565d68; stroke-width: 1.1; stroke-dasharray: 2.5 1.2; }
 
 @media (min-width: 900px) {
   .konwoj {

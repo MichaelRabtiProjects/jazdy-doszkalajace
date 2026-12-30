@@ -382,11 +382,16 @@
   var kolaElki = trasaAuto ? kolaW(trasaAuto.querySelector('svg')) : [];
   var kolaKonwoju = [];
   var konwojDroga = 0;
+  var gasienica = null; // Leopard: ogniwa leżą na ziemi, a czołg po nich jedzie
 
   function wymiaryKonwoju() {
     if (!konwojTor) return;
     kolaKonwoju = [];
-    konwojTor.querySelectorAll('svg').forEach(function (svg) { kolaKonwoju = kolaKonwoju.concat(kolaW(svg)); });
+    konwojTor.querySelectorAll('svg').forEach(function (svg) {
+      kolaKonwoju = kolaKonwoju.concat(kolaW(svg));
+      var ogniwa = svg.querySelector('.pg-ogniwa');
+      if (ogniwa) gasienica = { el: ogniwa, skala: svg.getBoundingClientRect().width / svg.viewBox.baseVal.width || 1 };
+    });
     konwojDroga = Math.max(konwojTor.scrollWidth - konwoj.clientWidth, 0);
   }
 
@@ -423,6 +428,7 @@
       var x = -konwojDroga * (1 - Math.min(Math.max((k - 0.06) / 0.88, 0), 1));
       konwojTor.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
       krec(kolaKonwoju, x);
+      if (gasienica) gasienica.el.style.strokeDashoffset = (x / gasienica.skala).toFixed(1);
     }
   }
   function zaplanuj() {

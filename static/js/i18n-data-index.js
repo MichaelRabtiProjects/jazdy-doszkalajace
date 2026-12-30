@@ -440,6 +440,7 @@ window.I18N = {
   'konwoj-plug': 'Snowplough and gritter',
   'konwoj-solowka': 'Rigid truck with trailer',
   'konwoj-zestaw': 'Articulated lorry',
+  'konwoj-leopard': 'Leopard 2A5 tank (in the army)',
   'konwoj-elka': 'Learner car',
   'lightbox-label': 'Preview',
   'lightbox-close-label': 'Close preview',
