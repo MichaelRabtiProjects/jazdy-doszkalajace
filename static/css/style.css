@@ -57,25 +57,45 @@
 }
 
 /* ==========================================================================
-   Zmienne kolorów — motyw drogowy.
-   Zmiana wartości tutaj zmienia kolor w całej stronie (stąd "zmienne").
+   Zmienne — jedno miejsce na kolory, zaokrąglenia, cienie i tempo ruchu.
+   Zmiana wartości tutaj zmienia całą stronę (stąd „zmienne”).
    ========================================================================== */
 :root {
+  /* Marka */
   --asphalt: #1b1d21;
   --asphalt-2: #26282d;
+  --noc: #101216; /* najciemniejsze tło: hero, ciemne panele, stopka */
   --amber: #f5a300;
-  --amber-dark: #cf8a00;
-  --paper: #f6f4ef;
-  --paper-alt: #ecebe4;
-  --ink: #1f2023;
-  /* Przyciemnione względem pierwotnego #55585f — na beżowym tle sekcji
-     kontrast rośnie z ~5,9:1 do ~7:1, czyli z ledwie zdanego AA na zapas. */
-  --ink-soft: #4a4d53;
+  --amber-jasny: #ffc45c; /* światło: krawędzie i poświaty na ciemnym */
+  --amber-dark: #cf8a00; /* obwódki i najechanie */
+  --amber-tekst: #855600; /* bursztynowy TEKST na jasnym tle (kontrast 6:1) */
+
+  /* Jasne tła */
   --white: #ffffff;
-  --line: #e2e0d8;
+  --paper: #f4f4f1;
+  --paper-alt: #e9e9e4;
+  --line: #dfdfd8;
+
+  /* Tekst */
+  --ink: #1b1d21;
+  --ink-soft: #4b4f56;
+  --na-ciemnym: #c9ccd1;
 
   --font-head: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-body: "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Kształt */
+  --radius-karta: 20px;
+  --radius-panel: clamp(28px, 3.6vw, 48px);
+  --radius-btn: 14px;
+  --cien-karta: 0 1px 2px rgba(27, 29, 33, 0.05), 0 6px 20px rgba(27, 29, 33, 0.06);
+  --cien-karta-hover: 0 2px 4px rgba(27, 29, 33, 0.06), 0 22px 44px rgba(27, 29, 33, 0.15);
+
+  /* Ruch: szybko rusza, miękko hamuje */
+  --hamowanie: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --ruch: 0.28s cubic-bezier(0.2, 0.75, 0.2, 1);
+
+  --naglowek: 66px; /* wysokość przyklejonego nagłówka */
 }
 
 * {
@@ -84,13 +104,37 @@
 
 /* Elementy z klasą ustawiającą "display" ignorowałyby atrybut [hidden]
    (reguła klasy wygrywa z domyślną regułą przeglądarki), a JS chowa nimi
-   nadmiarowe opinie i strzałki lightboxa — stąd jawne nadpisanie. */
+   np. niepasujące opinie — stąd jawne nadpisanie. */
 [hidden] {
   display: none !important;
 }
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Przejście na podstronę: nagłówek stoi w miejscu, treść się przenika.
+   Przeglądarka, która tego nie zna, przechodzi zwyczajnie. */
+@view-transition {
+  navigation: auto;
+}
+
+.site-header {
+  view-transition-name: naglowek;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.32s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 body {
@@ -98,19 +142,21 @@ body {
   font-family: var(--font-body);
   color: var(--ink);
   background: var(--paper);
-  line-height: 1.55;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
 
 img {
   max-width: 100%;
+  height: auto;
   display: block;
 }
 
 .container {
   width: 100%;
-  max-width: 1100px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 clamp(20px, 3vw, 32px);
 }
 
 h1, h2, h3 {
@@ -118,26 +164,40 @@ h1, h2, h3 {
   font-weight: 700;
   line-height: 1.1;
   margin: 0 0 0.5em;
+  text-wrap: balance;
 }
 
 a {
   color: inherit;
 }
 
+:focus-visible {
+  outline: 3px solid var(--amber-dark);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--amber);
+  color: var(--asphalt);
+}
+
 /* Kotwice z menu nie mogą chować się pod przyklejonym nagłówkiem */
 section[id] {
-  scroll-margin-top: 76px;
+  scroll-margin-top: calc(var(--naglowek) - 2px);
 }
 
 /* ==========================================================================
-   Pojawianie się przy przewijaniu (scroll reveal)
-   Klasę "js-reveal" dokłada JS w <head> — bez JS treść jest po prostu
-   od razu widoczna, zamiast zostać niewidoczna na zawsze.
+   Pojawianie się przy przewijaniu
+   Klasę "js-reveal" dokłada skrypt w <head> — bez JavaScriptu treść jest
+   po prostu widoczna, zamiast zostać niewidoczna na zawsze. Kolejność
+   w rzędzie ustawia main.js. Tytuły sekcji wysuwają się zza krawędzi,
+   reszta podjeżdża i nabiera koloru.
    ========================================================================== */
 .js-reveal .reveal {
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  transform: translateY(26px);
+  transition: opacity 0.6s ease-out, transform 0.8s var(--hamowanie);
 }
 
 .js-reveal .reveal.is-visible {
@@ -145,760 +205,574 @@ section[id] {
   transform: none;
 }
 
+/* Tytuł: animacja, nie transition — przycięty element nie zgłasza się jako
+   widoczny (IntersectionObserver), więc do startu jest tylko przezroczysty. */
+.js-reveal .section-title.reveal {
+  transform: none;
+  transition: none;
+}
+
+.js-reveal .section-title.reveal.is-visible {
+  animation: tytul-wjazd 0.9s var(--hamowanie) both;
+}
+
+@keyframes tytul-wjazd {
+  from {
+    clip-path: inset(0 -5% 100% 0);
+    transform: translateY(0.6em);
+  }
+
+  to {
+    clip-path: inset(0 -5% -20% 0);
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .js-reveal .reveal {
+  .js-reveal .reveal,
+  .js-reveal .section-title.reveal {
     opacity: 1;
     transform: none;
     transition: none;
+    animation: none;
   }
 }
 
 /* ==========================================================================
-   Nagłówek — ciemny asfalt, przyklejony do góry
+   Nagłówek — przyklejony do góry. Kolejność na ekranie (logo, menu,
+   przycisk, język) ustawia "order", żeby HTML podstron został ten sam.
    ========================================================================== */
 .site-header {
-  background: var(--asphalt);
-  color: var(--white);
   position: sticky;
   top: 0;
   z-index: 50;
+  background: rgba(16, 18, 22, 0.93);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+  color: var(--white);
   border-bottom: 3px solid var(--amber);
 }
 
 .header-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  height: 64px;
+  gap: 26px;
+  height: calc(var(--naglowek) - 3px);
+}
+
+.header-left {
+  display: contents;
 }
 
 .logo {
+  order: 1;
+  margin-right: auto;
   font-family: var(--font-head);
-  font-size: 1.5rem;
+  font-size: 1.65rem;
   font-weight: 700;
-  text-decoration: none;
+  letter-spacing: 0.01em;
+  line-height: 1;
   color: var(--white);
-  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
+/* Litery „L” i „EL” w nazwie LajtELka — wyróżnione kolorem marki. */
+.logo-l,
 .logo-accent {
   color: var(--amber);
 }
 
-/* Litery „L” i „EL” w nazwie LajtELka — wyróżnione kolorem marki. */
-.logo-l {
-  color: var(--amber);
-}
-
-/* Druga część nazwy („LajtELka – Jazdy doszkalające") — lżejsza i mniejsza,
-   żeby wzrok najpierw łapał samą markę. Bez łamania wiersza, bo logo
-   ma zostać jedną linijką obok hamburgera. */
-.logo {
-  white-space: nowrap;
-}
-
 .logo-sub {
-  font-size: 0.8em;
-  font-weight: 500;
-  opacity: 0.85;
+  font-size: 0.72em;
+  font-weight: 600;
+  color: var(--na-ciemnym);
 }
 
-/* Podpis „Jazdy doszkalające” jest długi: poniżej 980 px dotykał menu,
-   a na telefonie hamburgera. Na tabletach i telefonach zostaje sama marka. */
-@media (max-width: 980px) {
-  .logo-sep,
-  .logo-sub {
-    display: none;
-  }
+.main-nav,
+.header-linki,
+.header-link {
+  order: 2;
 }
 
-/* Najwęższe telefony (320 px): pełna nazwa dotykała hamburgera. */
-@media (max-width: 360px) {
-  .logo {
-    font-size: 1.3rem;
-  }
+.header-cta {
+  order: 3;
 }
 
-/* Grupa: przełącznik języka + logo, razem w lewym rogu nagłówka.
-   Bez tego opakowania dodanie czwartego elementu do .header-inner
-   (które ma justify-content: space-between) rozjechałoby odstępy
-   między WSZYSTKIMI elementami, nie tylko dodałoby nowy po lewej. */
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+.lang-switch {
+  order: 4;
 }
 
-/* Przełącznik języka — dwie flagi obok siebie, zawsze widoczny w rogu
-   nagłówka (nagłówek jest position: sticky, więc to też "lewy górny róg"
-   przy każdym przewinięciu, nie tylko na starcie strony). */
+.nav-toggle {
+  order: 5;
+}
+
+/* Przełącznik języka: zwykłe litery zamiast flag, bo Windows nie pokazuje
+   emotek z flagami. */
 .lang-switch {
   display: flex;
-  gap: 3px;
-  padding: 3px;
-  background: var(--asphalt-2);
-  border-radius: 999px;
   flex-shrink: 0;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .lang-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
+  min-width: 34px;
   height: 30px;
-  padding: 0;
+  padding: 0 7px;
   border: none;
-  border-radius: 50%;
+  border-radius: 7px;
   background: transparent;
-  font-size: 1.05rem;
-  line-height: 1;
+  color: var(--na-ciemnym);
+  font: 600 0.8rem/1 var(--font-body);
+  text-decoration: none;
   cursor: pointer;
-  /* Nieaktywny język jest widoczny, ale wyraźnie przygaszony — to i tak
-     tylko dwie flagi, nie trzeba ich dodatkowo podpisywać. */
-  opacity: 0.45;
-  filter: grayscale(40%);
-  transition: opacity 0.15s ease, filter 0.15s ease, background 0.15s ease;
+  transition: background var(--ruch), color var(--ruch);
 }
 
 .lang-btn:hover {
-  opacity: 0.8;
+  color: var(--white);
 }
 
 .lang-btn.is-active {
-  opacity: 1;
-  filter: none;
-  background: var(--asphalt);
-  box-shadow: inset 0 0 0 1.5px var(--amber-dark);
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--white);
 }
 
-/* Na podstronach tylko po polsku flaga to zwykły link (do /en). */
-a.lang-btn {
-  text-decoration: none;
+.site-header :focus-visible {
+  outline-color: var(--amber);
 }
 
 .main-nav {
   display: flex;
-  gap: 24px;
+  align-items: center;
+  gap: 4px;
 }
 
-.main-nav a {
-  text-decoration: none;
-  color: var(--white);
+.main-nav a,
+.header-link {
+  position: relative;
+  padding: 8px 11px;
+  color: var(--na-ciemnym);
+  font-size: 0.94rem;
   font-weight: 500;
-  font-size: 0.95rem;
-  padding: 4px 2px;
-  border-bottom: 2px solid transparent;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--ruch);
+}
+
+/* Pod aktywną pozycją krótka kreska, jak pas na jezdni */
+.main-nav a::after,
+.header-link::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--amber);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.4s var(--hamowanie);
 }
 
 .main-nav a:hover,
-.main-nav a.is-active {
-  border-color: var(--amber);
-  color: var(--amber);
+.main-nav a.is-active,
+.header-link:hover {
+  color: var(--white);
 }
 
-/* Link do sekcji ALP — celowo wyróżniony ciemnym złotem na stałe, nie
-   dopiero po najechaniu, jak reszta menu. To osobna oferta (instruktor
-   Khaled, zajęcia po angielsku i arabsku), więc ma się odróżniać z listy. */
+.main-nav a:hover::after,
+.main-nav a.is-active::after,
+.header-link:hover::after {
+  transform: none;
+}
+
+/* Link do sekcji ALP — celowo wyróżniony na stałe: to osobna oferta
+   (instruktor Khaled, zajęcia po angielsku i arabsku). */
 .main-nav a.nav-alp {
-  color: var(--amber-dark);
+  color: var(--amber);
   font-weight: 700;
+}
+
+.header-linki {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.site-header .header-cta {
+  min-height: 42px;
+  padding: 8px 18px;
+  border-radius: 11px;
+  font-size: 0.94rem;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+/* Zalogowany kursant ma w menu jeden link więcej i na wąskim ekranie
+   przycisk już się nie mieści */
+@media (max-width: 1020px) {
+  .site-header .header-cta {
+    display: none;
+  }
 }
 
 .nav-toggle {
   display: none;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-  width: 40px;
-  height: 40px;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
   background: none;
   border: none;
   cursor: pointer;
 }
 
 .nav-toggle span {
-  display: block;
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 21px;
   height: 2px;
-  background: var(--white);
   border-radius: 1px;
+  background: var(--white);
+  transition: transform 0.4s var(--hamowanie), opacity 0.2s ease;
 }
 
-/* ==========================================================================
-   Hero — delikatne tło: miękka poświata + blada przerywana linia drogi
-   biegnąca po przekątnej. Czysty CSS, zero plików graficznych.
-   ========================================================================== */
-.hero {
-  position: relative;
-  overflow: hidden;
-  background: var(--asphalt);
-  color: var(--white);
-  padding: 90px 0 100px;
+.nav-toggle span:nth-child(1) {
+  transform: translateY(-7px);
 }
 
-/* Karuzela wypełnia całą sekcję jako tło (tekst stoi na gradiencie nad
-   nią). Tylko do 899px szerokości ekranu — od 900px w górę jest jej
-   całkiem pusto, tak jak było przed dodaniem zdjęć (patrz media query
-   niżej): unika to problemu z pionowymi zdjęciami (881×1176) w bardzo
-   szerokiej, niskiej sekcji na dużym ekranie, gdzie i tak dobrze nie
-   wyglądały. */
-.hero-slajdy {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
+.nav-toggle span:nth-child(3) {
+  transform: translateY(7px);
 }
 
-.hero-slajd {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 30%;
+.nav-toggle[aria-expanded="true"] span:nth-child(1) {
+  transform: rotate(45deg);
+}
+
+.nav-toggle[aria-expanded="true"] span:nth-child(2) {
   opacity: 0;
-  /* 22 zdjęcia, 110 s na pełny cykl = 5 s na zdjęcie. Każde ma tę samą
-     "pulsującą" animację (hero-fade), tylko przesuniętą opóźnieniem
-     o kolejne 5 s — stąd zawsze widać dokładnie jedno, z płynnym
-     przenikaniem między nimi. Przy dodaniu zdjęcia: wydłużyć cykl
-     o 5 s, dopisać nth-child i przeliczyć procenty w hero-fade. */
-  animation: hero-fade 110s ease-in-out infinite;
 }
 
-.hero-slajd:nth-child(1) { animation-delay: 0s; }
-.hero-slajd:nth-child(2) { animation-delay: 5s; }
-.hero-slajd:nth-child(3) { animation-delay: 10s; }
-.hero-slajd:nth-child(4) { animation-delay: 15s; }
-.hero-slajd:nth-child(5) { animation-delay: 20s; }
-.hero-slajd:nth-child(6) { animation-delay: 25s; }
-.hero-slajd:nth-child(7) { animation-delay: 30s; }
-.hero-slajd:nth-child(8) { animation-delay: 35s; }
-.hero-slajd:nth-child(9) { animation-delay: 40s; }
-.hero-slajd:nth-child(10) { animation-delay: 45s; }
-.hero-slajd:nth-child(11) { animation-delay: 50s; }
-.hero-slajd:nth-child(12) { animation-delay: 55s; }
-.hero-slajd:nth-child(13) { animation-delay: 60s; }
-.hero-slajd:nth-child(14) { animation-delay: 65s; }
-.hero-slajd:nth-child(15) { animation-delay: 70s; }
-.hero-slajd:nth-child(16) { animation-delay: 75s; }
-.hero-slajd:nth-child(17) { animation-delay: 80s; }
-.hero-slajd:nth-child(18) { animation-delay: 85s; }
-.hero-slajd:nth-child(19) { animation-delay: 90s; }
-.hero-slajd:nth-child(20) { animation-delay: 95s; }
-.hero-slajd:nth-child(21) { animation-delay: 100s; }
-.hero-slajd:nth-child(22) { animation-delay: 105s; }
-
-/* Przenikanie (fade in/out) trwa 1,8 s w każdą stronę (1,64% ze 110 s).
-   Reszta 5-sekundowego "slotu" zdjęcia (4,55% cyklu) to pełna widoczność. */
-@keyframes hero-fade {
-  0%, 100% { opacity: 0; }
-  1.64% { opacity: 1; }
-  2.91% { opacity: 1; }
-  4.55% { opacity: 0; }
+.nav-toggle[aria-expanded="true"] span:nth-child(3) {
+  transform: rotate(-45deg);
 }
 
-/* Komu przeszkadza ruch na ekranie — bez animacji, samo pierwsze zdjęcie. */
-@media (prefers-reduced-motion: reduce) {
-  .hero-slajd {
-    animation: none;
-    opacity: 0;
-  }
-
-  .hero-slajd:first-child {
-    opacity: 1;
+/* Podpis „Nauka Jazdy” znika, gdy robi się ciasno */
+@media (max-width: 1140px) {
+  .logo-sep,
+  .logo-sub {
+    display: none;
   }
 }
 
-/* Przyciemnienie zdjęć gradientem od góry (tekst stoi na dole sekcji) tak,
-   żeby nagłówek i przyciski zostały czytelne niezależnie od tego, które
-   akurat zdjęcie się przewija. */
-.hero-scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(180deg, rgba(27, 29, 33, 0.78), rgba(27, 29, 33, 0.92));
-  pointer-events: none;
+@media (max-width: 1080px) {
+  .header-inner {
+    gap: 14px;
+  }
+
+  .main-nav a {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .main-nav a::after {
+    left: 8px;
+    right: 8px;
+  }
 }
 
-/* Od 900px szerokości ekranu w górę: całkiem pusto, bez zdjęć — tak jak
-   było, zanim je dodaliśmy. Sam ciemny gradient sekcji. */
-@media (min-width: 900px) {
-  .hero-slajdy,
-  .hero-scrim {
+/* Menu na cały ekran: tablet i telefon */
+@media (max-width: 960px) {
+  .nav-toggle {
+    display: block;
+  }
+
+  .site-header .header-cta {
     display: none;
   }
 
-  .hero {
-    background: linear-gradient(180deg, var(--asphalt) 0%, var(--asphalt-2) 100%);
+  .main-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: calc(100vh - var(--naglowek));
+    height: calc(100dvh - var(--naglowek));
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 14px clamp(20px, 3vw, 32px) calc(28px + env(safe-area-inset-bottom, 0px));
+    background: var(--noc);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.25s ease, visibility 0s 0.25s;
+  }
+
+  .main-nav.is-open {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.25s ease;
+  }
+
+  .main-nav a {
+    display: flex;
+    align-items: center;
+    flex: 0 1 68px;
+    min-height: 48px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--white);
+    font-family: var(--font-head);
+    font-size: 1.9rem;
+    font-weight: 600;
+    line-height: 1.1;
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.4s ease, transform 0.6s var(--hamowanie);
+  }
+
+  .main-nav a::after {
+    left: auto;
+    right: 0;
+    bottom: calc(50% - 2px);
+    width: 46px;
+    height: 4px;
+    background: repeating-linear-gradient(90deg, var(--amber) 0 18px, transparent 18px 28px);
+    transform-origin: 100% 50%;
+  }
+
+  .main-nav.is-open a {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(40ms + var(--i, 0) * 32ms);
+  }
+
+  .main-nav a:nth-child(2) { --i: 1; }
+  .main-nav a:nth-child(3) { --i: 2; }
+  .main-nav a:nth-child(4) { --i: 3; }
+  .main-nav a:nth-child(5) { --i: 4; }
+  .main-nav a:nth-child(6) { --i: 5; }
+  .main-nav a:nth-child(7) { --i: 6; }
+  .main-nav a:nth-child(8) { --i: 7; }
+
+  /* Otwarte menu: strona pod spodem się nie przewija */
+  html.menu-otwarte {
+    overflow: hidden;
   }
 }
 
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: radial-gradient(70% 90% at 78% 15%, rgba(245, 163, 0, 0.10), transparent 60%);
-  pointer-events: none;
+@media (max-width: 400px) {
+  .header-inner {
+    gap: 8px;
+  }
+
+  .logo {
+    font-size: 1.5rem;
+  }
+
+  .header-link {
+    padding-left: 6px;
+    padding-right: 6px;
+    font-size: 0.88rem;
+  }
 }
 
-.hero::after {
-  content: "";
-  position: absolute;
-  left: -15%;
-  right: -15%;
-  top: 62%;
-  height: 5px;
-  z-index: 1;
-  transform: rotate(-11deg);
-  background-image: repeating-linear-gradient(
-    to right,
-    rgba(245, 163, 0, 0.16) 0 52px,
-    transparent 52px 104px
-  );
-  pointer-events: none;
+@media (prefers-reduced-motion: reduce) {
+  .main-nav,
+  .main-nav a,
+  .main-nav a::after,
+  .nav-toggle span {
+    transition: none !important;
+  }
 }
 
-.hero-inner {
-  position: relative;
-  z-index: 2;
-  max-width: 720px;
-}
-
-.hero-kicker {
-  font-weight: 600;
-  color: var(--amber);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.85rem;
-  margin-bottom: 14px;
-}
-
-/* Ten sam pomysł co .hero-kicker (mała etykieta nad nagłówkiem), ale do
-   użycia na jasnym tle sekcji — var(--amber) na białym/beżowym tle miałby
-   za mało kontrastu, więc tu var(--amber-dark), tak jak przy linkach. */
-.section-kicker {
-  display: block;
-  font-weight: 700;
-  color: var(--amber-dark);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.8rem;
-  margin-bottom: 10px;
-}
-
-.hero h1 {
-  font-size: clamp(2rem, 5vw, 3rem);
-  margin-bottom: 20px;
-}
-
-.hero-lead {
-  font-size: 1.1rem;
-  color: #d8d8d4;
-  margin-bottom: 32px;
-  max-width: 560px;
-}
-
+/* ==========================================================================
+   Przyciski
+   ========================================================================== */
 .btn {
-  display: inline-block;
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 1rem;
-  padding: 14px 28px;
-  border-radius: 4px;
-  text-decoration: none;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 12px 26px;
   border: 2px solid transparent;
+  border-radius: var(--radius-btn);
+  font: 600 1rem/1.25 var(--font-body);
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
-  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+  transition: transform var(--ruch), background var(--ruch), color var(--ruch), box-shadow var(--ruch),
+    border-color var(--ruch);
+}
+
+.btn:active {
+  transform: scale(0.98);
 }
 
 .btn-primary {
   background: var(--amber);
   color: var(--asphalt);
+  box-shadow: 0 6px 20px rgba(245, 163, 0, 0.26);
 }
 
-.btn-primary:hover {
-  background: var(--amber-dark);
-  transform: translateY(-2px);
+/* Światło mijanej latarni: ten sam motyw co w lusterku na górze strony */
+.btn-primary::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 32%, rgba(255, 240, 205, 0.85) 50%, transparent 68%);
+  transform: translateX(-105%);
 }
 
 .btn-secondary {
   background: transparent;
   color: var(--asphalt);
-  border-color: var(--asphalt);
+  border-color: rgba(27, 29, 33, 0.24);
 }
 
-.btn-secondary:hover {
+.btn-ciemny {
   background: var(--asphalt);
   color: var(--white);
 }
 
-/* ==========================================================================
-   Przerywana linia jak pasy na jezdni — separator między sekcjami
-   ========================================================================== */
-.lane-divider {
-  height: 18px;
-  background: var(--asphalt-2);
-  position: relative;
+@media (hover: hover) {
+  .btn-primary:hover {
+    background: #ffb01a;
+    box-shadow: 0 10px 28px rgba(245, 163, 0, 0.38);
+  }
+
+  .btn-primary:hover::before {
+    transform: translateX(105%);
+    transition: transform 0.75s var(--hamowanie);
+  }
+
+  .btn-secondary:hover {
+    background: var(--asphalt);
+    border-color: var(--asphalt);
+    color: var(--white);
+  }
+
+  .btn-ciemny:hover {
+    background: #000;
+  }
 }
 
-.lane-divider::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 4px;
-  transform: translateY(-50%);
-  background-image: repeating-linear-gradient(
-    to right,
-    var(--amber) 0,
-    var(--amber) 34px,
-    transparent 34px,
-    transparent 58px
-  );
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+
+  .btn-primary::before {
+    display: none;
+  }
 }
 
 /* ==========================================================================
-   Sekcje ogólnie
+   Sekcje ogólnie: treść leży wprost na jasnym tle strony, a to, co ma się
+   wyróżniać, jest panelem z dużym zaokrągleniem: szarym (.section-panel)
+   albo ciemnym (.section-dark).
    ========================================================================== */
 .section {
-  padding: 64px 0;
+  padding: clamp(68px, 8.4vw, 116px) 0;
 }
 
-.section-alt {
+.section-panel,
+.section-dark {
+  margin: clamp(8px, 1.2vw, 18px);
+  border-radius: var(--radius-panel);
+}
+
+.section-panel {
   background: var(--paper-alt);
 }
 
+.section-dark {
+  background: var(--noc);
+  color: var(--white);
+}
+
+/* Etykieta nad tytułem: dwie kreski pasa ruchu i zwykłe zdanie */
+.section-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  color: var(--amber-tekst);
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.section-kicker::before {
+  content: "";
+  flex: none;
+  width: 42px;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--amber) 0 17px, transparent 17px 25px);
+}
+
 .section-title {
-  font-size: clamp(1.7rem, 4vw, 2.3rem);
+  font-size: clamp(2.8rem, 5.6vw, 4.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.006em;
+  margin: 0 0 0.36em;
 }
 
 .section-lead {
-  color: var(--ink-soft);
-  margin-bottom: 36px;
   max-width: 620px;
-}
-
-/* ==========================================================================
-   Oferta
-   ========================================================================== */
-.offer-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 24px;
-}
-
-.offer-card {
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-top: 4px solid var(--amber);
-  border-radius: 6px;
-  padding: 24px;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.offer-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--amber);
-  box-shadow: 0 10px 24px rgba(27, 29, 33, 0.10);
-}
-
-/* Zapowiedź sekcji ALP pod kartami oferty — ten sam akcent co karty
-   (bursztynowy pasek), ale w poziomie, bo to jedno zdanie i przycisk,
-   nie kolejna karta w siatce. */
-/* Zwykły, cichy akapit — celowo bez ramki karty i bez przycisku, inaczej
-   niż .offer-alp-note niżej. To ma brzmieć jak szczera informacja
-   o początkującym poziomie, nie jak kolejna promowana oferta. */
-.offer-en-note {
-  margin-top: 24px;
-}
-
-.offer-en-note p {
-  max-width: 640px;
-  margin: 0;
+  margin: 0 0 36px;
   color: var(--ink-soft);
+  font-size: 1.1rem;
 }
 
-.offer-en-note a {
-  color: var(--amber-dark);
-  font-weight: 600;
+.section-dark .section-kicker {
+  color: var(--amber);
 }
 
-.offer-alp-note {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 24px;
-  padding: 18px 22px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--amber-dark);
-  border-radius: 6px;
+.section-dark .section-lead,
+.section-dark .about-intro,
+.section-dark .umow-note {
+  color: var(--na-ciemnym);
 }
 
-.offer-alp-note p {
-  margin: 0;
-  color: var(--ink);
-}
-
-.offer-alp-note .btn {
-  flex-shrink: 0;
-}
-
-.offer-icon {
-  width: 32px;
-  height: 32px;
-  color: var(--amber-dark);
-  margin-bottom: 12px;
-}
-
-.offer-card h3 {
-  font-size: 1.3rem;
-  margin-bottom: 10px;
-}
-
-.offer-card p {
-  color: var(--ink-soft);
-  margin: 0;
-}
-
-.offer-link {
-  display: inline-block;
-  margin-top: 12px;
-  color: var(--amber-dark);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.offer-link:hover {
-  text-decoration: underline;
-}
-
-/* ==========================================================================
-   Najczęstsze pytania (FAQ) — rozwijane <details>, działają bez JavaScriptu
-   ========================================================================== */
-.faq-container {
-  max-width: 820px;
-}
-
-.faq-lista {
-  display: grid;
-  gap: 10px;
-}
-
-.faq-item {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  transition: border-color 0.15s ease;
-}
-
-.faq-item[open] {
-  border-color: var(--amber);
-}
-
-.faq-item summary {
-  position: relative;
-  padding: 16px 52px 16px 20px;
-  font-weight: 600;
-  cursor: pointer;
-  list-style: none;
-}
-
-.faq-item summary::-webkit-details-marker {
-  display: none;
-}
-
-.faq-item summary::after {
-  content: "+";
-  position: absolute;
-  top: 50%;
-  right: 20px;
-  transform: translateY(-50%);
-  color: var(--amber-dark);
-  font-size: 1.4rem;
-  font-weight: 500;
-  line-height: 1;
-}
-
-.faq-item[open] summary::after {
-  content: "–";
-}
-
-.faq-item summary:focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: 2px;
-  border-radius: 12px;
-}
-
-.faq-odp {
-  padding: 0 20px 18px;
-  color: var(--ink-soft);
-}
-
-.faq-odp p {
-  margin: 0;
-}
-
-.faq-odp a {
-  color: var(--amber-dark);
-  font-weight: 600;
-}
-
-/* Dalsze pytania pod przyciskiem — lista nie zajmuje pół strony. Pierwsze
-   z nich widać przygaszone, żeby było jasne, że pytań jest więcej.
-   Bez JavaScriptu (brak klasy js-reveal) widać wszystkie, bez przycisku. */
-.faq-wiecej {
-  display: grid;
-  gap: 10px;
-}
-
-.js-reveal .faq-wiecej:not(.is-otwarte) {
-  max-height: 60px;
-  overflow: hidden;
-  cursor: pointer;
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), transparent);
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), transparent);
-  filter: blur(0.7px);
-}
-
-.js-reveal .faq-wiecej:not(.is-otwarte) .faq-item {
-  pointer-events: none;
-}
-
-.faq-pokaz {
-  display: none;
-}
-
-.js-reveal .faq-pokaz {
-  display: inline-block;
-  justify-self: center;
-  margin-top: 4px;
-}
-
-.faq-pokaz::after {
-  content: " ▾";
-}
-
-.faq-pokaz[aria-expanded="true"]::after {
-  content: " ▴";
-}
-
-.faq-pokaz-mniej,
-.faq-pokaz[aria-expanded="true"] .faq-pokaz-wiecej {
-  display: none;
-}
-
-.faq-pokaz[aria-expanded="true"] .faq-pokaz-mniej {
-  display: inline;
-}
-
-/* „O mnie” — dalsza część pod przyciskiem „Czytaj więcej o mnie”, ten sam
-   wzorzec co dalsze pytania w FAQ: widać przygaszony początek. Bez
-   JavaScriptu (brak klasy js-reveal) widać całość, bez przycisku. */
-.js-reveal .omnie-wiecej:not(.is-otwarte) {
-  max-height: 120px;
-  overflow: hidden;
-  cursor: pointer;
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent);
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent);
-}
-
-.js-reveal .omnie-wiecej:not(.is-otwarte) a {
-  pointer-events: none;
-}
-
-.omnie-pokaz-wiersz {
-  display: none;
-}
-
-.js-reveal .omnie-pokaz-wiersz {
-  display: block;
-  margin-top: 8px;
-  text-align: center;
-}
-
-.omnie-pokaz::after {
-  content: " ▾";
-}
-
-.omnie-pokaz[aria-expanded="true"]::after {
-  content: " ▴";
-}
-
-.omnie-pokaz-mniej,
-.omnie-pokaz[aria-expanded="true"] .omnie-pokaz-wiecej {
-  display: none;
-}
-
-.omnie-pokaz[aria-expanded="true"] .omnie-pokaz-mniej {
-  display: inline;
-}
-
-/* Mapa miejsc spotkań przy cenniku — zwinięta pod przyciskiem, bo zajmuje
-   dużo miejsca. Bez JavaScriptu (brak klasy js-reveal) widać ją od razu. */
-.miejsca-pokaz {
-  display: none;
-}
-
-.js-reveal .miejsca-pokaz {
-  display: inline-block;
-}
-
-.js-reveal .miejsca-zwijane:not(.is-otwarte) {
-  display: none;
-}
-
-.miejsca-zwijane.is-otwarte {
-  margin-top: 18px;
-}
-
-.miejsca-pokaz::after {
-  content: " ▾";
-}
-
-.miejsca-pokaz[aria-expanded="true"]::after {
-  content: " ▴";
-}
-
-.miejsca-pokaz-mniej,
-.miejsca-pokaz[aria-expanded="true"] .miejsca-pokaz-wiecej {
-  display: none;
-}
-
-.miejsca-pokaz[aria-expanded="true"] .miejsca-pokaz-mniej {
-  display: inline;
-}
-
-/* Plakietki tras egzaminacyjnych — ciemne tło z pomarańczową obwódką,
-   spójne z paletą strony (wcześniej zieleń wypadała z motywu). */
-.route-badges {
-  list-style: none;
-  margin: 16px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.route-badge {
-  background: var(--asphalt);
+.section-dark .btn-secondary {
   color: var(--white);
-  font-family: var(--font-head);
-  font-weight: 600;
-  font-size: 0.95rem;
-  letter-spacing: 0.02em;
-  padding: 6px 12px;
-  border: 1px solid var(--amber);
-  border-radius: 3px;
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+@media (hover: hover) {
+  .section-dark .btn-secondary:hover {
+    background: var(--white);
+    border-color: var(--white);
+    color: var(--asphalt);
+  }
+}
+
+.section-dark a:not(.btn) {
+  color: var(--amber);
+}
+
+.contact-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 /* ==========================================================================
@@ -1376,13 +1250,13 @@ button.gk-dzien {
 
 /* Przeszłość i dni poza horyzontem — nieaktywne */
 .gk-dzien.is-poza {
-  color: #bdbab1;
+  color: #b4b7bc;
 }
 
 /* W horyzoncie, ale bez wolnych godzin: wyszarzony (kontrast ≥ 4,5:1, bo da
    się go kliknąć — dzień wolny pokazuje zachętę do kontaktu) */
 .gk-dzien.is-brak {
-  color: #706e68;
+  color: #676b72;
 }
 
 .gk-dzien.is-brak:hover {
@@ -1929,7 +1803,7 @@ button.gk-godzina:hover {
   height: 18px;
   margin-bottom: 14px;
   border-radius: 6px;
-  background: #b9b6ad;
+  background: #b4b7bc;
 }
 
 .gk-atrapa-siatka {
@@ -1946,7 +1820,7 @@ button.gk-godzina:hover {
   max-width: 44px;
   border-radius: 50%;
   font-size: 0.9rem;
-  color: #b5b2aa;
+  color: #aeb1b6;
 }
 
 .gk-atrapa-dzien.is-wolny {
@@ -2109,19 +1983,6 @@ button.gk-godzina:hover {
   margin: 0;
 }
 
-.header-link {
-  color: var(--white);
-  font-weight: 600;
-  font-size: 0.95rem;
-  text-decoration: none;
-  border-bottom: 2px solid transparent;
-}
-
-.header-link:hover {
-  color: var(--amber);
-  border-color: var(--amber);
-}
-
 .potwierdzenie-container {
   max-width: 620px;
 }
@@ -2187,786 +2048,9 @@ button.gk-godzina:hover {
 }
 
 .potwierdzenie-powrot a {
-  color: var(--amber-dark);
+  color: var(--amber-tekst);
   font-weight: 600;
   text-decoration: none;
-}
-
-/* ==========================================================================
-   O mnie
-   ========================================================================== */
-.about-container {
-  max-width: 820px;
-}
-
-.about-intro {
-  font-size: 1.12rem;
-  color: var(--ink);
-  margin: 0 0 32px;
-}
-
-.about-block {
-  margin-bottom: 28px;
-}
-
-.about-block h3 {
-  font-size: 1.25rem;
-  margin-bottom: 10px;
-}
-
-.about-block p {
-  color: var(--ink-soft);
-  margin: 0 0 10px;
-}
-
-.about-link-row {
-  margin-top: 14px;
-}
-
-.about-link {
-  color: var(--amber-dark);
-  font-weight: 600;
-  text-decoration: none;
-  border-bottom: 2px solid transparent;
-  transition: border-color 0.15s ease;
-}
-
-.about-link:hover {
-  border-color: var(--amber-dark);
-}
-
-/* Znajomość tras — paski wypełnienia, czysty CSS */
-.routes-list {
-  list-style: none;
-  margin: 20px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-}
-
-.route-row {
-  display: grid;
-  grid-template-columns: 110px 1fr 150px;
-  align-items: center;
-  gap: 12px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 10px 14px;
-}
-
-.route-name {
-  font-family: var(--font-head);
-  font-weight: 700;
-  font-size: 1.05rem;
-}
-
-.route-bar {
-  display: block;
-  height: 8px;
-  border-radius: 4px;
-  background: #ddd9cc;
-  overflow: hidden;
-}
-
-.route-bar-fill {
-  display: block;
-  height: 100%;
-  border-radius: 4px;
-  background: linear-gradient(90deg, var(--amber-dark), var(--amber));
-}
-
-.route-level {
-  font-size: 0.85rem;
-  color: var(--ink-soft);
-  text-align: right;
-}
-
-.about-closing {
-  margin: 32px 0 0;
-  padding: 18px 22px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--amber);
-  border-radius: 6px;
-  font-size: 1.02rem;
-}
-
-/* ==========================================================================
-   Cennik
-   ========================================================================== */
-.price-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 20px;
-}
-
-.price-card {
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 24px;
-  text-align: center;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.price-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--amber);
-  box-shadow: 0 10px 24px rgba(27, 29, 33, 0.10);
-}
-
-.price-card-rate {
-  background: var(--asphalt);
-  color: var(--white);
-  border-color: var(--asphalt);
-}
-
-.price-duration {
-  display: block;
-  font-weight: 600;
-  color: var(--ink-soft);
-  margin-bottom: 8px;
-}
-
-.price-card-rate .price-unit {
-  display: block;
-  color: var(--amber);
-  font-weight: 600;
-  margin-top: 6px;
-}
-
-.price-value {
-  display: block;
-  font-family: var(--font-head);
-  font-size: 2rem;
-  font-weight: 700;
-}
-
-.price-note {
-  margin-top: 28px;
-  color: var(--ink-soft);
-  font-size: 0.95rem;
-}
-
-/* Karta pakietu — ten sam wzorzec co .price-card-rate (wyróżniona kolorem),
-   plus plakietka i dopisek z ceną za godzinę, żeby od razu było widać
-   oszczędność bez liczenia w głowie. */
-.price-card-pakiet {
-  position: relative;
-  background: var(--white);
-  border-color: var(--amber-dark);
-}
-
-.price-package-badge {
-  display: inline-block;
-  margin-bottom: 8px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--amber);
-  color: var(--asphalt);
-  font-family: var(--font-body);
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.price-package-note {
-  display: block;
-  margin-top: 8px;
-  color: var(--ink-soft);
-  font-size: 0.85rem;
-}
-
-/* Kurs kat. B w Babskiej Autoszkole — pasek pod kafelkami cen, bez ceny
-   (kurs kupuje się w ośrodku), zamiast niej link do cennika Babskiej. */
-.price-kurs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 24px;
-  margin-top: 20px;
-  padding: 18px 22px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--asphalt);
-  border-radius: 14px;
-}
-
-.price-kurs-glowa {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.price-kurs-glowa .price-kurs-badge {
-  margin-bottom: 4px;
-}
-
-.price-kurs-badge {
-  background: var(--asphalt);
-  color: var(--white);
-  font-size: 0.68rem;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-
-.price-kurs-nazwa {
-  font-family: var(--font-head);
-  font-size: 1.6rem;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.price-kurs-tekst {
-  flex: 1 1 320px;
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 0.92rem;
-  line-height: 1.5;
-}
-
-.price-kurs-link {
-  display: inline-block;
-  flex: 0 0 auto;
-  padding: 6px 14px;
-  border: 1px solid var(--amber-dark);
-  border-radius: 999px;
-  color: var(--ink);
-  font-size: 0.85rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: background 0.15s ease;
-}
-
-.price-kurs-link:hover {
-  background: var(--amber);
-}
-
-.price-kurs-link:focus-visible {
-  outline: 2px solid var(--amber-dark);
-  outline-offset: 2px;
-}
-
-/* Khaled: własny cennik, wyraźnie oddzielony od cen LajtELki */
-.khaled-cena {
-  max-width: 640px;
-  margin: 0 0 28px;
-  padding: 18px 22px;
-  border-left: 4px solid var(--amber);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.khaled-cena p {
-  margin: 0 0 8px;
-}
-
-.khaled-cena p:last-child {
-  margin-bottom: 0;
-}
-
-.khaled-cena-kwota {
-  font-size: 1.05rem;
-}
-
-.khaled-cena-kwota strong {
-  font-family: var(--font-head);
-  font-size: 2rem;
-  color: var(--amber);
-}
-
-.khaled-cena-pl {
-  font-size: 0.85rem;
-  opacity: 0.8;
-}
-
-/* ==========================================================================
-   Opinie — surowe zrzuty ekranu w jednolitej oprawie
-   ========================================================================== */
-.reviews-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.reviews-head .section-lead {
-  margin-bottom: 20px;
-}
-
-.rating-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 4px 0 0;
-  padding: 10px 16px;
-  background: var(--asphalt);
-  color: var(--white);
-  border: 1px solid var(--amber);
-  border-radius: 6px;
-  white-space: nowrap;
-}
-
-.rating-value {
-  font-family: var(--font-head);
-  font-size: 1.6rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.rating-stars {
-  color: var(--amber);
-  letter-spacing: 1px;
-}
-
-.rating-label {
-  font-size: 0.9rem;
-  color: #d8d8d4;
-}
-
-/* Plakietka "4,9 w Google" i pod nią link do wystawienia opinii (formularz
-   opinii z wizytówki, otwiera się w nowej karcie). */
-.reviews-ocena {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-}
-
-.btn-wystaw-opinie {
-  padding: 9px 18px;
-  font-size: 0.95rem;
-}
-
-.reviews-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 24px;
-}
-
-/* Notka "zrzuty są po polsku" — po polsku pusta (patrz data-i18n w HTML,
-   tekst jest tylko w słowniku angielskim), więc :empty ją usuwa z układu
-   zamiast zostawiać pusty akapit. */
-.reviews-lang-note {
-  margin: -12px 0 24px;
-  color: var(--ink-soft);
-  font-size: 0.9rem;
-}
-
-.reviews-lang-note:empty {
-  display: none;
-}
-
-.filter-btn {
-  font-family: var(--font-body);
-  font-size: 0.9rem;
-  font-weight: 600;
-  padding: 8px 18px;
-  min-height: 40px;
-  border-radius: 999px;
-  border: 1px solid var(--asphalt);
-  background: transparent;
-  color: var(--asphalt);
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-}
-
-.filter-btn:hover {
-  border-color: var(--amber-dark);
-  color: var(--amber-dark);
-}
-
-.filter-btn.is-active {
-  background: var(--asphalt);
-  border-color: var(--asphalt);
-  color: var(--white);
-}
-
-/* Opinie i galeria: jeden poziomy, płynący pasek (static/js/pasek-auto.js).
-   Wygląd kart bez zmian — zmienia się tylko układ: zamiast siatki rząd. */
-.pasek-auto {
-  position: relative;
-}
-
-.reviews-grid,
-.gallery-grid {
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  /* Zapas na unoszenie karty i jej cień */
-  padding: 4px 2px 14px;
-  cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.reviews-grid::-webkit-scrollbar,
-.gallery-grid::-webkit-scrollbar {
-  display: none;
-}
-
-.reviews-grid.is-przeciagany,
-.gallery-grid.is-przeciagany {
-  cursor: grabbing;
-}
-
-.reviews-grid img,
-.gallery-grid img {
-  -webkit-user-drag: none;
-}
-
-/* Powrót na początek: krótkie wygaszenie zamiast skoku */
-.reviews-grid,
-.gallery-grid {
-  transition: opacity 0.35s ease;
-}
-
-.is-zanika {
-  opacity: 0;
-}
-
-/* Szerokość karty = ile widać naraz. Desktop: ok. 3,5 opinii, 4,5 zdjęcia —
-   wystający brzeg następnej karty pokazuje, że jest ich więcej. */
-.review-item {
-  flex: 0 0 calc((100% - 3 * 16px) / 3.4);
-}
-
-.gallery-item {
-  flex: 0 0 calc((100% - 3 * 16px) / 3.4);
-}
-
-@media (max-width: 980px) {
-  .review-item {
-    flex-basis: calc((100% - 16px) / 2.3);
-  }
-
-  .gallery-item {
-    flex-basis: calc((100% - 16px) / 2.3);
-  }
-}
-
-@media (max-width: 720px) {
-  .reviews-grid,
-  .gallery-grid {
-    gap: 12px;
-    /* Pasek sięga do krawędzi ekranu, ale pierwsza karta równa się z tekstem */
-    margin: 0 -20px;
-    padding: 4px 20px 14px;
-  }
-
-  .review-item {
-    flex-basis: 72%;
-  }
-
-  .gallery-item {
-    flex-basis: 78%;
-  }
-}
-
-/* Strzałki — tylko pod myszką (na dotyku wystarczy palec) */
-.pasek-strzalka {
-  position: absolute;
-  top: 50%;
-  z-index: 2;
-  width: 44px;
-  height: 44px;
-  margin-top: -29px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: var(--white);
-  color: var(--asphalt);
-  font-size: 1.6rem;
-  line-height: 1;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 6px 18px rgba(27, 29, 33, 0.18);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease, border-color 0.15s ease;
-}
-
-.pasek-strzalka-lewo {
-  left: -8px;
-}
-
-.pasek-strzalka-prawo {
-  right: -8px;
-}
-
-.pasek-strzalka:hover {
-  border-color: var(--amber-dark);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .pasek-auto:hover .pasek-strzalka,
-  .pasek-strzalka:focus-visible {
-    opacity: 1;
-    pointer-events: auto;
-  }
-}
-
-/* Z klawiatury strzałki muszą być widoczne także bez myszy */
-.pasek-strzalka:focus-visible {
-  opacity: 1;
-  pointer-events: auto;
-  outline: 2px solid var(--amber-dark);
-  outline-offset: 2px;
-}
-
-.review-item {
-  display: block;
-  padding: 0;
-  margin: 0;
-  background: var(--white);
-  border: 1px solid var(--amber);
-  border-radius: 8px;
-  overflow: hidden;
-  cursor: zoom-in;
-  aspect-ratio: 3 / 4;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.review-item:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px rgba(27, 29, 33, 0.14);
-}
-
-.review-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* Góra zrzutu zawiera najważniejszą treść: autora, ocenę i początek opinii */
-  object-position: top center;
-}
-
-/* ==========================================================================
-   Galeria — zdjęcia i filmy w jednej siatce
-   ========================================================================== */
-.gallery-item {
-  position: relative;
-  display: block;
-  padding: 0;
-  margin: 0;
-  aspect-ratio: 4 / 3;
-  border-radius: 6px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: var(--asphalt);
-  cursor: zoom-in;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.gallery-item:hover {
-  transform: translateY(-3px);
-  border-color: var(--amber);
-  box-shadow: 0 10px 24px rgba(27, 29, 33, 0.14);
-}
-
-.gallery-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.gallery-item.is-video {
-  cursor: pointer;
-}
-
-/* Przyciemnienie pod ikoną play, żeby było czytelne na jasnym kadrze */
-.gallery-item.is-video::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 50%, rgba(27, 29, 33, 0.45) 0, rgba(27, 29, 33, 0.12) 45%, transparent 70%);
-  pointer-events: none;
-}
-
-.play-badge {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: var(--amber);
-  color: var(--asphalt);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-  z-index: 1;
-  transition: transform 0.2s ease;
-}
-
-.play-badge svg {
-  width: 26px;
-  height: 26px;
-  margin-left: 3px;
-}
-
-.gallery-item.is-video:hover .play-badge {
-  transform: translate(-50%, -50%) scale(1.08);
-}
-
-/* ==========================================================================
-   Lightbox — wspólny dla galerii i opinii
-   ========================================================================== */
-.lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: rgba(15, 16, 19, 0.92);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-}
-
-.lightbox[hidden] {
-  display: none;
-}
-
-.lightbox-figure {
-  margin: 0;
-  max-width: 100%;
-  max-height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.lightbox-media {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  max-width: 100%;
-  min-height: 0;
-}
-
-.lightbox-media img,
-.lightbox-media video {
-  max-width: min(92vw, 1000px);
-  max-height: 78vh;
-  width: auto;
-  height: auto;
-  border-radius: 6px;
-  display: block;
-  background: var(--asphalt);
-}
-
-.lightbox-caption {
-  color: #e6e5e1;
-  font-size: 0.92rem;
-  text-align: center;
-  max-width: 620px;
-}
-
-.lightbox-btn {
-  position: absolute;
-  background: rgba(27, 29, 33, 0.72);
-  color: var(--white);
-  border: 1px solid rgba(245, 163, 0, 0.55);
-  border-radius: 50%;
-  width: 48px;
-  height: 48px;
-  font-size: 1.8rem;
-  line-height: 1;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-.lightbox-btn:hover {
-  background: var(--amber);
-  border-color: var(--amber);
-  color: var(--asphalt);
-}
-
-.lightbox-close {
-  top: 16px;
-  right: 16px;
-}
-
-.lightbox-prev {
-  left: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.lightbox-next {
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-body.lightbox-open {
-  overflow: hidden;
-}
-
-/* ==========================================================================
-   Sekcja "Umów jazdę"
-   ========================================================================== */
-.umow-note {
-  max-width: 620px;
-  color: var(--ink-soft);
-  margin: 0 0 24px;
-}
-
-.contact-cta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 28px;
-}
-
-.hours-box {
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--amber);
-  border-radius: 6px;
-  padding: 20px 24px;
-  max-width: 420px;
-}
-
-.hours-box h3 {
-  font-size: 1.15rem;
-  margin-bottom: 12px;
-}
-
-.hours-box p {
-  margin: 0 0 6px;
-}
-
-.hours-note {
-  color: var(--ink-soft);
-  font-size: 0.9rem;
-  margin-top: 14px;
-}
-
-/* ==========================================================================
-   Kontakt
-   ========================================================================== */
-.contact-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 28px;
-}
-
-.contact-grid p {
-  margin: 0 0 10px;
 }
 
 /* Tekst tylko dla czytników ekranu — np. nazwa miejsca dopisana do
@@ -3028,7 +2112,7 @@ body.lightbox-open {
   /* Podpisy pinezek zależą od szerokości SAMEJ mapy, nie ekranu */
   container-type: inline-size;
   aspect-ratio: 1770 / 996;
-  border-radius: 14px;
+  border-radius: var(--radius-karta);
   overflow: hidden;
   background: #39433a;
   box-shadow: 0 1px 2px rgba(27, 29, 33, 0.05), 0 4px 14px rgba(27, 29, 33, 0.08);
@@ -3486,93 +2570,22 @@ body.lightbox-open {
 }
 
 /* ==========================================================================
-   Pływające przyciski kontaktu
-   ========================================================================== */
-/* Baza wspólna dla trzech pływających przycisków (.js-fab) — widoczność
-   (klasa is-visible) steruje nimi razem z main.js. Kolor, ikona i pozycja
-   "bottom" (żeby się nie nakładały) są już specyficzne dla każdego. */
-.js-fab {
-  position: fixed;
-  right: 16px;
-  z-index: 60;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 12px 20px;
-  border-radius: 999px;
-  font-weight: 700;
-  text-decoration: none;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(10px);
-  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s, background 0.15s ease;
-}
-
-.js-fab.is-visible {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-}
-
-.js-fab svg {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-}
-
-/* Kolejność od dołu: Zadzwoń (16px), WhatsApp (+52+14), Messenger (+52+14
-   jeszcze raz) — każdy kolejny o wysokość przycisku plus odstęp wyżej. */
-.call-fab {
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  background: var(--amber);
-  color: var(--asphalt);
-}
-
-.call-fab:hover {
-  background: var(--amber-dark);
-  transform: translateY(-2px);
-}
-
-.whatsapp-fab {
-  bottom: calc(16px + 52px + 14px + env(safe-area-inset-bottom, 0px));
-  background: #25d366; /* oficjalny kolor marki WhatsApp — jedno z dwóch świadomych odejść od palety strony (patrz Messenger niżej), żeby przycisk był rozpoznawalny na pierwszy rzut oka */
-  color: #ffffff;
-}
-
-.whatsapp-fab:hover {
-  background: #1fb855;
-  transform: translateY(-2px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .js-fab,
-  .offer-card,
-  .price-card,
-  .gallery-item,
-  .review-item,
-  .btn {
-    transition: none;
-  }
-}
-
-/* ==========================================================================
    Stopka
    ========================================================================== */
 .site-footer {
-  background: var(--asphalt);
-  color: #b9b9b4;
-  padding: 28px 0;
-  border-top: 3px solid var(--amber);
+  position: relative;
+  overflow: hidden;
+  background: var(--noc);
+  color: #a9adb4;
+  padding: 34px 0 calc(30px + env(safe-area-inset-bottom, 0px));
 }
 
 .footer-inner {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 8px;
-  font-size: 0.9rem;
+  gap: 10px 28px;
+  font-size: 0.92rem;
 }
 
 .footer-inner p {
@@ -3582,18 +2595,20 @@ body.lightbox-open {
 .footer-dokumenty {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 18px;
+  gap: 4px 22px;
 }
 
 .footer-dokumenty a {
-  color: #d8d6cf;
-  text-decoration: none;
-  border-bottom: 1px solid rgba(245, 163, 0, 0.5);
+  color: var(--white);
+  text-decoration: underline;
+  text-decoration-color: rgba(245, 163, 0, 0.6);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--ruch);
 }
 
 .footer-dokumenty a:hover {
-  color: var(--amber);
-  border-color: var(--amber);
+  text-decoration-color: var(--amber);
 }
 
 /* ==========================================================================
@@ -3639,7 +2654,7 @@ body.lightbox-open {
 }
 
 .dokument-spis a:hover {
-  color: var(--amber-dark);
+  color: var(--amber-tekst);
   border-color: var(--amber-dark);
 }
 
@@ -3672,7 +2687,7 @@ body.lightbox-open {
 }
 
 .dokument-sekcja a {
-  color: var(--amber-dark);
+  color: var(--amber-tekst);
   font-weight: 600;
 }
 
@@ -3716,7 +2731,7 @@ body.lightbox-open {
 }
 
 .dokument-lista-skrot a {
-  color: var(--amber-dark);
+  color: var(--amber-tekst);
   font-weight: 600;
 }
 
@@ -3785,529 +2800,9 @@ body.lightbox-open {
 }
 
 .dokument-powrot a {
-  color: var(--amber-dark);
+  color: var(--amber-tekst);
   font-weight: 600;
   text-decoration: none;
-}
-
-/* ==========================================================================
-   Responsywność
-   ========================================================================== */
-@media (max-width: 720px) {
-  .nav-toggle {
-    display: flex;
-  }
-
-  /* Węższy telefon: mniej miejsca w nagłówku obok logo i hamburgera,
-     więc przełącznik języka trochę się kurczy zamiast zawijać wiersz
-     (flex bez wrap by po prostu wypchnął hamburger poza ekran). */
-  .lang-switch {
-    gap: 2px;
-    padding: 2px;
-  }
-
-  .lang-btn {
-    width: 26px;
-    height: 26px;
-    font-size: 0.9rem;
-  }
-
-  .header-left {
-    gap: 8px;
-  }
-
-  .main-nav {
-    position: absolute;
-    top: 64px;
-    left: 0;
-    right: 0;
-    background: var(--asphalt);
-    flex-direction: column;
-    gap: 0;
-    max-height: 0;
-    overflow: hidden;
-    transition: max-height 0.25s ease;
-    border-bottom: 3px solid var(--amber);
-  }
-
-  /* Wysokość ekranu pod nagłówkiem zamiast stałych 480 px (9 pozycji się nie
-     mieściło i „Zaloguj się” było ucięte); na niskim ekranie menu się przewija. */
-  .main-nav.is-open {
-    max-height: calc(100vh - 64px);
-    max-height: calc(100dvh - 64px);
-    overflow-y: auto;
-  }
-
-  .main-nav a {
-    padding: 16px 20px;
-    border-bottom: 1px solid #34363b;
-  }
-
-  .hero {
-    padding: 60px 0 70px;
-  }
-
-  .route-row {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
-
-  .route-level {
-    text-align: left;
-  }
-
-  .lightbox {
-    padding: 12px;
-  }
-
-  .lightbox-btn {
-    width: 44px;
-    height: 44px;
-  }
-
-  .lightbox-prev {
-    left: 8px;
-  }
-
-  .lightbox-next {
-    right: 8px;
-  }
-
-  .lightbox-media img,
-  .lightbox-media video {
-    max-height: 72vh;
-  }
-
-  /* Zapas, żeby pływający przycisk nie zasłaniał treści stopki */
-  .site-footer {
-    padding-bottom: calc(28px + 72px + env(safe-area-inset-bottom, 0px));
-  }
-}
-
-/* ==========================================================================
-   MODERNIZACJA 1 — głębia zamiast płaskości
-   Wspólne zaokrąglenie i miękki, dwuwarstwowy cień dla wszystkich kart.
-   Cień jest zbudowany wyłącznie z przezroczystego --asphalt (27,29,33),
-   więc nie wprowadza nowego koloru. Całość celowo w jednym bloku na
-   końcu arkusza: cofnięcie tego punktu = usunięcie tego bloku.
-   ========================================================================== */
-:root {
-  --radius-karta: 14px;
-  --cien-karta: 0 1px 2px rgba(27, 29, 33, 0.05), 0 4px 14px rgba(27, 29, 33, 0.06);
-  --cien-karta-hover: 0 2px 4px rgba(27, 29, 33, 0.06), 0 14px 30px rgba(27, 29, 33, 0.13);
-  --ruch: 0.22s cubic-bezier(0.2, 0.7, 0.3, 1);
-}
-
-.offer-card,
-.price-card,
-.review-item,
-.gallery-item {
-  border-radius: var(--radius-karta);
-  box-shadow: var(--cien-karta);
-  transition: transform var(--ruch), box-shadow var(--ruch), border-color var(--ruch);
-}
-
-/* Unoszenie tylko tam, gdzie jest prawdziwa mysz — na telefonie "hover"
-   przykleja się po dotknięciu i karta zostawałaby uniesiona. */
-@media (hover: hover) {
-  .offer-card:hover,
-  .price-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--cien-karta-hover);
-  }
-
-  .review-item:hover,
-  .gallery-item:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--cien-karta-hover);
-  }
-}
-
-/* ---- Przyciski: płynna zmiana koloru i cienia ------------------------- */
-.btn {
-  border-radius: 10px;
-  transition: transform var(--ruch), background var(--ruch), color var(--ruch),
-    box-shadow var(--ruch), border-color var(--ruch);
-}
-
-.btn-primary {
-  box-shadow: 0 4px 14px rgba(245, 163, 0, 0.28);
-}
-
-.btn-primary:hover {
-  box-shadow: 0 8px 22px rgba(245, 163, 0, 0.38);
-}
-
-.btn:active {
-  transform: translateY(0);
-}
-
-.rating-badge {
-  border-radius: 12px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .offer-card,
-  .price-card,
-  .review-item,
-  .gallery-item,
-  .btn {
-    transition: none;
-  }
-
-  .offer-card:hover,
-  .price-card:hover,
-  .review-item:hover,
-  .gallery-item:hover,
-  .btn-primary:hover {
-    transform: none;
-  }
-}
-
-/* ==========================================================================
-   MODERNIZACJA 2 — rytm sekcji
-   Trzy tła na zmianę: beż (domyślny .section), biel (.section-white)
-   i ciemny asfalt jak w hero (.section-dark). Kolejność w HTML dobrana
-   tak, żeby dwie sąsiednie sekcje nigdy nie miały tego samego tła.
-   ========================================================================== */
-.section {
-  padding: 88px 0;
-}
-
-@media (max-width: 720px) {
-  .section {
-    padding: 64px 0;
-  }
-}
-
-.section-white {
-  background: var(--white);
-}
-
-.section-dark {
-  background: linear-gradient(180deg, var(--asphalt) 0%, var(--asphalt-2) 100%);
-  color: var(--white);
-}
-
-/* Mocniejszy nagłówek: większy, ciaśniejszy, z krótką bursztynową
-   kreską pod spodem — nawiązanie do pasa na jezdni. */
-.section-title {
-  font-size: clamp(2rem, 4.6vw, 2.8rem);
-  letter-spacing: 0.005em;
-  margin-bottom: 18px;
-}
-
-.section-title::after {
-  content: "";
-  display: block;
-  width: 44px;
-  height: 4px;
-  margin-top: 12px;
-  border-radius: 2px;
-  background: var(--amber);
-}
-
-.section-kicker {
-  margin-bottom: 8px;
-}
-
-/* ---- Treść na ciemnym tle --------------------------------------------- */
-.section-dark .section-kicker {
-  color: var(--amber);
-}
-
-.section-dark .section-lead,
-.section-dark .about-intro,
-.section-dark .umow-note {
-  color: #d8d8d4;
-}
-
-.section-dark .btn-secondary {
-  color: var(--white);
-  border-color: rgba(255, 255, 255, 0.55);
-}
-
-.section-dark .btn-secondary:hover {
-  background: var(--white);
-  border-color: var(--white);
-  color: var(--asphalt);
-}
-
-.section-dark a:not(.btn) {
-  color: var(--amber);
-}
-
-.section-dark .gallery-item {
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-/* ==========================================================================
-   LajtELka Egzaminy — zrzut serwisu nie wydłuża sekcji: na telefonie leży
-   przygaszony za tekstem przy prawej krawędzi, na szerokim ekranie stoi
-   obok tekstu, lekko przechylony.
-   ========================================================================== */
-#egzaminy {
-  overflow: hidden;
-}
-
-.egz-uklad {
-  position: relative;
-}
-
-.egz-tekst {
-  position: relative;
-  z-index: 1;
-}
-
-.egz-tekst .section-lead {
-  margin-bottom: 24px;
-}
-
-.egz-lista {
-  display: grid;
-  gap: 10px;
-  max-width: 620px;
-  margin: 0 0 24px;
-  padding: 0;
-  list-style: none;
-}
-
-.egz-lista li {
-  position: relative;
-  padding-left: 34px;
-}
-
-/* Bursztynowe kółko z ptaszkiem zamiast kropki */
-.egz-lista li::before {
-  content: "";
-  position: absolute;
-  top: 0.1em;
-  left: 0;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--amber) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1d21' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 14px no-repeat;
-}
-
-.egz-dostep {
-  max-width: 620px;
-  margin: 0 0 24px;
-  padding: 14px 18px;
-  border-left: 4px solid var(--amber);
-  border-radius: 0 10px 10px 0;
-  background: var(--paper);
-}
-
-.egz-tekst .contact-cta {
-  margin-bottom: 0;
-}
-
-/* Zrzut w ramce telefonu — na telefonie półprzezroczyste tło za tekstem,
-   w kolorze, ale na tyle jasne, że nie przeszkadza w czytaniu */
-.egz-zrzut {
-  position: absolute;
-  top: 50%;
-  right: -80px;
-  z-index: 0;
-  width: 250px;
-  margin: 0;
-  overflow: hidden;
-  border: 6px solid var(--asphalt);
-  border-radius: 26px;
-  background: var(--asphalt);
-  opacity: 0.25;
-  transform: translateY(-50%) rotate(8deg);
-  pointer-events: none;
-}
-
-@media (min-width: 900px) {
-  .egz-tekst {
-    max-width: calc(100% - 300px);
-  }
-
-  .egz-zrzut {
-    right: 16px;
-    width: 230px;
-    opacity: 1;
-    transform: translateY(-50%) rotate(4deg);
-    box-shadow: 0 18px 40px rgba(27, 29, 33, 0.22);
-  }
-}
-
-.egz-zrzut img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-/* ==========================================================================
-   MODERNIZACJA 3 — ruch przy przewijaniu
-   Krótsze (400 ms) i miękkie wejście, przesunięcie 14 px. Kolejność
-   w rzędzie (stagger co 70 ms) ustawia main.js przez transition-delay.
-   ========================================================================== */
-.js-reveal .reveal {
-  transform: translateY(14px);
-  transition: opacity 0.4s ease-out, transform 0.4s cubic-bezier(0.2, 0.7, 0.3, 1);
-}
-
-/* Hero: tekst i przycisk pojawiają się po załadowaniu, jeden po drugim.
-   Animacja CSS, nie IntersectionObserver — hero i tak jest od razu na ekranie. */
-@keyframes hero-wjazd {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.hero-inner > * {
-  animation: hero-wjazd 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-}
-
-.hero-inner > :nth-child(2) { animation-delay: 80ms; }
-.hero-inner > :nth-child(3) { animation-delay: 160ms; }
-.hero-inner > :nth-child(4) { animation-delay: 240ms; }
-.hero-inner > :nth-child(5) { animation-delay: 320ms; }
-
-@media (prefers-reduced-motion: reduce) {
-  .js-reveal .reveal {
-    transform: none;
-    transition: none;
-  }
-
-  .hero-inner > * {
-    animation: none;
-  }
-}
-
-/* ==========================================================================
-   MODERNIZACJA 4 — pasek zaufania w hero
-   Tylko dane, które już są na stronie: ocena z sekcji Opinie, kategoria
-   i obszar. Jedna linia (na wąskim telefonie łagodnie się zawija).
-   ========================================================================== */
-.hero-trust {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 22px;
-  margin: 26px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.9rem;
-  color: #d8d8d4;
-}
-
-.hero-trust li {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.hero-trust svg {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  color: var(--amber);
-}
-
-.hero-trust a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.hero-trust a:hover {
-  color: var(--white);
-}
-
-.hero-trust strong {
-  color: var(--white);
-}
-
-/* ==========================================================================
-   MODERNIZACJA 5 — pływające przyciski: dwa małe koła z samą ikoną
-   Nadpisuje wcześniejsze pigułki z tekstem. Podpis tylko w aria-label
-   i title. Na telefonie main.js chowa je, gdy na ekranie jest grafik,
-   żeby nie zasłaniały godzin ani paska z przyciskiem Dalej.
-   ========================================================================== */
-.js-fab {
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  min-height: 0;
-  padding: 0;
-  border-radius: 50%;
-  box-shadow: 0 6px 16px rgba(27, 29, 33, 0.28);
-  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s,
-    background 0.15s ease, box-shadow 0.15s ease;
-}
-
-.js-fab svg {
-  width: 22px;
-  height: 22px;
-}
-
-.js-fab:hover {
-  box-shadow: 0 10px 22px rgba(27, 29, 33, 0.34);
-}
-
-.js-fab:focus-visible {
-  outline: 3px solid var(--asphalt);
-  outline-offset: 3px;
-}
-
-/* Od dołu: telefon (bursztyn), nad nim WhatsApp — 48 px + 12 px odstępu. */
-.call-fab {
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-}
-
-.whatsapp-fab {
-  bottom: calc(16px + 48px + 12px + env(safe-area-inset-bottom, 0px));
-}
-
-/* Poprawka: na wąskim ekranie plakietka "4,9 w Google" zawija się pod
-   nagłówek i zostaje za nisko (na desktopie obok tekstu jest OK, więc to
-   tylko dla telefonu). Same marginesy nie wystarczyły — .reviews-head ma
-   też "gap" między elementami flex (liczy się jako odstęp między wierszami
-   po zawinięciu), a .section-lead ma swój margines pod spodem. */
-@media (max-width: 600px) {
-  .reviews-head {
-    row-gap: 4px;
-  }
-
-  .reviews-head .section-lead {
-    margin-bottom: 4px;
-  }
-
-  /* Odstęp pod plakietką i przyciskiem opinii — inaczej dotykają przycisków
-     filtrów pod spodem */
-  .rating-badge {
-    margin: -2px 0 0;
-  }
-
-  .reviews-ocena {
-    align-items: flex-start;
-    margin-bottom: 14px;
-  }
-}
-
-/* ==========================================================================
-   Opinie i galeria — cały zrzut zamiast przyciętego, paski na telefonie
-   ========================================================================== */
-
-/* Zrzuty opinii mają proporcje od 3:4 do 2,2:1 — "cover" przycinał boki
-   (ucięte nazwiska, powiększony tekst). "contain" pokazuje cały zrzut;
-   tło karty ma ten sam ciemny kolor co tło zrzutów Google/Messengera,
-   więc puste pasy nad i pod szerokim zrzutem nie są widoczne. */
-.review-item {
-  aspect-ratio: 4 / 5;
-  background: var(--asphalt-2);
-}
-
-.review-item img {
-  object-fit: contain;
-  object-position: center;
 }
 
 /* ======================================================================
@@ -4412,7 +2907,7 @@ body.lightbox-open {
   padding: 0;
   border: none;
   background: none;
-  color: var(--amber-dark);
+  color: var(--amber-tekst);
   font: inherit;
   font-weight: 600;
   text-decoration: underline;
@@ -4524,23 +3019,4 @@ body.lightbox-open {
 /* Link "Zaloguj się / Moje konto" w menu (js/konto-przycisk.js) */
 .nav-konto {
   white-space: nowrap;
-}
-
-.header-linki {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-/* Menu z linkiem "Moje konto" — na średnich ekranach (tablet, mały laptop)
-   ciaśniej, żeby nic się nie zawijało ani nie ucinało. Poniżej 720 px menu
-   i tak chowa się pod przyciskiem. */
-@media (min-width: 721px) and (max-width: 1180px) {
-  .main-nav {
-    gap: 14px;
-  }
-
-  .main-nav a {
-    font-size: 0.86rem;
-  }
 }

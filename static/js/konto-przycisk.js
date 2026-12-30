@@ -8,6 +8,8 @@
   var zalogowany = false;
 
   function jezyk() {
+    // Język tej strony; pamięć przeglądarki może już mówić co innego (druga karta)
+    if (typeof window.jdJezyk === 'function') return window.jdJezyk();
     try {
       return window.localStorage.getItem('jd_jezyk') === 'en' ? 'en' : 'pl';
     } catch (e) {

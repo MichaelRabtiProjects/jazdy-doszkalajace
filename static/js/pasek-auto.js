@@ -1,249 +1,591 @@
-/* Płynący pasek — opinie i galeria.
+/* Ruchome paski — galeria i opinie.
 
    Znaczniki w HTML-u:
-     [data-pasek-auto]   — kontener
-     [data-pasek-tor]    — przewijany pasek z kartami
-     [data-pasek-prev]   — strzałka w lewo (widać ją tylko pod myszką)
-     [data-pasek-next]   — strzałka w prawo
+     [data-pasek-auto="plynie"]  — jedzie powoli i bez końca (galeria)
+     [data-pasek-auto="krok"]    — staje przy każdej karcie, żeby dało się
+                                   przeczytać, i rusza do następnej (opinie);
+                                   na telefonie karta stoi na środku
+     [data-pasek-tor]            — kontener z kartami
+     [data-pasek-kreski]         — kreski jak pasy ruchu: która karta teraz
+     [data-pasek-prev|next|stop] — przyciski
 
    Jak to działa:
-   - Pasek sam powoli przewija się w prawo; na końcu chwilę stoi,
-     znika na moment i zaczyna od początku.
-   - Najazd myszką zatrzymuje ruch — wtedy działa jak zwykły slajder:
-     strzałki, przeciąganie myszką, kółko/touchpad w bok.
-   - Na telefonie (i na ekranie dotykowym komputera) dotknięcie zatrzymuje
-     ruch i pasek przesuwa się palcem; kilka sekund po puszczeniu rusza dalej.
-   - Ruch stoi też, gdy pasek jest poza ekranem, karta przeglądarki jest
-     w tle albo ktoś ma w systemie włączone "ogranicz animacje".
+   - Każda karta dostaje własną pozycję (transform), więc pasek zapętla się
+     bez szwu i bez kopiowania kart. Karta, która wyjechała z lewej, wraca
+     z prawej.
+   - Pasek ma pęd: rozpędzony ręką zwalnia łagodnie do swojej prędkości,
+     a nie staje w miejscu. Dojazd do karty liczy tłumiona sprężyna.
+   - Mysz nad paskiem, palec, fokus z klawiatury i otwarty podgląd
+     zatrzymują ruch. Poza ekranem i w tle nic się nie liczy.
+   - „Ogranicz animacje” w systemie: pasek stoi, przesuwa się tylko ręką.
 
-   Samo przewijanie to zwykłe overflow-x z CSS — bez tego skryptu pasek
-   nadal da się przesuwać palcem. */
+   Bez tego skryptu to zwykły rząd kart przewijany w bok.
+   Czysty JavaScript, zero bibliotek. */
 
 (function () {
   'use strict';
 
-  var SZYBKOSC = 35; // piksele na sekundę
-  var PAUZA_PO_DOTYKU = 4000; // ms od puszczenia palca do ponownego ruchu
-  var POSTOJ_NA_KONCU = 1500; // ms, zanim pasek wróci na początek
-  var ZANIKANIE = 350; // ms — musi się zgadzać z transition w style.css
+  var PREDKOSC = 34; // galeria: piksele na sekundę
+  var SPREZYNA = 8; // im więcej, tym szybszy dojazd do karty
+  var PROG = 6; // od tylu pikseli ruch palca to przeciąganie, a nie klik
+  var POLE = 146000; // opinie: ile pikseli kwadratowych ma karta na komputerze
 
-  var ograniczRuch = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var spokoj = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  function uruchom(pasek) {
-    var tor = pasek.querySelector('[data-pasek-tor]');
-    var prev = pasek.querySelector('[data-pasek-prev]');
-    var next = pasek.querySelector('[data-pasek-next]');
-    if (!tor) return;
+  function reszta(a, n) {
+    return ((a % n) + n) % n;
+  }
 
-    var stan = { mysz: false, dotyk: false, fokus: false, przeciaganie: false, widoczny: false, naKoncu: false };
-    var poz = 0; // pozycja z ułamkami — scrollLeft bywa zaokrąglany do pełnych pikseli
+  function uruchom(sekcja) {
+    var tor = sekcja.querySelector('[data-pasek-tor]');
+    if (!tor || !tor.children.length) return;
+    var plynie = sekcja.getAttribute('data-pasek-auto') === 'plynie';
+    var kreski = sekcja.querySelector('[data-pasek-kreski]');
+    var stopBtn = sekcja.querySelector('[data-pasek-stop]');
+    var strzalki = [sekcja.querySelector('[data-pasek-prev]'), sekcja.querySelector('[data-pasek-next]')];
+
+    var karty = []; // {el, szer, wys, punkt, y, x, blisko}
+    var W = 0; // szerokość okna paska
+    var P = 0; // długość jednej pętli
+    var kotwica = 0; // gdzie na ekranie stoi aktywna karta
+    var zapas = 0; // o ile poza ekranem jeszcze rysujemy
+    var petla = true;
+    var srodek = false; // aktywna karta na środku (telefon) czy przy lewym marginesie
+    var margines = 0;
+    var okrazenie = false; // dopiero potem pokazujemy karty sprzed pierwszej
+    var min = 0; // granice, gdy kart jest za mało na pętlę
+    var max = 0;
+
+    var x = 0; // który punkt paska stoi teraz przy kotwicy
+    var v = 0; // prędkość, piksele na sekundę
+    var cel = null; // dokąd jedzie sprężyna (null = jazda swobodna)
+    var celNr = -1;
+    var teraz = -1; // numer aktywnej karty
+    var pochyl = 0;
+
+    var stan = { widoczny: false, wjazd: true, mysz: false, fokus: false, stop: false, podglad: false, trzyma: false };
+    var wolneOd = 0; // do tej chwili pasek nie rusza sam
+    var budzik = null;
     var klatkaId = null;
-    var poprzedniCzas = null;
-    var timerDotyku = null;
+    var poprzednia = 0;
 
-    function nadmiar() {
-      return tor.scrollWidth - tor.clientWidth;
+    /* ---- Wymiary ------------------------------------------------------- */
+
+    function przelicz() {
+      var styl = getComputedStyle(tor);
+      var odstep = parseFloat(styl.columnGap) || 0;
+      var najwyzsza = 0;
+      var najszersza = 0;
+      W = tor.clientWidth;
+      srodek = !plynie && W < 720;
+      margines = Math.max((W - 1240) / 2 + 32, Math.min(32, Math.max(20, W * 0.03)));
+      karty = [];
+      Array.prototype.forEach.call(tor.children, function (el) {
+        if (el.hidden) return;
+        // Proporcje znamy z width/height w HTML-u, zanim zdjęcie się pobierze
+        var img = el.querySelector('img');
+        var prop = img && img.getAttribute('width') / img.getAttribute('height');
+        if (plynie && prop) el.style.width = Math.round(tor.clientHeight * prop) + 'px';
+        if (!plynie && prop) {
+          // Niski zrzut dostaje szerszą kartę, wysoki węższą
+          var w = Math.sqrt((srodek ? W * W * 0.6 : POLE) * prop);
+          el.style.width = Math.round(Math.min(w, srodek ? W * 0.79 : 500)) + 'px';
+        }
+        var k = { el: el, szer: el.offsetWidth, wys: 0, punkt: 0, y: 0, x: null, blisko: false };
+        k.wys = !plynie && prop ? k.szer / prop : el.offsetHeight;
+        najwyzsza = Math.max(najwyzsza, k.wys);
+        najszersza = Math.max(najszersza, k.szer);
+        karty.push(k);
+      });
+      if (!plynie) {
+        // Karta przy krawędzi jest mniejsza, więc cień się mieści
+        tor.style.height = Math.ceil(najwyzsza) + 64 + 'px';
+      }
+      var wys = tor.clientHeight;
+      var dl = 0;
+      karty.forEach(function (k) {
+        k.punkt = srodek ? dl + k.szer / 2 : dl;
+        k.y = (wys - k.wys) / 2;
+        dl += k.szer + odstep;
+      });
+      P = dl;
+      zapas = najszersza + odstep;
+      petla = P >= W + zapas;
+      kotwica = srodek ? W / 2 : margines;
+      if (!petla && karty.length) {
+        // Za mało kart na pętlę: zwykły rząd od pierwszej do ostatniej
+        min = karty[0].punkt;
+        max = srodek ? karty[karty.length - 1].punkt : Math.max(min, P - odstep - (W - 2 * margines));
+      }
+      sekcja.classList.toggle('is-calosc', !petla && min === max);
+      kreskiOdNowa();
     }
 
-    function stoi() {
-      return (
-        ograniczRuch.matches || document.hidden || !stan.widoczny ||
-        stan.mysz || stan.dotyk || stan.fokus || stan.przeciaganie || stan.naKoncu || nadmiar() <= 1
-      );
+    function kreskiOdNowa() {
+      if (!kreski) return;
+      if (kreski.children.length !== karty.length) {
+        kreski.textContent = '';
+        karty.forEach(function () {
+          kreski.appendChild(document.createElement('i'));
+        });
+      }
+      oznacz(true);
+    }
+
+    /* ---- Rysowanie ----------------------------------------------------- */
+
+    function odleglosc(punkt) {
+      // Najkrótsza droga od punktu przy kotwicy, w obie strony pętli
+      var d = punkt - x;
+      return petla ? reszta(d + P / 2, P) - P / 2 : d;
+    }
+
+    function rysuj() {
+      var lewo = -kotwica - zapas;
+      if (x > kotwica + zapas) okrazenie = true;
+      for (var i = 0; i < karty.length; i++) {
+        var k = karty[i];
+        var d = k.punkt - x;
+        if (petla) d = reszta(d - lewo, P) + lewo;
+        var ekran = kotwica + d - (srodek ? k.szer / 2 : 0);
+        var przed = petla && !okrazenie && x + d < -1;
+        if (przed !== k.przed) {
+          k.przed = przed;
+          k.el.classList.toggle('is-przed', przed);
+        }
+        var blisko = ekran > -zapas - 40 && ekran < W + zapas + 40;
+        if (blisko !== k.blisko) {
+          k.blisko = blisko;
+          k.el.classList.toggle('is-blisko', blisko);
+        } else if (!blisko && k.x !== null) {
+          continue; // poza ekranem przed i po: nie ma czego ruszać
+        }
+        k.x = ekran;
+        var t = 'translate3d(' + ekran.toFixed(2) + 'px,' + k.y.toFixed(1) + 'px,0)';
+        if (plynie) {
+          if (Math.abs(pochyl) > 0.05) t += ' skewX(' + pochyl.toFixed(2) + 'deg)';
+        } else {
+          // Karta, która wychodzi z kadru, lekko się cofa
+          var bok = srodek
+            ? Math.abs(d) / (k.szer * 1.1)
+            : Math.max(margines - ekran, ekran + k.szer - (W - margines), 0) / k.szer;
+          bok = Math.min(bok, 1);
+          t += ' scale(' + (1 - (srodek ? 0.06 : 0.12) * bok * (2 - bok)).toFixed(4) + ')';
+        }
+        k.el.style.transform = t;
+      }
+      oznacz(false);
+    }
+
+    /** Zdjęcia zaraz obok ekranu pobieramy wcześniej, żeby nie wjeżdżały puste. */
+    function wczytajBliskie() {
+      if (!stan.blisko) return;
+      karty.forEach(function (k) {
+        if (k.wczytana || k.x === null) return;
+        var d = odleglosc(k.punkt) + kotwica;
+        if (d > -W * 0.5 - k.szer && d < W * 1.6) {
+          var img = k.el.querySelector('img');
+          if (img) img.loading = 'eager';
+          k.wczytana = true;
+        }
+      });
+    }
+
+    function najblizsza() {
+      var nr = 0;
+      var naj = Infinity;
+      for (var i = 0; i < karty.length; i++) {
+        var d = Math.abs(odleglosc(karty[i].punkt));
+        if (d < naj) {
+          naj = d;
+          nr = i;
+        }
+      }
+      return nr;
+    }
+
+    function oznacz(wymus) {
+      if (!karty.length) return;
+      var nr = najblizsza();
+      if (nr === teraz && !wymus) return;
+      teraz = nr;
+      wczytajBliskie();
+      if (kreski) {
+        for (var i = 0; i < kreski.children.length; i++) kreski.children[i].classList.toggle('is-teraz', i === nr);
+      }
+      // Tab wchodzi na jedną, aktywną kartę; dalej strzałkami
+      var fokus = document.activeElement;
+      karty.forEach(function (k, i) {
+        k.el.tabIndex = tor.contains(fokus) ? (k.el === fokus ? 0 : -1) : i === nr ? 0 : -1;
+      });
+    }
+
+    /* ---- Pętla ruchu --------------------------------------------------- */
+
+    function samMoze(czas) {
+      return !spokoj.matches && stan.widoczny && !document.hidden && !stan.mysz && !stan.fokus && !stan.stop &&
+        !stan.podglad && !stan.trzyma && petla && czas >= wolneOd;
+    }
+
+    /** Ktoś właśnie sam przesunął pasek: chwila spokoju, potem rusza dalej. */
+    function odczekaj(ms) {
+      wolneOd = performance.now() + ms;
+      clearTimeout(budzik);
+      budzik = setTimeout(rusz, ms + 20);
     }
 
     function klatka(czas) {
-      klatkaId = requestAnimationFrame(klatka);
-      // Ktoś przewinął pasek sam (palcem, strzałką, filtrem opinii) — jedziemy dalej od tego miejsca
-      if (Math.abs(tor.scrollLeft - poz) > 2) poz = tor.scrollLeft;
-      var dt = poprzedniCzas === null ? 0 : Math.min(czas - poprzedniCzas, 50) / 1000;
-      poprzedniCzas = czas;
-      poz += SZYBKOSC * dt;
-      if (poz >= nadmiar() - 1) {
-        tor.scrollLeft = nadmiar();
-        wrocNaPoczatek();
-        return;
+      klatkaId = null;
+      var dt = Math.min((czas - poprzednia) / 1000, 0.05);
+      poprzednia = czas;
+      if (dt > 0 && !stan.trzyma) {
+        if (cel !== null) {
+          // Sprężyna z tłumieniem krytycznym: dojeżdża i nie buja
+          var o = x - cel;
+          var e = Math.exp(-SPREZYNA * dt);
+          var t = (v + SPREZYNA * o) * dt;
+          x = cel + (o + t) * e;
+          v = (v - SPREZYNA * t) * e;
+          if (Math.abs(x - cel) < 0.3 && Math.abs(v) < 6) {
+            x = cel;
+            v = 0;
+            cel = null;
+            celNr = -1;
+            if (petla) x = reszta(x, P);
+          }
+        } else {
+          var docelowa = plynie && samMoze(czas) ? PREDKOSC : 0;
+          // Rozpędzony pasek hamuje dłużej niż rusza
+          v += (docelowa - v) * (1 - Math.exp(-dt * (Math.abs(v) > PREDKOSC * 1.5 ? 2.1 : 3.4)));
+          x += v * dt;
+          if (!petla) {
+            if (x < min || x > max) cel = Math.min(Math.max(x, min), max);
+          }
+        }
       }
-      tor.scrollLeft = poz;
+      if (plynie) {
+        var p = Math.abs(v) < 160 || spokoj.matches ? 0 : Math.max(-2.4, Math.min(2.4, v / 700));
+        pochyl += (p - pochyl) * (1 - Math.exp(-dt * 9));
+      }
+      rysuj();
+      if (trzebaRysowac(czas)) klatkaId = requestAnimationFrame(klatka);
+      else odliczanie();
     }
 
-    /** Start albo stop animacji — wołane po każdej zmianie stanu. */
-    function odswiez() {
-      if (stoi()) {
-        if (klatkaId !== null) cancelAnimationFrame(klatkaId);
-        klatkaId = null;
-        tor.classList.remove('is-plynie');
-      } else if (klatkaId === null) {
-        poz = tor.scrollLeft;
-        poprzedniCzas = null;
-        tor.classList.add('is-plynie');
+    function trzebaRysowac(czas) {
+      if (!stan.widoczny) return false;
+      return cel !== null || stan.trzyma || Math.abs(v) > 0.6 || Math.abs(pochyl) > 0.06 || (plynie && samMoze(czas));
+    }
+
+    function rusz() {
+      if (klatkaId === null && stan.widoczny) {
+        poprzednia = performance.now();
         klatkaId = requestAnimationFrame(klatka);
       }
-      aktualizujStrzalki();
+      odliczanie();
     }
 
-    function wrocNaPoczatek() {
-      stan.naKoncu = true;
-      odswiez();
-      setTimeout(function () {
-        // W międzyczasie ktoś złapał pasek — nie wyrywamy mu go spod ręki
-        if (stan.mysz || stan.dotyk || stan.fokus || stan.przeciaganie) {
-          stan.naKoncu = false;
-          odswiez();
-          return;
-        }
-        tor.classList.add('is-zanika');
-        setTimeout(function () {
-          tor.scrollLeft = 0;
-          poz = 0;
-          tor.classList.remove('is-zanika');
-          stan.naKoncu = false;
-          odswiez();
-        }, ZANIKANIE);
-      }, POSTOJ_NA_KONCU);
+    /** Opinie: aktywna kreska wypełnia się (ile — mówi --postoj w CSS),
+        a gdy dojdzie do końca, podjeżdża następna karta. */
+    function odliczanie() {
+      if (plynie || !kreski) return;
+      var gra = !spokoj.matches && !stan.stop && petla;
+      kreski.classList.toggle('is-odlicza', gra);
+      kreski.classList.toggle('is-stoi', gra && (!samMoze(performance.now()) || cel !== null || stan.wjazd));
     }
 
-    /* ---- Strzałki: o jedną kartę; na końcu przeskakują na początek ---- */
+    /* ---- Dojazd do karty ----------------------------------------------- */
 
-    function krok() {
-      var karta = null;
-      for (var i = 0; i < tor.children.length; i++) {
-        if (!tor.children[i].hidden) {
-          karta = tor.children[i];
-          break;
-        }
+    function jedz(nr, kierunek, odRazu) {
+      if (!karty.length) return;
+      nr = reszta(nr, karty.length);
+      var d = odleglosc(karty[nr].punkt);
+      if (petla && kierunek > 0 && d < -1) d += P;
+      if (petla && kierunek < 0 && d > 1) d -= P;
+      var dokad = x + d;
+      if (!petla) dokad = Math.min(Math.max(dokad, min), max);
+      if (dokad < -1) okrazenie = true;
+      if (odRazu || spokoj.matches) {
+        x = petla ? reszta(dokad, P) : dokad;
+        v = 0;
+        cel = null;
+        celNr = -1;
+        rysuj();
+      } else {
+        cel = dokad;
+        celNr = nr;
       }
-      var szer = karta ? karta.getBoundingClientRect().width : 0;
-      var odstep = parseFloat(getComputedStyle(tor).columnGap) || 0;
-      return szer > 0 ? szer + odstep : tor.clientWidth * 0.8;
+      rusz();
     }
 
-    function przesun(kierunek) {
-      var max = nadmiar();
-      var cel;
-      if (kierunek > 0 && tor.scrollLeft >= max - 2) cel = 0;
-      else if (kierunek < 0 && tor.scrollLeft <= 2) cel = max;
-      else cel = tor.scrollLeft + kierunek * krok();
-      tor.scrollTo({ left: cel, behavior: ograniczRuch.matches ? 'auto' : 'smooth' });
+    function nastepna(kierunek) {
+      var od = celNr >= 0 ? celNr : teraz;
+      // W galerii pasek stoi między kartami: strzałka wstecz najpierw
+      // dosuwa tę, która już częściowo wyjechała
+      if (plynie && celNr < 0) {
+        var d = odleglosc(karty[od].punkt);
+        if (kierunek > 0 && d > 12) od -= 1;
+        if (kierunek < 0 && d < -12) od += 1;
+      }
+      if (!petla) {
+        if (kierunek > 0 && x >= max - 2) od = -1;
+        if (kierunek < 0 && x <= min + 2) od = karty.length;
+      }
+      odczekaj(2200);
+      jedz(od + kierunek, petla ? kierunek : 0);
     }
 
-    function aktualizujStrzalki() {
-      var jest = nadmiar() > 1;
-      if (prev) prev.hidden = !jest;
-      if (next) next.hidden = !jest;
-    }
-
-    if (prev) prev.addEventListener('click', function () { przesun(-1); });
-    if (next) next.addEventListener('click', function () { przesun(1); });
-
-    /* ---- Mysz: najazd zatrzymuje, przeciąganie przesuwa ---- */
-
-    pasek.addEventListener('pointerenter', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      stan.mysz = true;
-      odswiez();
-    });
-    pasek.addEventListener('pointerleave', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      stan.mysz = false;
-      odswiez();
+    strzalki.forEach(function (btn, i) {
+      if (btn) btn.addEventListener('click', function () { nastepna(i ? 1 : -1); });
     });
 
-    var przeciag = null;
+    if (stopBtn) {
+      stopBtn.addEventListener('click', function () {
+        stan.stop = !stan.stop;
+        stopBtn.setAttribute('aria-pressed', String(stan.stop));
+        rusz();
+      });
+    }
+
+    if (kreski) {
+      kreski.addEventListener('click', function (e) {
+        var r = kreski.lastChild && kreski.lastChild.getBoundingClientRect();
+        var l = kreski.getBoundingClientRect().left;
+        if (!r) return;
+        var u = Math.min(Math.max((e.clientX - l) / (r.right - l), 0), 0.999);
+        odczekaj(2200);
+        jedz(Math.floor(u * karty.length), 0);
+      });
+      kreski.addEventListener('animationend', function (e) {
+        if (e.animationName === 'odliczanie' && samMoze(performance.now())) jedz(teraz + 1, 1);
+      });
+    }
+
+    /* ---- Mysz i palec --------------------------------------------------- */
+
+    var chwyt = null; // {id, x0, y0, start, ruszyl, probki}
     var blokujKlik = false;
 
     tor.addEventListener('pointerdown', function (e) {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
-      przeciag = { x: e.clientX, start: tor.scrollLeft, ruszyl: false };
+      if (e.button !== 0 || chwyt) return;
+      chwyt = { id: e.pointerId, x0: e.clientX, y0: e.clientY, start: x, ruszyl: false, probki: [[e.timeStamp, e.clientX]] };
+      blokujKlik = Math.abs(v) > 200; // złapanie rozpędzonego paska to nie klik w zdjęcie
+      stan.trzyma = true;
+      cel = null;
+      celNr = -1;
+      v = 0;
+      rusz();
     });
-    window.addEventListener('pointermove', function (e) {
-      if (!przeciag) return;
-      var dx = e.clientX - przeciag.x;
-      if (!przeciag.ruszyl && Math.abs(dx) > 5) {
-        przeciag.ruszyl = true;
-        stan.przeciaganie = true;
+
+    tor.addEventListener('pointermove', function (e) {
+      if (!chwyt || e.pointerId !== chwyt.id) return;
+      var dx = e.clientX - chwyt.x0;
+      if (!chwyt.ruszyl) {
+        if (Math.abs(dx) < PROG || Math.abs(dx) < Math.abs(e.clientY - chwyt.y0)) return;
+        chwyt.ruszyl = true;
+        chwyt.x0 += dx > 0 ? PROG : -PROG; // bez szarpnięcia na starcie
+        dx = e.clientX - chwyt.x0;
         tor.classList.add('is-przeciagany');
-        odswiez();
+        try { tor.setPointerCapture(e.pointerId); } catch (err) { /* wskaźnik już puszczony */ }
       }
-      if (przeciag.ruszyl) tor.scrollLeft = przeciag.start - dx;
+      var nowe = chwyt.start - dx;
+      if (!petla) {
+        // Na końcu rzędu pasek stawia opór
+        if (nowe < min) nowe = min - (min - nowe) * 0.35;
+        if (nowe > max) nowe = max + (nowe - max) * 0.35;
+      }
+      x = nowe;
+      if (x < -4) okrazenie = true;
+      chwyt.probki.push([e.timeStamp, e.clientX]);
+      while (chwyt.probki.length > 2 && e.timeStamp - chwyt.probki[0][0] > 90) chwyt.probki.shift();
+      v = predkoscReki(e.timeStamp);
     });
-    window.addEventListener('pointerup', function () {
-      if (!przeciag) return;
-      // Po przeciągnięciu puszczenie przycisku nie może otworzyć podglądu zdjęcia
-      if (przeciag.ruszyl) {
-        blokujKlik = true;
-        setTimeout(function () { blokujKlik = false; }, 0);
-      }
-      przeciag = null;
-      stan.przeciaganie = false;
+
+    function predkoscReki(czas) {
+      var a = chwyt.probki[0];
+      var b = chwyt.probki[chwyt.probki.length - 1];
+      if (czas - b[0] > 70 || b[0] - a[0] < 8) return 0;
+      return Math.max(-4200, Math.min(4200, (-(b[1] - a[1]) / (b[0] - a[0])) * 1000));
+    }
+
+    function pusc(e) {
+      if (!chwyt || e.pointerId !== chwyt.id) return;
+      var ruszyl = chwyt.ruszyl;
+      v = ruszyl && e.type === 'pointerup' ? predkoscReki(e.timeStamp) : 0;
+      chwyt = null;
+      stan.trzyma = false;
       tor.classList.remove('is-przeciagany');
-      odswiez();
-    });
+      if (ruszyl) {
+        blokujKlik = true;
+        odczekaj(e.pointerType === 'mouse' ? 0 : 1600);
+        if (!plynie) {
+          // Opinie: dojazd do karty, do której i tak dotarłby rozpęd
+          var stare = x;
+          x += v * 0.2;
+          var nr = najblizsza();
+          x = stare;
+          jedz(nr, 0);
+        } else if (spokoj.matches) {
+          v = 0;
+        }
+      } else if (!plynie) {
+        jedz(teraz, 0);
+      }
+      setTimeout(function () { blokujKlik = false; }, 0);
+      rusz();
+    }
+    tor.addEventListener('pointerup', pusc);
+    tor.addEventListener('pointercancel', pusc);
+
+    // Puszczenie po przeciągnięciu nie może otworzyć podglądu zdjęcia
     tor.addEventListener('click', function (e) {
       if (!blokujKlik) return;
       e.preventDefault();
       e.stopPropagation();
       blokujKlik = false;
     }, true);
-    // Bez tego przeglądarka "chwyta" samo zdjęcie zamiast przewijać pasek
-    tor.addEventListener('dragstart', function (e) {
-      e.preventDefault();
+    tor.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    tor.addEventListener('pointerenter', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      stan.mysz = true;
+      rusz();
+    });
+    tor.addEventListener('pointerleave', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      stan.mysz = false;
+      rusz();
     });
 
-    /* ---- Dotyk: palec zatrzymuje, po chwili ruch wraca ---- */
+    // Touchpad i kółko w bok (albo z Shiftem)
+    var timerKolka = null;
+    tor.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      cel = null;
+      celNr = -1;
+      v = 0;
+      x += e.deltaX * (e.deltaMode === 1 ? 24 : 1);
+      if (!petla) x = Math.min(Math.max(x, min), max);
+      if (x < -4) okrazenie = true;
+      odczekaj(1600);
+      clearTimeout(timerKolka);
+      timerKolka = setTimeout(function () { if (!plynie) jedz(teraz, 0); }, 160);
+      rysuj();
+      rusz();
+    }, { passive: false });
 
-    tor.addEventListener('touchstart', function () {
-      clearTimeout(timerDotyku);
-      stan.dotyk = true;
-      odswiez();
-    }, { passive: true });
-    tor.addEventListener('touchend', function () {
-      clearTimeout(timerDotyku);
-      timerDotyku = setTimeout(function () {
-        stan.dotyk = false;
-        odswiez();
-      }, PAUZA_PO_DOTYKU);
-    }, { passive: true });
+    /* ---- Klawiatura ----------------------------------------------------- */
 
-    /* ---- Klawiatura: fokus na karcie zatrzymuje (żeby dało się ją kliknąć) ---- */
-
-    pasek.addEventListener('focusin', function (e) {
+    tor.addEventListener('focusin', function (e) {
       var zKlawiatury = true;
-      try {
-        zKlawiatury = e.target.matches(':focus-visible');
-      } catch (err) { /* stara przeglądarka bez :focus-visible */ }
+      try { zKlawiatury = e.target.matches(':focus-visible'); } catch (err) { /* stara przeglądarka */ }
       if (!zKlawiatury) return;
       stan.fokus = true;
-      odswiez();
+      for (var i = 0; i < karty.length; i++) if (karty[i].el === e.target) jedz(i, 0);
+      rusz();
     });
-    pasek.addEventListener('focusout', function (e) {
-      if (e.relatedTarget && pasek.contains(e.relatedTarget)) return;
+    tor.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && tor.contains(e.relatedTarget)) return;
       stan.fokus = false;
-      odswiez();
+      rusz();
+    });
+    tor.addEventListener('keydown', function (e) {
+      var kier = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!kier) return;
+      e.preventDefault();
+      var nr = 0;
+      karty.forEach(function (k, i) { if (k.el === document.activeElement) nr = i; });
+      nr = petla ? reszta(nr + kier, karty.length) : Math.min(Math.max(nr + kier, 0), karty.length - 1);
+      stan.fokus = true;
+      karty.forEach(function (k, i) { k.el.tabIndex = i === nr ? 0 : -1; });
+      jedz(nr, petla ? kier : 0);
+      karty[nr].el.focus({ preventScroll: true });
     });
 
-    /* ---- Poza ekranem i w tle nie liczymy klatek ---- */
+    /* ---- Podgląd (js/podglad.js) ---------------------------------------- */
+
+    document.addEventListener('jd:podglad', function (e) {
+      stan.podglad = e.detail.otwarty;
+      rusz();
+    });
+    // Zamykany podgląd wraca do karty, na której ktoś skończył oglądać
+    tor.addEventListener('jd:pasek-pokaz', function (e) {
+      for (var i = 0; i < karty.length; i++) if (karty[i].el === e.target) jedz(i, 0, true);
+      odczekaj(1500);
+    });
+
+    /* ---- Start, rozmiar, widoczność -------------------------------------- */
+
+    function odNowa(naPoczatek) {
+      var nr = naPoczatek ? 0 : Math.max(teraz, 0);
+      teraz = -1;
+      cel = null;
+      celNr = -1;
+      v = 0;
+      przelicz();
+      if (!karty.length) return;
+      x = karty[Math.min(nr, karty.length - 1)].punkt;
+      if (!petla) x = Math.min(Math.max(x, min), max);
+      if (naPoczatek) okrazenie = false;
+      karty.forEach(function (k) { k.x = null; k.blisko = false; k.el.classList.remove('is-blisko'); });
+      rysuj();
+      oznacz(true);
+      rusz();
+    }
+
+    tor.classList.add('is-silnik');
+    odNowa(true);
+
+    var szerokosc = W;
+    var poZmianie = function () {
+      // Na telefonie pasek adresu zmienia tylko wysokość — wtedy nic nie rób
+      if (tor.clientWidth === szerokosc) return;
+      szerokosc = tor.clientWidth;
+      odNowa(false);
+    };
+    if ('ResizeObserver' in window) new ResizeObserver(poZmianie).observe(tor);
+    else window.addEventListener('resize', poZmianie);
 
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (wpisy) {
-        stan.widoczny = wpisy[0].isIntersecting;
-        odswiez();
-      }).observe(tor);
+      new IntersectionObserver(function (w) {
+        stan.widoczny = w[0].isIntersecting;
+        if (stan.widoczny && stan.wjazd) {
+          // Pierwszy raz na ekranie: karty podjeżdżają z prawej i hamują
+          stan.wjazd = false;
+          if (!spokoj.matches && petla) {
+            cel = x;
+            x -= Math.min(W * 0.5, 420);
+          }
+        }
+        rusz();
+      }, { threshold: plynie ? 0 : 0.25 }).observe(tor);
+      new IntersectionObserver(function (w) {
+        stan.blisko = w[0].isIntersecting;
+        wczytajBliskie();
+      }, { rootMargin: '700px 0px' }).observe(tor);
     } else {
-      stan.widoczny = true;
+      stan.widoczny = stan.blisko = true;
+      stan.wjazd = false;
     }
-    document.addEventListener('visibilitychange', odswiez);
-    window.addEventListener('resize', odswiez);
-    window.addEventListener('load', odswiez);
-    // Filtr opinii zmienia liczbę kart — main.js wysyła wtedy to zdarzenie
-    tor.addEventListener('jd:pasek-zmiana', function () {
-      tor.scrollLeft = 0;
-      poz = 0;
-      odswiez();
-    });
-    if (ograniczRuch.addEventListener) ograniczRuch.addEventListener('change', odswiez);
+    document.addEventListener('visibilitychange', rusz);
+    if (spokoj.addEventListener) spokoj.addEventListener('change', rusz);
 
-    odswiez();
+    // Filtr opinii (main.js) zmienia liczbę kart
+    tor.addEventListener('jd:pasek-zmiana', function () { odNowa(true); });
+
+    // Przewijanie strony lekko popycha galerię
+    if (plynie) {
+      var ostatniY = window.scrollY;
+      window.addEventListener('scroll', function () {
+        var dy = window.scrollY - ostatniY;
+        ostatniY = window.scrollY;
+        if (!samMoze(performance.now()) || cel !== null) return;
+        v = Math.max(-420, Math.min(420, v + dy * 0.9));
+      }, { passive: true });
+    }
+
+    rusz();
   }
 
   document.querySelectorAll('[data-pasek-auto]').forEach(uruchom);

@@ -90,17 +90,19 @@
 }
 </script>
 
-<link rel="stylesheet" href="css/style.css?v=20261219f">
+<link rel="stylesheet" href="css/style.css?v=20261230a">
+
+<link rel="stylesheet" href="css/glowna.css?v=20261230a">
 
 <!--
-  Pierwsze zdjęcie w przesuwającym się tle hero jest pierwszą rzeczą, jaką
-  widać na stronie (LCP) — preload przyspiesza jego wczytanie. Kolejne
-  zdjęcia karuzeli wczytują się zwykłym <img> bez preload, mają na to czas
-  (pierwsza zmiana dopiero po kilku sekundach). Atrybut media: od 900px
-  szerokości karuzeli w hero już nie ma (patrz style.css), więc na dużych
-  ekranach to zdjęcie w ogóle się nie pobiera.
+  Pierwsze zdjęcie w lusterku (hero) widać od razu po wejściu (LCP) — preload
+  przyspiesza jego wczytanie. Kolejne zdjęcia pobiera dopiero js/scena.js,
+  po jednym, tuż przed zmianą.
 -->
-<link rel="preload" as="image" href="img/galeria/instruktor-jazdy-doszkalajacej-warszawa.webp" media="(max-width: 899px)">
+<link rel="preload" as="image" href="img/galeria/usmiechnieta-kursantka-wieczorna-jazda-doszkalajaca-warszawa.webp">
+<!-- Czcionka wielkiego nagłówka od pierwszej chwili (dwa pliki: zwykłe litery i polskie znaki) -->
+<link rel="preload" as="font" type="font/woff2" href="fonts/barlow-condensed-latin-700.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/barlow-condensed-latin-ext-700.woff2" crossorigin>
 
 <!--
   Włącza animacje pojawiania się sekcji tylko wtedy, gdy JavaScript działa.
@@ -112,12 +114,12 @@
 </head>
 <body>
 
-<header class="site-header">
+<header class="site-header site-header-trasa">
   <div class="container header-inner">
     <div class="header-left">
       <div class="lang-switch" role="group" aria-label="Język strony / Site language">
-        <button type="button" class="lang-btn" data-lang="pl" aria-pressed="false" title="Polski">🇵🇱</button>
-        <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true" title="English">🇬🇧</button>
+        <button type="button" class="lang-btn" data-lang="pl" aria-pressed="false" title="Polski">PL</button>
+        <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true" title="English">EN</button>
       </div>
       <a href="#hero" class="logo"><span class="logo-l">L</span>ajt<span class="logo-l">EL</span>ka<span class="logo-accent logo-sep"> – </span><span class="logo-sub">Nauka Jazdy</span></a>
     </div>
@@ -131,53 +133,104 @@
       <a href="#khaled" class="nav-alp">ALP</a>
       <a href="konto.html" id="nav-konto" class="nav-konto" hidden>Zaloguj się</a>
     </nav>
+    <a href="#grafik" class="btn btn-primary header-cta" data-i18n="nav-cta">Book a lesson</a>
     <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav" data-i18n-attr="aria-label:nav-toggle-label">
       <span></span><span></span><span></span>
     </button>
+  </div>
+  <!-- Trasa: dolna krawędź nagłówka to droga, a elka pokazuje, ile strony
+       już za nami. Ruch: js/main.js. Bez JavaScriptu zostaje sama linia. -->
+  <div class="trasa" aria-hidden="true">
+    <span class="trasa-slad"></span>
+    <span class="trasa-auto"><svg viewBox="0 0 80 38"><path class="pk" d="M4.2 32c-.2-2-.2-4 0-6 .2-2 .6-4 1.4-6L8 14.6c.4-1 1-1.4 2-1.6 8-.8 16-1 24-1 7 0 11.4.8 14.6 2.8l8.6 5.4c1 .6 1.8.8 3 .8 5.2.1 9.2.4 11.8 1.4 2.6 1 3.7 2.6 4 4.8V32c0 1.4-.6 2-2 2h-4.5a7.8 7.8 0 10-15 0h-31a7.8 7.8 0 10-15 0H6c-1.2 0-1.7-.8-1.8-2z"/><path class="ps" d="M36 19.5v-5q0-.5.5-.5l9.5.4q.4 0 .7.2l6.6 4.3Q55 20 53 20H36.5q-.5 0-.5-.5zm-2-5v5q0 .5-.5.5h-20q-1.1 0-.5-.9l2.6-4.1q.4-.6 1.1-.6l16.8-.4q.5 0 .5.5z"/><path class="pc" d="M68.8 23.9l4.7.7q.3 0 .4.2l.8 1.5q.5.9-.5.8l-4.6-.7q-.2 0-.3-.2l-.9-1.5q-.6-.9.4-.8z"/><path class="pa" d="M4.4 26h3l.6-4H5z"/><path class="pb" d="M31.4 0h9.2Q42 0 42 1.4v9.2q0 1.4-1.4 1.4h-9.2Q30 12 30 10.6V1.4Q30 0 31.4 0z"/><path class="pj" d="M34 2h2v6h4v2h-6z"/><g class="kolo"><circle class="pk" cx="16" cy="32" r="6"/><circle class="pc" cx="16" cy="32" r="3.8"/><path class="pk" d="M16.5 28h-1l.1 3.4-3.2-1.1-.3.9 3.2 1-2 2.7 .8.6 1.9-2.8 1.9 2.8 .8-.6-2-2.7 3.2-1-.3-.9-3.2 1.1z"/></g><g class="kolo"><circle class="pk" cx="62" cy="32" r="6"/><circle class="pc" cx="62" cy="32" r="3.8"/><path class="pk" d="M62.5 28h-1l.1 3.4-3.2-1.1-.3.9 3.2 1-2 2.7 .8.6 1.9-2.8 1.9 2.8 .8-.6-2-2.7 3.2-1-.3-.9-3.2 1.1z"/></g></svg></span>
   </div>
 </header>
 
 <main>
 
+  <!--
+    Hero: widok zza kierownicy. Droga z Wawra na centrum o zachodzie słońca,
+    w lusterku zdjęcia kursantów (te same pliki co w Galerii). Zdjęcie zmienia
+    się wtedy, gdy auto mija latarnię: jej światło przesuwa się po lusterku.
+    Wszystko rysuje js/scena.js; bez JavaScriptu (i przy ograniczonych
+    animacjach w systemie) zostaje nieruchomy obraz z pierwszym zdjęciem.
+    Rysunki są dekoracją (aria-hidden) — treść niesie tekst obok.
+  -->
   <section id="hero" class="hero">
-    <!-- Przesuwające się zdjęcia w tle (te same pliki co w Galerii niżej —
-         przeglądarka pobiera je raz i używa z pamięci podręcznej w obu
-         miejscach). Czysto dekoracyjne, więc aria-hidden i puste alt —
-         treść hero niesie tekst obok. Od 900px szerokości ekranu karuzela
-         jest ukryta (style.css) — zdjęcia 2-6 mają loading="lazy", więc
-         przeglądarka na dużym ekranie w ogóle ich nie pobiera (zawsze
-         pobiera tylko pierwsze, zanim zdąży poznać szerokość ekranu). -->
-    <div class="hero-slajdy" aria-hidden="true">
-      <img class="hero-slajd" src="img/galeria/instruktor-jazdy-doszkalajacej-warszawa.webp" alt="" fetchpriority="high">
-      <img class="hero-slajd" src="img/galeria/usmiechnieta-kursantka-wieczorna-jazda-doszkalajaca-warszawa.webp" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/zadowolona-kursantka-z-instruktorem-jazdy-kat-b-warszawa.webp" style="object-position:62% 30%" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/instruktor-nauki-jazdy-z-kursantka-jazda-nocna-warszawa.webp" style="object-position:62% 30%" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/jazda-doszkalajaca-w-deszczu-kursantka-z-instruktorem-warszawa.webp" style="object-position:45% 30%" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/kursantka-z-instruktorem-nauka-jazdy-kat-b-wawer.webp" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/zadowolona-kursantka-jazdy-doszkalajace-warszawa.webp" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/kursantka-po-lekcji-jazdy-z-instruktorem-warszawa-wawer.webp" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/jazdy-doszkalajace-dla-kobiet-instruktor-wawer.webp" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/jazdy-doszkalajace-kat-b-wawer.webp" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/jazdy-doszkalajace-bez-stresu-kursantka-warszawa.webp" style="object-position:65% 30%" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/samochod-do-nauki-jazdy-doszkalajacej-warszawa.webp" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/nauka-jazdy-bezstresowo.webp" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/kursant-po-jezdzie.webp" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/najlepsza-szkola-jazdy-warszawa-wawer.webp" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/jazdy-przed-egzaminem-warszawa-wawer.webp" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/kursant-kciuk-w-gore-po-jezdzie-warszawa.webp" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/nauka-jazdy-warszawa-wawer-zadowolony-kursant.webp" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/zdany-egzamin-word-odlewnicza.webp" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/instruktor-z-kursantka-jazdy-doszkalajace-warszawa-wawer.webp" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/usmiechnieta-kursantka-po-jezdzie-doszkalajacej-warszawa.webp" alt="" loading="lazy">
-      <img class="hero-slajd" src="img/galeria/kursant-kciuk-w-gore-nauka-jazdy-kat-b-warszawa.webp" alt="" loading="lazy">
+    <div class="hero-scena" aria-hidden="true">
+      <div class="hero-dal">
+        <span class="hero-luna"></span>
+        <svg class="hero-panorama" viewBox="0 0 1600 240"><g class="pan-dal"><path d="M0 240v-11h150v-2.6h34v2.6h44v-4h24v2.6h28v-6.6h16v-35l5-8h10v36h11v5h11v-12h7v-39h11v36h4v-36h11v25h9v23h11v-7h10v-47h4.6l.1-7h.6l.2 7h11.5v48h23v-70h18.6l.1-12h.7l.1 12h5.5v65h10v-25l3-3h8v34h68v-45l14-4v37h8v7h40v-63h15l5 7v53h11v8h9v-27l11-5v28h14v-42h7v-4h10v54h22v14h190v-62h11v-4.4h13v46.4h24v-54h10.6l.1-12h.7l.1 12h7.7l.1-12h.7l.1 12h1.9l2 2v41h10v9h34v-38l20 5v36h46v-4h7v-1.8h4v1.8h25v-24h13v4h4v34h9v-7h6v-1.8h4v1.8h18v11h12v-46h3v-5h5.6v-7h.8l.1 7h3.5v45h11v7h8v-10h6v-1.8h4v1.8h18v11.4h14v-4.4h8v-37h2v-2h4v2h2v41h20v-3.4h24v5h32v1.4h68v-2.4h28v2.4h148v11z"/></g><g class="pan-blisko"><path d="M408.7 240v-102.6l15.3-13.6v-7.6l12.8-11.4v16.6l3.2 2.8v115.8z
+M487.2 240v-92.9h1v-4.2h23.6v4.2h1v92.9z
+M502.2 144.3l.3-22.2h.6l.2 22.2z
+M494 144.3l.1-9.7h.7l.1 9.7z
+M519 240v-159.5h.8l.1-22.9h.5l.1-32.6h.9l.1 32.6h.5l.1 22.9h10.1v17.3h10.4v19.4h9v122.8z
+M580.7 240c1.2-41.6 1.5-90.2-1.4-137 5.5 4.2 11.1 7 17.3 9.4 6.9-.7 13.2-2.8 19-5.9-2.5 44.7-1.9 91.9-.7 133.5z
+M602.4 115.2l.1-27.8h.7l.1 27.8z
+M607.2 115.2l.1-27.8h.8l.1 27.8z
+M690.8 240v-123.5h7.3v-9.7c10.8 13.9 19.4 52.7 20.1 109.6v23.6z
+M734.4 240v-17.8l.7-2.3 .7 2.3v1.8h9.5v-1.5l.6-1.9 .6 1.9v1.5h9.9v-7.5l.7-2.5 .7 2.5v2h8v-1.7l.6-2.1 .6 2.1v1.7h8.8v-26.3l.9-4.2 .9 4.2v3.4h3.3v-2.3l.8-2.9 .8 2.9v2.3h2.3v-48.2l1.1-5.5 1 5.5v4.5h2v-3.4l.9-4.2 .9 4.2v3.4h1.2v-4.1h1.4v-21.4l.7-5 .8 5v4h1v-9h.6l1.2-6.9 .4-4.9 .8-.7 .3-15.2h-.5v-1.4h.7l.3-16.7h.8l.3 16.7h.7v1.4h-.5l.3 15.2 .8 .7 .4 4.9 1.2 6.9h.6v9h1v-4l.8-5 .7 5v21.4h1.4v4.1h1.2v-3.4l.9-4.2 .9 4.2v3.4h2v-4.5l1-5.5 1.1 5.5v48.2h2.3v-2.3l.8-2.9 .8 2.9v2.3h3.3v-3.4l.9-4.2 .9 4.2v26.3h8.8v-1.7l.6-2.1 .6 2.1v1.7h8v-2l.7-2.5 .7 2.5v7.5h9.9v-1.5l.6-1.9 .6 1.9v1.5h9.5v-1.8l.7-2.3 .7 2.3v17.8z
+M878.4 240v-102h5.9v-4.8h7.3v-6.9h16.7v113.7h-3.5v-50.6h-9.7v50.6z
+M919.9 240v-55.5h3.9v-14.5h3v-16.7h4.9v-13.9c8.3-4.5 17.3-7.9 24.7-9.5 2.3-.5 3.7 .9 3.7 3.3v106.8z
+M949.8 133.2l.3-26.4h.6l.3 26.4z
+M997.3 240v-65.2h4.8v-61c4.9-2.4 9.7-1.8 15.3 1.4 5.5 3.2 10.4 8.3 12.8 14.5v110.3z
+M1007.7 115.2l.3-19.5h.8l.3 19.5z
+M1055.8 240v-29.8l9.7-9.7v-18.8l5.6-49.2 13.8-2.5 7 37.9v72.1z
+M1074.7 133.9l.2-29.1h.6l.3 29.1z
+M1111.3 240v-111h6.3v2.8h11.1v108.2z"/><path d="M0 240v-8h20c.5 0 1.8-2.7 3.6-2.7 2 0 3.4 2.5 4 2.5 1.1 0 3.9-2.6 7.8-2.6 3.6 0 6.2 1.5 7.2 1.5 1.1 0 3.8-2.5 7.5-2.5 4.5 0 7.7 3.1 9 3.1 .6 0 2.2-3.1 4.4-3.1 3.2 0 5.6 2.9 6.5 2.9 .9 0 3.1-2 6.3-2 4.4 0 7.6 2.4 8.8 2.4 .6 0 2.3-2.1 4.6-2.1 2 0 3.5 1.7 4 1.7 .8 0 2.7-2.1 5.4-2.1 2.5 0 4.2 3 4.9 3v-3h8v-1.6h4v1.6h10v-1.6h4v1.6h6v3c.8 0 2.9-3.4 5.9-3.4 2 0 3.5 2.7 4 2.7 .7 0 2.4-2.3 4.7-2.3 1.6 0 2.8 2.7 3.3 2.7 .8 0 2.8-2.8 5.6-2.8 3.4 0 5.9 1.9 6.8 1.9 .9 0 3.2-1.9 6.3-1.9 3.3 0 5.7 2.3 6.7 2.3 1.2 0 4.4-2 8.9-2 3.4 0 5.8 1.9 6.8 1.9 .7 0 2.4-2.7 4.9-2.7 2.7 0 4.7 2.7 5.5 2.7 .6 0 2.3-2.8 4.6-2.8 2.5 0 4.3 2.1 5 2.1 .9 0 3.3-2.2 6.6-2.2 3.8 0 6.6 2.8 7.7 2.8 1 0 3.6-2.3 7.2-2.3 3.3 0 5.7 2.6 6.7 2.6 .7 0 2.6-2 5.2-2 1.8 0 3.1 2.3 3.6 2.3v-3.6h8v-1.6h4v1.6h20v3c.9 0 3.2-2.8 6.4-2.8 2.3 0 3.9 2 4.5 2 1 0 3.3-2.5 6.5-2.5 2.9 0 5 1.8 5.8 1.8 1 0 3.5-2.7 7-2.7 4.2 0 7.3 2.8 8.4 2.8 .9 0 3.3-1.5 6.5-1.5 2.5 0 4.2 2.3 4.9 2.3v-5.4h22v2.5h16v2.5c.9 0 3.3-2.4 6.5-2.4 3.7 0 6.4 1.5 7.5 1.5 .6 0 2.1-2.4 4.3-2.4 1.8 0 3.2 3.3 3.7 3.3v-7h62v-4.5h6v-1.8h5v1.8h10v4.5h85v-5h36v6h29v-4h12v-1.6h4v1.6h5v4.5h25v-4h45v10.9c1.3 0 4.6-.7 9.3-.7 4.8 0 8.3 1.3 9.7 1.3h126c1.2 0 4.4-1.6 8.8-1.6 3.6 0 6.2 1 7.2 1v-8.4h61v1h37v-4.5h6v-1.6h4v1.6h29v4h25v-4h37v3.5h64v3.5h18v2.9c1 0 3.7-2.3 7.4-2.3 4.7 0 8 1.8 9.3 1.8 .6 0 2-2.5 3.9-2.5 2.7 0 4.6 3 5.4 3v-5.9h4v-1.6h4v1.6h12v3.5h16v3c.7 0 2.7-2.1 5.3-2.1 2 0 3.5 1.2 4 1.2 .8 0 2.8-2.1 5.5-2.1 2.4 0 4.1 2.9 4.8 2.9 1.1 0 4-2.6 8-2.6 3.2 0 5.5 3.7 6.4 3.7v-3.4h8v-1.8h4v1.8h10v-1.8h4v1.8h6v3.4c1.1 0 3.9-2.6 7.7-2.6 4.1 0 7 1.9 8.1 1.9 .7 0 2.5-1.4 5.1-1.4 3.6 0 6.2 1.9 7.2 1.9 .6 0 2.3-2.2 4.6-2.2 2 0 3.5 1.5 4 1.5 .7 0 2.5-2.4 5-2.4 2.3 0 4 2.1 4.6 2.1 1.3 0 4.5-2 8.9-2 3.6 0 6.2 3.1 7.2 3.1 .7 0 2.4-2.6 4.7-2.6 1.7 0 2.8 2.2 3.3 2.2 1 0 3.7-3 7.4-3 3.1 0 5.3 4.1 6.2 4.1v-3h22v3.4c.6 0 2.2-2.8 4.4-2.8 1.8 0 3.2 3 3.7 3 1 0 3.6-2.6 7.2-2.6 3.7 0 6.4 1.8 7.4 1.8 1 0 3.5-4 6.9-4 3.1 0 5.3 3.1 6.2 3.1 .8 0 2.8-2.4 5.6-2.4 3.8 0 6.5 2.8 7.5 2.8 .8 0 2.7-1.2 5.4-1.2 3.7 0 6.3 2 7.4 2 .9 0 3.2-1.9 6.4-1.9 3.9 0 6.8 2.2 7.9 2.2v-2.6h14v-1.6h4v1.6h14v2.6c1.2 0 4.3-2.1 8.5-2.1 3.8 0 6.5 2 7.5 2 .5 0 1.9-2.6 3.8-2.6 1.5 0 2.6 1.9 3 1.9 .5 0 1.8-3.1 3.6-3.1 2.2 0 3.8 2.5 4.4 2.5 .8 0 2.7-2.8 5.3-2.8 3.2 0 5.5 2.6 6.4 2.6 .4 0 1.6-2.4 3.2-2.4 2.4 0 4 3.3 4.7 3.3 .8 0 2.8-1.9 5.7-1.9 4 0 6.8 2.3 8 2.3 1 0 3.5-1.7 7.1-1.7 3.4 0 5.8 2 6.8 2h20v8z"/></g><g class="pan-okna"><rect x="432.6" y="124" width="1.6" height="2.2"/><rect x="432.6" y="127.4" width="1.6" height="2.2"/><rect x="432.6" y="130.8" width="1.6" height="2.2"/><rect x="432.6" y="134.2" width="1.6" height="2.2"/><rect x="413.2" y="166" width="1.6" height="2.2"/><rect x="419.6" y="149" width="1.6" height="2.2"/><rect x="419.6" y="159.2" width="1.6" height="2.2"/><rect x="491.4" y="158" width="1.6" height="2.2"/><rect x="494.6" y="154.6" width="1.6" height="2.2"/><rect x="494.6" y="161.4" width="1.6" height="2.2"/><rect x="501" y="182" width="1.6" height="2.2"/><rect x="501" y="185.4" width="1.6" height="2.2"/><rect x="501" y="192.2" width="1.6" height="2.2"/><rect x="501" y="195.6" width="1.6" height="2.2"/><rect x="507.4" y="165" width="1.6" height="2.2"/><rect x="523.4" y="99" width="1.6" height="2.2"/><rect x="523.4" y="102.4" width="1.6" height="2.2"/><rect x="523.4" y="109.2" width="1.6" height="2.2"/><rect x="523.4" y="112.6" width="1.6" height="2.2"/><rect x="523.4" y="116" width="1.6" height="2.2"/><rect x="532.8" y="144" width="1.6" height="2.2"/><rect x="536" y="140.6" width="1.6" height="2.2"/><rect x="536" y="150.8" width="1.6" height="2.2"/><rect x="545.4" y="160" width="1.6" height="2.2"/><rect x="545.4" y="163.4" width="1.6" height="2.2"/><rect x="588" y="136" width="1.6" height="2.2"/><rect x="594.4" y="164" width="1.6" height="2.2"/><rect x="594.4" y="170.8" width="1.6" height="2.2"/><rect x="594.4" y="174.2" width="1.6" height="2.2"/><rect x="594.4" y="177.6" width="1.6" height="2.2"/><rect x="606.8" y="147" width="1.6" height="2.2"/><rect x="606.8" y="153.8" width="1.6" height="2.2"/><rect x="694.4" y="129" width="1.6" height="2.2"/><rect x="694.4" y="132.4" width="1.6" height="2.2"/><rect x="694.4" y="139.2" width="1.6" height="2.2"/><rect x="700.8" y="168" width="1.6" height="2.2"/><rect x="707.2" y="164.6" width="1.6" height="2.2"/><rect x="707.2" y="171.4" width="1.6" height="2.2"/><rect x="710.4" y="195" width="1.6" height="2.2"/><rect x="799.2" y="124.6" width="1.6" height="2.2"/><rect x="789.6" y="161" width="1.6" height="2.2"/><rect x="796" y="167.8" width="1.6" height="2.2"/><rect x="796" y="171.2" width="1.6" height="2.2"/><rect x="796" y="178" width="1.6" height="2.2"/><rect x="802.4" y="157.6" width="1.6" height="2.2"/><rect x="808.8" y="181.4" width="1.6" height="2.2"/><rect x="808.8" y="188.2" width="1.6" height="2.2"/><rect x="780.2" y="204" width="1.6" height="2.2"/><rect x="882" y="144" width="1.6" height="2.2"/><rect x="882" y="147.4" width="1.6" height="2.2"/><rect x="885.2" y="161" width="1.6" height="2.2"/><rect x="885.2" y="171.2" width="1.6" height="2.2"/><rect x="899" y="135" width="1.6" height="2.2"/><rect x="899" y="141.8" width="1.6" height="2.2"/><rect x="899" y="145.2" width="1.6" height="2.2"/><rect x="899" y="148.6" width="1.6" height="2.2"/><rect x="938.2" y="152" width="1.6" height="2.2"/><rect x="944.6" y="148.6" width="1.6" height="2.2"/><rect x="944.6" y="152" width="1.6" height="2.2"/><rect x="944.6" y="155.4" width="1.6" height="2.2"/><rect x="944.6" y="162.2" width="1.6" height="2.2"/><rect x="954.2" y="180" width="1.6" height="2.2"/><rect x="1008.6" y="139" width="1.6" height="2.2"/><rect x="1008.6" y="145.8" width="1.6" height="2.2"/><rect x="1021.4" y="176" width="1.6" height="2.2"/><rect x="1021.4" y="179.4" width="1.6" height="2.2"/><rect x="1083" y="145" width="1.6" height="2.2"/><rect x="1073.4" y="160" width="1.6" height="2.2"/><rect x="1073.4" y="163.4" width="1.6" height="2.2"/><rect x="1073.4" y="170.2" width="1.6" height="2.2"/><rect x="1073.4" y="173.6" width="1.6" height="2.2"/><rect x="1086.2" y="188" width="1.6" height="2.2"/><rect x="1121.6" y="142" width="1.6" height="2.2"/><rect x="1121.6" y="145.4" width="1.6" height="2.2"/><rect x="1115" y="169" width="1.6" height="2.2"/><rect x="1115" y="175.8" width="1.6" height="2.2"/><rect x="1115" y="179.2" width="1.6" height="2.2"/><rect x="118" y="233" width="1.6" height="2.2"/><rect x="270" y="232" width="1.6" height="2.2"/><rect x="342" y="229" width="1.6" height="2.2"/><rect x="1199" y="227.4" width="1.6" height="2.2"/><rect x="1272" y="231.4" width="1.6" height="2.2"/><rect x="1478" y="233" width="1.6" height="2.2"/></g><g class="pan-lampki"><circle cx="520.9" cy="25" r="1.4"/><circle cx="607.7" cy="87.4" r="1.4"/><circle cx="800" cy="75.6" r="1.4"/><circle cx="1008.4" cy="95.7" r="1.4"/><circle cx="1075.2" cy="104.8" r="1.4"/></g><path class="pan-dal" d="M-1600 229H1v11h-1601zM1599 229h1601v11H1599z"/><path class="pan-blisko" d="M-1600 232H1v8h-1601zM1599 232h1601v8H1599z"/></svg>
+      </div>
+      <canvas class="hero-droga" id="hero-droga"></canvas>
+      <span class="hero-horyzont" id="hero-horyzont"></span>
+      <span class="hero-cien"></span>
+      <svg class="hero-deska" viewBox="0 0 1440 170" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="deska-t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1f24"/><stop offset=".32" stop-color="#131519"/><stop offset="1" stop-color="#0c0d10"/></linearGradient>
+          <linearGradient id="deska-k" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffbe6e" stop-opacity="0"/><stop offset=".42" stop-color="#ffbe6e" stop-opacity=".22"/><stop offset=".66" stop-color="#ffcf8f" stop-opacity=".85"/><stop offset="1" stop-color="#ffbe6e" stop-opacity=".12"/></linearGradient>
+        </defs>
+        <path fill="url(#deska-t)" d="M0 66C220 46 470 40 660 38 742 37 762 4 846 4h228c84 0 104 33 186 36 78 3 126 9 180 15v115H0z"/>
+        <path fill="none" stroke="url(#deska-k)" stroke-width="1.5" vector-effect="non-scaling-stroke" d="M0 66C220 46 470 40 660 38 742 37 762 4 846 4h228c84 0 104 33 186 36 78 3 126 9 180 15"/>
+      </svg>
+      <svg class="hero-kierownica" viewBox="0 0 600 600">
+        <defs>
+          <linearGradient id="kier-w" x1="0" y1="30" x2="0" y2="560" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#40362c"/><stop offset=".1" stop-color="#24252a"/><stop offset=".45" stop-color="#15171a"/><stop offset="1" stop-color="#0c0d0f"/></linearGradient>
+          <linearGradient id="kier-r" x1="0" y1="190" x2="0" y2="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2a2d33"/><stop offset=".5" stop-color="#17191d"/><stop offset="1" stop-color="#0e0f12"/></linearGradient>
+          <linearGradient id="kier-s" x1="40" y1="0" x2="560" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffcf8f" stop-opacity="0"/><stop offset=".5" stop-color="#ffd9a3" stop-opacity=".95"/><stop offset="1" stop-color="#ffcf8f" stop-opacity="0"/></linearGradient>
+        </defs>
+        <g class="zegar">
+          <path class="zk" d="M209.1 221.6L222.0 223.6"/><path class="zk zk-m" d="M212.1 208.9L218.8 211.0"/><path class="zk" d="M216.8 196.8L228.5 202.4"/><path class="zk zk-m" d="M223.1 185.5L229.0 189.3"/><path class="zk" d="M231.0 175.2L240.7 183.8"/><path class="zk zk-m" d="M240.3 166.0L244.8 171.4"/><path class="zk" d="M250.7 158.3L257.7 169.3"/><path class="zk zk-m" d="M262.1 152.2L265.0 158.5"/><path class="zk" d="M274.3 147.7L278.0 160.1"/><path class="zk zk-m" d="M287.0 144.9L288.0 151.8"/><path class="zk zk-50" d="M300.0 144.0L300.0 157.0"/><path class="zk zk-m" d="M313.0 144.9L312.0 151.8"/><path class="zk" d="M325.7 147.7L322.0 160.1"/><path class="zk zk-m" d="M337.9 152.2L335.0 158.5"/><path class="zk" d="M349.3 158.3L342.3 169.3"/><path class="zk zk-m" d="M359.7 166.0L355.2 171.4"/><path class="zk" d="M369.0 175.2L359.3 183.8"/><path class="zk zk-m" d="M376.9 185.5L371.0 189.3"/><path class="zk" d="M383.2 196.8L371.5 202.4"/><path class="zk zk-m" d="M387.9 208.9L381.2 211.0"/><path class="zk" d="M390.9 221.6L378.0 223.6"/>
+          <text class="zegar-liczba" x="300" y="134" text-anchor="middle">50</text>
+          <g class="zegar-start"><path class="zegar-wskazowka" d="M297 236L299 161h2L303 236z"/></g>
+        </g>
+        <g class="kierownica-obrot">
+          <circle cx="300" cy="300" r="247" fill="none" stroke="url(#kier-w)" stroke-width="46"/>
+          <path d="M62.6 231.9A247 247 0 0 1 116.4 134.7" fill="none" stroke="#1d1f24" stroke-width="54" stroke-linecap="round"/>
+          <path d="M483.6 134.7A247 247 0 0 1 537.4 231.9" fill="none" stroke="#1d1f24" stroke-width="54" stroke-linecap="round"/>
+          <circle cx="300" cy="300" r="225" fill="none" stroke="#08090b" stroke-width="2"/>
+          <path d="M55.8 186.1A269.4 269.4 0 0 1 544.2 186.1" fill="none" stroke="url(#kier-s)" stroke-width="1.8"/>
+          <path d="M108.5 170.8A231 231 0 0 1 491.5 170.8" fill="none" stroke="url(#kier-s)" stroke-width="1" opacity=".35"/>
+          <path d="M72 274C120 284 168 276 214 262V346C166 340 120 334 74 340z" fill="url(#kier-r)"/>
+          <path d="M528 274C480 284 432 276 386 262V346C434 340 480 334 526 340z" fill="url(#kier-r)"/>
+          <path d="M262 380h76l14 146h-104z" fill="url(#kier-r)"/>
+          <path d="M210 262Q212 236 240 234H360Q388 236 390 262L382 362Q378 392 344 396H256Q222 392 218 362z" fill="url(#kier-r)"/>
+          <path d="M214 262Q216 238 240 237H360Q384 238 386 262" fill="none" stroke="#ffcf8f" stroke-opacity=".28" stroke-width="1.4"/>
+          <g fill="none" stroke="#5b616b" stroke-width="4" stroke-linecap="round"><path d="M118 303h22M129 292v22M468 303h20"/></g>
+          <rect x="272" y="274" width="56" height="56" rx="13" fill="#f5a300"/>
+          <text class="kier-el" x="300" y="317" text-anchor="middle">EL</text>
+        </g>
+        <path class="blysk" d="M77.8 150.1A268 268 0 0 1 522.2 150.1" fill="none" stroke="#ffe3b8" stroke-width="5" stroke-linecap="round"/>
+      </svg>
     </div>
-    <div class="hero-scrim" aria-hidden="true"></div>
+
     <div class="container hero-inner">
-      <p class="hero-kicker" data-i18n="hero-kicker">Warsaw · Wawer, Mokotów and the surrounding area</p>
-      <h1 data-i18n="hero-h1">Get back behind the wheel with confidence — refresher driving lessons for licensed drivers</h1>
-      <p class="hero-lead" data-i18n="hero-lead">Brush up your skills after a break, prepare for your exam on the exact WORD routes, or book an individual lesson built around what you need.</p>
-      <a href="#grafik" class="btn btn-primary" data-i18n="hero-cta">See available times</a>
-      <ul class="hero-trust" aria-label="Key facts" data-i18n-attr="aria-label:hero-trust-label">
+      <div class="hero-tekst">
+        <p class="hero-kicker" data-i18n="hero-kicker">Warsaw · Wawer, Mokotów and the surrounding area</p>
+        <h1 data-i18n="hero-h1"><span class="h1-glowne">Get back behind the wheel with confidence</span> <span class="h1-dopisek">Refresher driving lessons for licensed drivers</span></h1>
+        <p class="hero-lead" data-i18n="hero-lead">Brush up your skills after a break, prepare for your exam on the exact WORD routes, or book an individual lesson built around what you need.</p>
+        <div class="hero-akcje">
+          <a href="#grafik" class="btn btn-primary" data-i18n="hero-cta">See available times</a>
+          <a href="tel:+48690360164" class="btn btn-secondary" data-i18n="grafik-call-btn">Call: 690 360 164</a>
+        </div>
+        <ul class="hero-trust" aria-label="Key facts" data-i18n-attr="aria-label:hero-trust-label">
         <li>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>
           <a href="#opinie"><strong>4,9</strong> <span data-i18n="hero-trust-google">on Google</span></a>
@@ -191,10 +244,46 @@
           <span data-i18n="hero-trust-teren">Wawer, Mokotów and the surrounding area</span>
         </li>
       </ul>
+      </div>
+
+      <div class="lusterko" aria-hidden="true">
+        <span class="lusterko-ramie"></span>
+        <div class="lusterko-obudowa">
+          <div class="lusterko-szklo" id="lusterko">
+            <div class="lusterko-kadr"><div class="lusterko-foto"><img src="img/galeria/usmiechnieta-kursantka-wieczorna-jazda-doszkalajaca-warszawa.webp" width="1080" height="1440" style="object-position:50% 36%" alt="" fetchpriority="high"></div></div>
+            <span class="lusterko-swiatlo"></span>
+          </div>
+          <span class="lusterko-dzwignia"></span>
+        </div>
+        <!-- Kolejne zdjęcia: w <template>, więc przeglądarka ich nie pobiera,
+             dopóki nie poprosi o nie js/scena.js. Nowe zdjęcie = nowa linijka;
+             drugi procent w object-position to wysokość twarzy na zdjęciu. -->
+        <template id="lusterko-zdjecia">
+            <img src="img/galeria/zadowolona-kursantka-z-instruktorem-jazdy-kat-b-warszawa.webp" width="1080" height="1440" style="object-position:50% 45%" alt="">
+            <img src="img/galeria/instruktor-nauki-jazdy-z-kursantka-jazda-nocna-warszawa.webp" width="1080" height="1440" style="object-position:50% 38%" alt="">
+            <img src="img/galeria/jazda-doszkalajaca-w-deszczu-kursantka-z-instruktorem-warszawa.webp" width="1080" height="1439" style="object-position:50% 43%" alt="">
+            <img src="img/galeria/kursantka-z-instruktorem-nauka-jazdy-kat-b-wawer.webp" width="1080" height="1441" style="object-position:50% 40%" alt="">
+            <img src="img/galeria/zadowolona-kursantka-jazdy-doszkalajace-warszawa.webp" width="1080" height="1441" style="object-position:50% 33%" alt="">
+            <img src="img/galeria/kursantka-po-lekcji-jazdy-z-instruktorem-warszawa-wawer.webp" width="1080" height="1441" style="object-position:50% 48%" alt="">
+            <img src="img/galeria/jazdy-doszkalajace-dla-kobiet-instruktor-wawer.webp" width="1080" height="1441" style="object-position:50% 36%" alt="">
+            <img src="img/galeria/jazdy-doszkalajace-kat-b-wawer.webp" width="1400" height="1866" style="object-position:50% 63%" alt="">
+            <img src="img/galeria/jazdy-doszkalajace-bez-stresu-kursantka-warszawa.webp" width="1080" height="1440" style="object-position:50% 36%" alt="">
+            <img src="img/galeria/instruktor-jazdy-doszkalajacej-warszawa.webp" width="881" height="1176" style="object-position:50% 79%" alt="">
+            <img src="img/galeria/samochod-do-nauki-jazdy-doszkalajacej-warszawa.webp" width="881" height="1176" style="object-position:50% 43%" alt="">
+            <img src="img/galeria/nauka-jazdy-bezstresowo.webp" width="859" height="1146" style="object-position:50% 51%" alt="">
+            <img src="img/galeria/kursant-po-jezdzie.webp" width="859" height="1146" style="object-position:50% 34%" alt="">
+            <img src="img/galeria/najlepsza-szkola-jazdy-warszawa-wawer.webp" width="859" height="1146" style="object-position:50% 33%" alt="">
+            <img src="img/galeria/jazdy-przed-egzaminem-warszawa-wawer.webp" width="1400" height="1050" style="object-position:50% 74%" alt="">
+            <img src="img/galeria/kursant-kciuk-w-gore-po-jezdzie-warszawa.webp" width="1121" height="1494" style="object-position:50% 45%" alt="">
+            <img src="img/galeria/nauka-jazdy-warszawa-wawer-zadowolony-kursant.webp" width="859" height="1146" style="object-position:50% 56%" alt="">
+            <img src="img/galeria/zdany-egzamin-word-odlewnicza.webp" width="859" height="1146" style="object-position:50% 46%" alt="">
+            <img src="img/galeria/instruktor-z-kursantka-jazdy-doszkalajace-warszawa-wawer.webp" width="1080" height="1440" style="object-position:50% 43%" alt="">
+            <img src="img/galeria/usmiechnieta-kursantka-po-jezdzie-doszkalajacej-warszawa.webp" width="1080" height="1440" style="object-position:50% 48%" alt="">
+            <img src="img/galeria/kursant-kciuk-w-gore-nauka-jazdy-kat-b-warszawa.webp" width="1080" height="1440" style="object-position:50% 53%" alt="">
+        </template>
+      </div>
     </div>
   </section>
-
-  <div class="lane-divider" aria-hidden="true"></div>
 
   <!--
     LajtELka Egzaminy — osobny serwis z nauką teorii (egzaminy.lajtelka.pl).
@@ -204,7 +293,7 @@
     (decyzja właściciela), bez ceny w tej sekcji. Zrzut ekranu: strona główna serwisu z jego własną makietą
     pytania — bez zdjęć i filmów z bazy MI (wymóg serwisu), bez danych konta.
   -->
-  <section id="egzaminy" class="section section-white">
+  <section id="egzaminy" class="section">
     <div class="container egz-uklad">
       <div class="egz-tekst">
         <p class="section-kicker reveal" data-i18n="egz-kicker">Category B theory test online</p>
@@ -222,21 +311,26 @@
           <a href="https://egzaminy.lajtelka.pl/rejestracja/" class="btn btn-secondary" data-i18n="egz-btn-2">Create an account</a>
         </div>
       </div>
-      <figure class="egz-zrzut">
+      <figure class="egz-zrzut" data-telefon>
         <img src="img/egzaminy/teoria-prawo-jazdy-kat-b-online-lajtelka-egzaminy.webp" width="585" height="1418" loading="lazy" alt="The LajtELka Egzaminy service on a phone — category B driving theory, step by step" data-i18n-attr="alt:egz-zrzut-alt">
       </figure>
     </div>
   </section>
 
-  <div class="lane-divider" aria-hidden="true"></div>
+  <section id="grafik" class="section section-panel">
+    <div class="container grafik-uklad">
+      <div class="grafik-tekst">
+        <p class="section-kicker reveal" data-i18n="grafik-kicker">Available slots</p>
+        <h2 class="section-title reveal" data-i18n="grafik-title">Schedule</h2>
+        <p class="section-lead reveal" data-i18n="grafik-lead">Available times for the coming weeks. Choose a meeting point, the lesson length and a time, then send a short form — the time will be provisionally reserved for you straight away.</p>
 
-  <section id="grafik" class="section">
-    <div class="container">
-      <p class="section-kicker reveal" data-i18n="grafik-kicker">Available slots</p>
-      <h2 class="section-title reveal" data-i18n="grafik-title">Schedule</h2>
-      <p class="section-lead reveal" data-i18n="grafik-lead">Available times for the coming weeks. Choose a meeting point, the lesson length and a time, then send a short form — the time will be provisionally reserved for you straight away.</p>
+        <p class="umow-note reveal" data-i18n="grafik-umow-note">We usually meet around Wawer, but if the commute doesn’t suit you, just message me and we’ll agree on another spot. Message or call to arrange a time and details – the longer you put it off, the longer the stress waits for „someday” :P</p>
 
-      <p class="umow-note reveal" data-i18n="grafik-umow-note">We usually meet around Wawer, but if the commute doesn’t suit you, just message me and we’ll agree on another spot. Message or call to arrange a time and details – the longer you put it off, the longer the stress waits for „someday” :P</p>
+        <div class="contact-cta reveal">
+          <a href="tel:+48690360164" class="btn btn-primary" data-i18n="grafik-call-btn">Call: 690 360 164</a>
+          <a href="mailto:MichaelRabti@gmail.com" class="btn btn-secondary" data-i18n="grafik-email-btn">Send an e-mail</a>
+        </div>
+      </div>
 
       <!-- Rezerwacja w 4 krokach, jak w widżecie Calendesk: miejsce spotkania →
            długość jazdy → termin (kalendarz miesiąca + godziny dnia) →
@@ -246,17 +340,10 @@
       <div class="gk reveal" id="grafik-widget">
         <p class="gk-komunikat" data-i18n="grafik-wczytywanie">Loading available times…</p>
       </div>
-
-      <div class="contact-cta reveal">
-        <a href="tel:+48690360164" class="btn btn-primary" data-i18n="grafik-call-btn">Call: 690 360 164</a>
-        <a href="mailto:MichaelRabti@gmail.com" class="btn btn-secondary" data-i18n="grafik-email-btn">Send an e-mail</a>
-      </div>
     </div>
   </section>
 
-  <div class="lane-divider" aria-hidden="true"></div>
-
-  <section id="cennik" class="section section-white">
+  <section id="cennik" class="section">
     <div class="container">
       <p class="section-kicker reveal" data-i18n="cennik-kicker">Clear pricing</p>
       <h2 class="section-title reveal" data-i18n="cennik-title">Pricing</h2>
@@ -481,30 +568,31 @@
     </div>
   </section>
 
-  <div class="lane-divider" aria-hidden="true"></div>
-
-  <section id="galeria" class="section section-dark">
-    <div class="container">
+  <section id="galeria" class="section section-dark" data-pasek-auto="plynie">
+    <div class="container sekcja-glowa">
       <p class="section-kicker reveal" data-i18n="galeria-kicker">Photos & videos</p>
       <h2 class="section-title reveal" data-i18n="galeria-title">Gallery</h2>
       <p class="section-lead reveal" data-i18n="galeria-lead">Students who agreed to have their photo published, plus footage from the manoeuvring yard.</p>
 
-      <div class="pasek-auto" data-pasek-auto>
-        <button type="button" class="pasek-strzalka pasek-strzalka-lewo" data-pasek-prev aria-label="Previous photos and videos" data-i18n-attr="aria-label:pasek-galeria-prev">‹</button>
-      <div class="gallery-grid" data-lightbox-group="galeria" data-pasek-tor>
+    </div>
+
+    <!-- Taśma ze zdjęciami w ich własnych proporcjach (bez przycinania).
+         Jedzie sama i zapętla się bez końca, można ją rozpędzić ręką:
+         js/pasek-auto.js. Bez JavaScriptu to zwykły pasek przewijany w bok. -->
+    <div class="gallery-grid" data-lightbox-group="galeria" data-pasek-tor>
 
         <button type="button" class="gallery-item" data-full="img/galeria/recznie-robiona-bransoletka-prezent-od-kursantki-jazdy-doszkalajace-warszawa.webp" data-caption="Handmade bracelet — a gift from Weronika" data-i18n-attr="data-caption:gal-37">
-          <img src="img/galeria/recznie-robiona-bransoletka-prezent-od-kursantki-jazdy-doszkalajace-warszawa.webp" alt="Handmade bracelet with a stone on a wrist, with an inset photo of the instructor and his student Weronika in the car — a gift after driving lessons in Warsaw" loading="lazy" data-i18n-attr="alt:gal-37-alt">
+          <img src="img/galeria/recznie-robiona-bransoletka-prezent-od-kursantki-jazdy-doszkalajace-warszawa.webp" width="1440" height="1080" alt="Handmade bracelet with a stone on a wrist, with an inset photo of the instructor and his student Weronika in the car — a gift after driving lessons in Warsaw" loading="lazy" data-i18n-attr="alt:gal-37-alt">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/reczny-haft-na-bluzie-prezent-od-kursantki-nauka-jazdy-warszawa.webp" data-caption="Hand embroidery on a hoodie — a gift from Zuzia" data-i18n-attr="data-caption:gal-38">
-          <img src="img/galeria/reczny-haft-na-bluzie-prezent-od-kursantki-nauka-jazdy-warszawa.webp" alt="Black hoodie with a hand-embroidered red dragon on the back, with an inset photo of the instructor and his student Zuzia in the car — a gift after driving lessons in Warsaw" loading="lazy" data-i18n-attr="alt:gal-38-alt">
+          <img src="img/galeria/reczny-haft-na-bluzie-prezent-od-kursantki-nauka-jazdy-warszawa.webp" width="1440" height="1080" alt="Black hoodie with a hand-embroidered red dragon on the back, with an inset photo of the instructor and his student Zuzia in the car — a gift after driving lessons in Warsaw" loading="lazy" data-i18n-attr="alt:gal-38-alt">
         </button>
 
         <button type="button" class="gallery-item is-video" data-type="video"
                 data-full="video/jazda-po-luku-cwiczenie-manewrowe.mp4"
                 data-poster="img/video-poster/jazda-po-luku-poster.webp"
                 data-caption="Practising driving around a curve on the manoeuvring yard" data-i18n-attr="data-caption:gal-v1">
-          <img src="img/video-poster/jazda-po-luku-poster.webp" alt="Practising driving around a curve on the manoeuvring yard — video" loading="lazy" data-i18n-attr="alt:gal-v1-alt">
+          <img src="img/video-poster/jazda-po-luku-poster.webp" width="520" height="924" alt="Practising driving around a curve on the manoeuvring yard — video" loading="lazy" data-i18n-attr="alt:gal-v1-alt">
           <span class="play-badge" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
           </span>
@@ -514,7 +602,7 @@
                 data-full="video/cwiczenia-manewrowe-plac-jazdy-doszkalajace.mp4"
                 data-poster="img/video-poster/cwiczenia-manewrowe-poster.webp"
                 data-caption="Manoeuvring exercises during a refresher driving lesson" data-i18n-attr="data-caption:gal-v2">
-          <img src="img/video-poster/cwiczenia-manewrowe-poster.webp" alt="Manoeuvring exercises during a refresher driving lesson — video" loading="lazy" data-i18n-attr="alt:gal-v2-alt">
+          <img src="img/video-poster/cwiczenia-manewrowe-poster.webp" width="520" height="924" alt="Manoeuvring exercises during a refresher driving lesson — video" loading="lazy" data-i18n-attr="alt:gal-v2-alt">
           <span class="play-badge" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
           </span>
@@ -524,118 +612,122 @@
                 data-full="video/opinia-kursanta-jazdy-doszkalajace-warszawa.mp4"
                 data-poster="img/video-poster/opinia-kursanta-poster.webp"
                 data-caption="A student’s review of refresher driving lessons in Warsaw" data-i18n-attr="data-caption:gal-v3">
-          <img src="img/video-poster/opinia-kursanta-poster.webp" alt="A driving-school car with a lit-up L-plate in the evening — video with a student review" loading="lazy" data-i18n-attr="alt:gal-v3-alt">
+          <img src="img/video-poster/opinia-kursanta-poster.webp" width="480" height="854" alt="A driving-school car with a lit-up L-plate in the evening — video with a student review" loading="lazy" data-i18n-attr="alt:gal-v3-alt">
           <span class="play-badge" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
           </span>
         </button>
 
         <button type="button" class="gallery-item" data-full="img/galeria/usmiechnieta-kursantka-wieczorna-jazda-doszkalajaca-warszawa.webp" data-caption="A smiling student on an evening refresher driving lesson in Warsaw" data-i18n-attr="data-caption:gal-30">
-          <img src="img/galeria/usmiechnieta-kursantka-wieczorna-jazda-doszkalajaca-warszawa.webp" alt="Smiling student and the instructor in the car during an evening refresher driving lesson in Warsaw" loading="lazy" data-i18n-attr="alt:gal-30-alt">
+          <img src="img/galeria/usmiechnieta-kursantka-wieczorna-jazda-doszkalajaca-warszawa.webp" width="1080" height="1440" alt="Smiling student and the instructor in the car during an evening refresher driving lesson in Warsaw" loading="lazy" data-i18n-attr="alt:gal-30-alt">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/kursantka-za-kierownica-nauka-jazdy-po-zmroku-warszawa.webp" data-caption="A student at the wheel — learning to drive after dark in Warsaw" data-i18n-attr="data-caption:gal-31">
-          <img src="img/galeria/kursantka-za-kierownica-nauka-jazdy-po-zmroku-warszawa.webp" alt="Student at the wheel with her seat belt on and the instructor beside her, learning to drive after dark in Warsaw" loading="lazy" data-i18n-attr="alt:gal-31-alt">
+          <img src="img/galeria/kursantka-za-kierownica-nauka-jazdy-po-zmroku-warszawa.webp" width="1440" height="1080" alt="Student at the wheel with her seat belt on and the instructor beside her, learning to drive after dark in Warsaw" loading="lazy" data-i18n-attr="alt:gal-31-alt">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/jazdy-doszkalajace-wieczorem-kursantka-z-instruktorem-warszawa.webp" data-caption="Evening refresher driving lessons — student with the instructor in Warsaw" data-i18n-attr="data-caption:gal-32">
-          <img src="img/galeria/jazdy-doszkalajace-wieczorem-kursantka-z-instruktorem-warszawa.webp" alt="Student at the wheel and the instructor in the passenger seat during evening refresher driving lessons in Warsaw" loading="lazy" data-i18n-attr="alt:gal-32-alt">
+          <img src="img/galeria/jazdy-doszkalajace-wieczorem-kursantka-z-instruktorem-warszawa.webp" width="1440" height="1080" alt="Student at the wheel and the instructor in the passenger seat during evening refresher driving lessons in Warsaw" loading="lazy" data-i18n-attr="alt:gal-32-alt">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/instruktor-nauki-jazdy-z-kursantka-jazda-nocna-warszawa.webp" data-caption="The driving instructor with a student on a lesson after dark in Warsaw" data-i18n-attr="data-caption:gal-33">
-          <img src="img/galeria/instruktor-nauki-jazdy-z-kursantka-jazda-nocna-warszawa.webp" style="object-position:50% 30%" alt="Smiling driving instructor and a student in the car after dark in Warsaw" loading="lazy" data-i18n-attr="alt:gal-33-alt">
+          <img src="img/galeria/instruktor-nauki-jazdy-z-kursantka-jazda-nocna-warszawa.webp" width="1080" height="1440" style="object-position:50% 30%" alt="Smiling driving instructor and a student in the car after dark in Warsaw" loading="lazy" data-i18n-attr="alt:gal-33-alt">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/zadowolona-kursantka-z-instruktorem-jazdy-kat-b-warszawa.webp" data-caption="A happy student with the instructor on a category B lesson in Warsaw" data-i18n-attr="data-caption:gal-34">
-          <img src="img/galeria/zadowolona-kursantka-z-instruktorem-jazdy-kat-b-warszawa.webp" alt="Laughing student and the instructor in the car during a category B refresher driving lesson in Warsaw" loading="lazy" data-i18n-attr="alt:gal-34-alt">
+          <img src="img/galeria/zadowolona-kursantka-z-instruktorem-jazdy-kat-b-warszawa.webp" width="1080" height="1440" alt="Laughing student and the instructor in the car during a category B refresher driving lesson in Warsaw" loading="lazy" data-i18n-attr="alt:gal-34-alt">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/jazdy-doszkalajace-bez-stresu-kursantka-warszawa.webp" data-caption="Stress-free refresher driving lessons — student and instructor in Warsaw" data-i18n-attr="data-caption:gal-35">
-          <img src="img/galeria/jazdy-doszkalajace-bez-stresu-kursantka-warszawa.webp" alt="Smiling student in the driver’s seat with the instructor beside her — stress-free refresher driving lessons in Warsaw" loading="lazy" data-i18n-attr="alt:gal-35-alt">
+          <img src="img/galeria/jazdy-doszkalajace-bez-stresu-kursantka-warszawa.webp" width="1080" height="1440" alt="Smiling student in the driver’s seat with the instructor beside her — stress-free refresher driving lessons in Warsaw" loading="lazy" data-i18n-attr="alt:gal-35-alt">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/jazda-doszkalajaca-w-deszczu-kursantka-z-instruktorem-warszawa.webp" data-caption="A refresher driving lesson in the rain — student with the instructor in Warsaw" data-i18n-attr="data-caption:gal-36">
-          <img src="img/galeria/jazda-doszkalajaca-w-deszczu-kursantka-z-instruktorem-warszawa.webp" alt="Student wearing glasses and the instructor in the car on a rainy day during a refresher driving lesson in Warsaw" loading="lazy" data-i18n-attr="alt:gal-36-alt">
+          <img src="img/galeria/jazda-doszkalajaca-w-deszczu-kursantka-z-instruktorem-warszawa.webp" width="1080" height="1439" alt="Student wearing glasses and the instructor in the car on a rainy day during a refresher driving lesson in Warsaw" loading="lazy" data-i18n-attr="alt:gal-36-alt">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/kursantka-z-instruktorem-nauka-jazdy-kat-b-wawer.webp" data-caption="A student with the instructor before a category B driving lesson in Wawer" data-i18n-attr="data-caption:gal-26">
-          <img src="img/galeria/kursantka-z-instruktorem-nauka-jazdy-kat-b-wawer.webp" alt="Student with the instructor in the car before a category B refresher driving lesson in Warsaw Wawer" loading="lazy" data-i18n-attr="alt:gal-26-alt">
+          <img src="img/galeria/kursantka-z-instruktorem-nauka-jazdy-kat-b-wawer.webp" width="1080" height="1441" alt="Student with the instructor in the car before a category B refresher driving lesson in Warsaw Wawer" loading="lazy" data-i18n-attr="alt:gal-26-alt">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/zadowolona-kursantka-jazdy-doszkalajace-warszawa.webp" data-caption="A happy student during a refresher driving lesson in Warsaw" data-i18n-attr="data-caption:gal-27">
-          <img src="img/galeria/zadowolona-kursantka-jazdy-doszkalajace-warszawa.webp" alt="Smiling student at the wheel with the instructor during a refresher driving lesson in Warsaw" loading="lazy" data-i18n-attr="alt:gal-27-alt">
+          <img src="img/galeria/zadowolona-kursantka-jazdy-doszkalajace-warszawa.webp" width="1080" height="1441" alt="Smiling student at the wheel with the instructor during a refresher driving lesson in Warsaw" loading="lazy" data-i18n-attr="alt:gal-27-alt">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/kursantka-po-lekcji-jazdy-z-instruktorem-warszawa-wawer.webp" data-caption="A student after a driving lesson with the instructor in Warsaw Wawer" data-i18n-attr="data-caption:gal-28">
-          <img src="img/galeria/kursantka-po-lekcji-jazdy-z-instruktorem-warszawa-wawer.webp" alt="Smiling student and the instructor after a refresher driving lesson in Warsaw Wawer" loading="lazy" data-i18n-attr="alt:gal-28-alt">
+          <img src="img/galeria/kursantka-po-lekcji-jazdy-z-instruktorem-warszawa-wawer.webp" width="1080" height="1441" alt="Smiling student and the instructor after a refresher driving lesson in Warsaw Wawer" loading="lazy" data-i18n-attr="alt:gal-28-alt">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/jazdy-doszkalajace-dla-kobiet-instruktor-wawer.webp" data-caption="Refresher driving lessons for women with the instructor in Wawer" data-i18n-attr="data-caption:gal-29">
-          <img src="img/galeria/jazdy-doszkalajace-dla-kobiet-instruktor-wawer.webp" alt="Student with the instructor in the learner car — refresher driving lessons for women in Wawer" loading="lazy" data-i18n-attr="alt:gal-29-alt">
+          <img src="img/galeria/jazdy-doszkalajace-dla-kobiet-instruktor-wawer.webp" width="1080" height="1441" alt="Student with the instructor in the learner car — refresher driving lessons for women in Wawer" loading="lazy" data-i18n-attr="alt:gal-29-alt">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/instruktor-z-kursantka-jazdy-doszkalajace-warszawa-wawer.webp" data-caption="Instructor with a student before a refresher driving lesson in Warsaw Wawer" data-i18n-attr="data-caption:gal-23">
-          <img src="img/galeria/instruktor-z-kursantka-jazdy-doszkalajace-warszawa-wawer.webp" alt="Refresher driving instructor with a student in the car in Warsaw Wawer" loading="lazy" data-i18n-attr="alt:gal-23-alt">
+          <img src="img/galeria/instruktor-z-kursantka-jazdy-doszkalajace-warszawa-wawer.webp" width="1080" height="1440" alt="Refresher driving instructor with a student in the car in Warsaw Wawer" loading="lazy" data-i18n-attr="alt:gal-23-alt">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/usmiechnieta-kursantka-po-jezdzie-doszkalajacej-warszawa.webp" data-caption="A smiling student after a refresher driving lesson in Warsaw" data-i18n-attr="data-caption:gal-24">
-          <img src="img/galeria/usmiechnieta-kursantka-po-jezdzie-doszkalajacej-warszawa.webp" alt="Smiling student with the instructor after a refresher driving lesson in Warsaw" loading="lazy" data-i18n-attr="alt:gal-24-alt">
+          <img src="img/galeria/usmiechnieta-kursantka-po-jezdzie-doszkalajacej-warszawa.webp" width="1080" height="1440" alt="Smiling student with the instructor after a refresher driving lesson in Warsaw" loading="lazy" data-i18n-attr="alt:gal-24-alt">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/kursant-kciuk-w-gore-nauka-jazdy-kat-b-warszawa.webp" data-caption="A happy student after a category B driving lesson in Warsaw" data-i18n-attr="data-caption:gal-25">
-          <img src="img/galeria/kursant-kciuk-w-gore-nauka-jazdy-kat-b-warszawa.webp" alt="Student giving a thumbs up after a category B driving lesson with the instructor in Warsaw" loading="lazy" data-i18n-attr="alt:gal-25-alt">
+          <img src="img/galeria/kursant-kciuk-w-gore-nauka-jazdy-kat-b-warszawa.webp" width="1080" height="1440" alt="Student giving a thumbs up after a category B driving lesson with the instructor in Warsaw" loading="lazy" data-i18n-attr="alt:gal-25-alt">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/jazdy-doszkalajace-kat-b-wawer.webp" data-caption="Instructor with a student during a category B refresher driving lesson in Warsaw" data-i18n-attr="data-caption:gal-01">
-          <img src="img/galeria/jazdy-doszkalajace-kat-b-wawer.webp" alt="Instructor with a student during a category B refresher driving lesson in Warsaw" loading="lazy" data-i18n-attr="alt:gal-01">
+          <img src="img/galeria/jazdy-doszkalajace-kat-b-wawer.webp" width="1400" height="1866" alt="Instructor with a student during a category B refresher driving lesson in Warsaw" loading="lazy" data-i18n-attr="alt:gal-01">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/nauka-jazdy-warszawa-wawer-zadowolony-kursant.webp" data-caption="A happy student after a refresher driving lesson in Warsaw’s Wawer district" data-i18n-attr="data-caption:gal-02">
-          <img src="img/galeria/nauka-jazdy-warszawa-wawer-zadowolony-kursant.webp" alt="A happy student after a refresher driving lesson in Warsaw’s Wawer district" loading="lazy" data-i18n-attr="alt:gal-02">
+          <img src="img/galeria/nauka-jazdy-warszawa-wawer-zadowolony-kursant.webp" width="859" height="1146" alt="A happy student after a refresher driving lesson in Warsaw’s Wawer district" loading="lazy" data-i18n-attr="alt:gal-02">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/zdany-egzamin-word-odlewnicza.webp" data-caption="Passed driving exam on the WORD Odlewnicza route" data-i18n-attr="data-caption:gal-03">
-          <img src="img/galeria/zdany-egzamin-word-odlewnicza.webp" alt="Passed driving exam on the WORD Odlewnicza route" loading="lazy" data-i18n-attr="alt:gal-03">
+          <img src="img/galeria/zdany-egzamin-word-odlewnicza.webp" width="859" height="1146" alt="Passed driving exam on the WORD Odlewnicza route" loading="lazy" data-i18n-attr="alt:gal-03">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/zdany-egzamin-word-bemowo.webp" data-caption="Passed driving exam on the WORD Bemowo route" data-i18n-attr="data-caption:gal-04">
-          <img src="img/galeria/zdany-egzamin-word-bemowo.webp" alt="Passed driving exam on the WORD Bemowo route" loading="lazy" data-i18n-attr="alt:gal-04">
+          <img src="img/galeria/zdany-egzamin-word-bemowo.webp" width="859" height="1146" alt="Passed driving exam on the WORD Bemowo route" loading="lazy" data-i18n-attr="alt:gal-04">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/kursant-po-jezdzie.webp" data-caption="Instructor and student after a successful refresher driving lesson" data-i18n-attr="data-caption:gal-05">
-          <img src="img/galeria/kursant-po-jezdzie.webp" alt="Instructor and student after a successful refresher driving lesson" loading="lazy" data-i18n-attr="alt:gal-05">
+          <img src="img/galeria/kursant-po-jezdzie.webp" width="859" height="1146" alt="Instructor and student after a successful refresher driving lesson" loading="lazy" data-i18n-attr="alt:gal-05">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/najlepsza-szkola-jazdy-warszawa-wawer.webp" data-caption="Happy students of the driving school in Warsaw’s Wawer district" data-i18n-attr="data-caption:gal-06">
-          <img src="img/galeria/najlepsza-szkola-jazdy-warszawa-wawer.webp" alt="Happy students of the driving school in Warsaw’s Wawer district" loading="lazy" data-i18n-attr="alt:gal-06">
+          <img src="img/galeria/najlepsza-szkola-jazdy-warszawa-wawer.webp" width="859" height="1146" alt="Happy students of the driving school in Warsaw’s Wawer district" loading="lazy" data-i18n-attr="alt:gal-06">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/instruktor-nauki-jazdy-warszawa.webp" data-caption="Driving instructor in Warsaw with a student" data-i18n-attr="data-caption:gal-07">
-          <img src="img/galeria/instruktor-nauki-jazdy-warszawa.webp" alt="Driving instructor in Warsaw with a student" loading="lazy" data-i18n-attr="alt:gal-07">
+          <img src="img/galeria/instruktor-nauki-jazdy-warszawa.webp" width="1400" height="1050" alt="Driving instructor in Warsaw with a student" loading="lazy" data-i18n-attr="alt:gal-07">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/jazdy-przed-egzaminem-warszawa-wawer.webp" data-caption="Refresher driving lesson ahead of a driving exam in Warsaw" data-i18n-attr="data-caption:gal-08">
-          <img src="img/galeria/jazdy-przed-egzaminem-warszawa-wawer.webp" alt="Refresher driving lesson ahead of a driving exam in Warsaw" loading="lazy" data-i18n-attr="alt:gal-08">
+          <img src="img/galeria/jazdy-przed-egzaminem-warszawa-wawer.webp" width="1400" height="1050" alt="Refresher driving lesson ahead of a driving exam in Warsaw" loading="lazy" data-i18n-attr="alt:gal-08">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/nauka-jazdy-bezstresowo.webp" data-caption="Stress-free driving lessons with an instructor in Warsaw" data-i18n-attr="data-caption:gal-09">
-          <img src="img/galeria/nauka-jazdy-bezstresowo.webp" alt="Stress-free driving lessons with an instructor in Warsaw" loading="lazy" data-i18n-attr="alt:gal-09">
+          <img src="img/galeria/nauka-jazdy-bezstresowo.webp" width="859" height="1146" alt="Stress-free driving lessons with an instructor in Warsaw" loading="lazy" data-i18n-attr="alt:gal-09">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/szkola-jazdy-wawer-nauka-kat-b.webp" data-caption="Student with a passed category B exam sheet" data-i18n-attr="data-caption:gal-10">
-          <img src="img/galeria/szkola-jazdy-wawer-nauka-kat-b.webp" alt="Student with a passed category B exam sheet" loading="lazy" data-i18n-attr="alt:gal-10">
+          <img src="img/galeria/szkola-jazdy-wawer-nauka-kat-b.webp" width="859" height="1146" alt="Student with a passed category B exam sheet" loading="lazy" data-i18n-attr="alt:gal-10">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/instruktor-jazdy-doszkalajacej-warszawa.webp" data-caption="Refresher driving instructor by the car in Warsaw" data-i18n-attr="data-caption:gal-12">
-          <img src="img/galeria/instruktor-jazdy-doszkalajacej-warszawa.webp" alt="Refresher driving instructor by the car in Warsaw" loading="lazy" data-i18n-attr="alt:gal-12">
+          <img src="img/galeria/instruktor-jazdy-doszkalajacej-warszawa.webp" width="881" height="1176" alt="Refresher driving instructor by the car in Warsaw" loading="lazy" data-i18n-attr="alt:gal-12">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/jazda-probna-przed-egzaminem-word.webp" data-caption="Practice run ahead of the WORD exam" data-i18n-attr="data-caption:gal-13">
-          <img src="img/galeria/jazda-probna-przed-egzaminem-word.webp" alt="Practice run ahead of the WORD exam" loading="lazy" data-i18n-attr="alt:gal-13">
+          <img src="img/galeria/jazda-probna-przed-egzaminem-word.webp" width="881" height="1176" alt="Practice run ahead of the WORD exam" loading="lazy" data-i18n-attr="alt:gal-13">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/samochod-do-nauki-jazdy-doszkalajacej-warszawa.webp" data-caption="Car used for refresher driving lessons in Warsaw" data-i18n-attr="data-caption:gal-15">
-          <img src="img/galeria/samochod-do-nauki-jazdy-doszkalajacej-warszawa.webp" alt="Car used for refresher driving lessons in Warsaw" loading="lazy" data-i18n-attr="alt:gal-15">
+          <img src="img/galeria/samochod-do-nauki-jazdy-doszkalajacej-warszawa.webp" width="881" height="1176" alt="Car used for refresher driving lessons in Warsaw" loading="lazy" data-i18n-attr="alt:gal-15">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/trasa-egzaminacyjna-word-odlewnicza-warszawa.webp" data-caption="Exam preparation on the WORD Odlewnicza route in Warsaw" data-i18n-attr="data-caption:gal-17">
-          <img src="img/galeria/trasa-egzaminacyjna-word-odlewnicza-warszawa.webp" alt="Exam preparation on the WORD Odlewnicza route in Warsaw" loading="lazy" data-i18n-attr="alt:gal-17">
+          <img src="img/galeria/trasa-egzaminacyjna-word-odlewnicza-warszawa.webp" width="881" height="1176" alt="Exam preparation on the WORD Odlewnicza route in Warsaw" loading="lazy" data-i18n-attr="alt:gal-17">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/kursanci-jazdy-doszkalajace-warszawa.webp" data-caption="Happy students of refresher driving lessons in Warsaw" data-i18n-attr="data-caption:gal-19">
-          <img src="img/galeria/kursanci-jazdy-doszkalajace-warszawa.webp" alt="Happy students of refresher driving lessons in Warsaw" loading="lazy" data-i18n-attr="alt:gal-19">
+          <img src="img/galeria/kursanci-jazdy-doszkalajace-warszawa.webp" width="859" height="1146" alt="Happy students of refresher driving lessons in Warsaw" loading="lazy" data-i18n-attr="alt:gal-19">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/jazdy-doszkalajace-dla-kobiet-warszawa.webp" data-caption="Refresher driving lessons for women in Warsaw" data-i18n-attr="data-caption:gal-20">
-          <img src="img/galeria/jazdy-doszkalajace-dla-kobiet-warszawa.webp" alt="Student with the instructor in the car during a refresher driving lesson in Warsaw" loading="lazy" data-i18n-attr="alt:gal-20-alt">
+          <img src="img/galeria/jazdy-doszkalajace-dla-kobiet-warszawa.webp" width="866" height="1154" alt="Student with the instructor in the car during a refresher driving lesson in Warsaw" loading="lazy" data-i18n-attr="alt:gal-20-alt">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/instruktor-i-kursant-w-samochodzie-warszawa.webp" data-caption="Instructor and student during a refresher driving lesson in Warsaw" data-i18n-attr="data-caption:gal-21">
-          <img src="img/galeria/instruktor-i-kursant-w-samochodzie-warszawa.webp" alt="Instructor and student in the car during a refresher driving lesson in Warsaw" loading="lazy" data-i18n-attr="alt:gal-21-alt">
+          <img src="img/galeria/instruktor-i-kursant-w-samochodzie-warszawa.webp" width="1121" height="1494" alt="Instructor and student in the car during a refresher driving lesson in Warsaw" loading="lazy" data-i18n-attr="alt:gal-21-alt">
         </button>
         <button type="button" class="gallery-item" data-full="img/galeria/kursant-kciuk-w-gore-po-jezdzie-warszawa.webp" data-caption="A happy student after a refresher driving lesson in Warsaw" data-i18n-attr="data-caption:gal-22">
-          <img src="img/galeria/kursant-kciuk-w-gore-po-jezdzie-warszawa.webp" alt="Student giving a thumbs up after a refresher driving lesson in Warsaw" loading="lazy" data-i18n-attr="alt:gal-22-alt">
+          <img src="img/galeria/kursant-kciuk-w-gore-po-jezdzie-warszawa.webp" width="1121" height="1494" alt="Student giving a thumbs up after a refresher driving lesson in Warsaw" loading="lazy" data-i18n-attr="alt:gal-22-alt">
         </button>
 
-      </div>
-        <button type="button" class="pasek-strzalka pasek-strzalka-prawo" data-pasek-next aria-label="Next photos and videos" data-i18n-attr="aria-label:pasek-galeria-next">›</button>
+    </div>
+
+    <div class="container">
+      <div class="pasek-stery">
+        <div class="pasek-kreski" data-pasek-kreski aria-hidden="true"></div>
+        <button type="button" class="pasek-przycisk pasek-strzalka" data-pasek-prev aria-label="Previous photos and videos" data-i18n-attr="aria-label:pasek-galeria-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+        <button type="button" class="pasek-przycisk pasek-stop" data-pasek-stop aria-pressed="false" aria-label="Stop the slideshow" data-i18n-attr="aria-label:pasek-stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ikona-pauza" d="M9 6.5v11M15 6.5v11"/><path class="ikona-start" d="M9 6.2v11.6l9-5.8z"/></svg></button>
+        <button type="button" class="pasek-przycisk pasek-strzalka" data-pasek-next aria-label="Next photos and videos" data-i18n-attr="aria-label:pasek-galeria-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
       </div>
     </div>
   </section>
 
-  <div class="lane-divider" aria-hidden="true"></div>
-
-  <section id="opinie" class="section">
+  <section id="opinie" class="section" data-pasek-auto="krok">
     <div class="container">
       <div class="reviews-head reveal">
         <div>
@@ -661,191 +753,219 @@
 
       <p class="reviews-lang-note" data-i18n="opinie-jezyk-nota">The reviews below are screenshots, shown exactly as they were left — most are in Polish, since that’s the language most students write in. A few are already in English or Arabic.</p>
 
-      <div class="pasek-auto" data-pasek-auto>
-        <button type="button" class="pasek-strzalka pasek-strzalka-lewo" data-pasek-prev aria-label="Previous reviews" data-i18n-attr="aria-label:pasek-opinie-prev">‹</button>
-      <div class="reviews-grid" id="reviews-grid" data-lightbox-group="opinie" data-pasek-tor>
+    </div>
+
+    <!-- Karuzela opinii: przesuwa się o jedną i zatrzymuje, żeby dało się
+         przeczytać. Zrzuty zawsze w całości, w swoich proporcjach. -->
+    <div class="reviews-grid" id="reviews-grid" data-lightbox-group="opinie" data-pasek-tor>
 
         <!-- Kolejność: najpierw Messenger (najnowsza na początku), potem Google -->
         <button type="button" class="review-item" data-source="messenger" data-full="img/opinie/opinia-messenger-17-zuzia-zdany-egzamin-kat-b-za-pierwszym-razem.webp" data-caption="Message from student Zuzia — passed the driving exam on the first try" data-i18n-attr="data-caption:rev-m17">
-          <img src="img/opinie/opinia-messenger-17-zuzia-zdany-egzamin-kat-b-za-pierwszym-razem.webp" alt="Message from student Zuzia — passed the driving exam on the first try" loading="lazy" data-i18n-attr="alt:rev-m17">
+          <img src="img/opinie/opinia-messenger-17-zuzia-zdany-egzamin-kat-b-za-pierwszym-razem.webp" width="700" height="593" alt="Message from student Zuzia — passed the driving exam on the first try" loading="lazy" data-i18n-attr="alt:rev-m17">
         </button>
         <button type="button" class="review-item" data-source="messenger" data-full="img/opinie/opinia-messenger-01-valentyna-vitashynska-egzamin-garwolin.webp" data-caption="Message from a student — passed the exam in Garwolin on the first try" data-i18n-attr="data-caption:rev-m01">
-          <img src="img/opinie/opinia-messenger-01-valentyna-vitashynska-egzamin-garwolin.webp" alt="Message from a student — passed the exam in Garwolin on the first try" loading="lazy" data-i18n-attr="alt:rev-m01">
+          <img src="img/opinie/opinia-messenger-01-valentyna-vitashynska-egzamin-garwolin.webp" width="700" height="556" alt="Message from a student — passed the exam in Garwolin on the first try" loading="lazy" data-i18n-attr="alt:rev-m01">
         </button>
         <button type="button" class="review-item" data-source="messenger" data-full="img/opinie/opinia-messenger-02-maja-suldrzynska-zdany-egzamin.webp" data-caption="Message from student Maja — passed exam, exam sheet" data-i18n-attr="data-caption:rev-m02">
-          <img src="img/opinie/opinia-messenger-02-maja-suldrzynska-zdany-egzamin.webp" alt="Message from student Maja — passed exam, exam sheet" loading="lazy" data-i18n-attr="alt:rev-m02">
+          <img src="img/opinie/opinia-messenger-02-maja-suldrzynska-zdany-egzamin.webp" width="700" height="544" alt="Message from student Maja — passed exam, exam sheet" loading="lazy" data-i18n-attr="alt:rev-m02">
         </button>
         <button type="button" class="review-item" data-source="messenger" data-full="img/opinie/opinia-messenger-03-jan-luczak-zdany-egzamin.webp" data-caption="Message from student Jan — passed the practical exam" data-i18n-attr="data-caption:rev-m03">
-          <img src="img/opinie/opinia-messenger-03-jan-luczak-zdany-egzamin.webp" alt="Message from student Jan — passed the practical exam" loading="lazy" data-i18n-attr="alt:rev-m03">
+          <img src="img/opinie/opinia-messenger-03-jan-luczak-zdany-egzamin.webp" width="700" height="756" alt="Message from student Jan — passed the practical exam" loading="lazy" data-i18n-attr="alt:rev-m03">
         </button>
         <button type="button" class="review-item" data-source="messenger" data-full="img/opinie/opinia-messenger-04-weronika-groszek-egzamin-odlewnicza.webp" data-caption="Message from a student — passed the exam at Odlewnicza" data-i18n-attr="data-caption:rev-m04">
-          <img src="img/opinie/opinia-messenger-04-weronika-groszek-egzamin-odlewnicza.webp" alt="Message from a student — passed the exam at Odlewnicza" loading="lazy" data-i18n-attr="alt:rev-m04">
+          <img src="img/opinie/opinia-messenger-04-weronika-groszek-egzamin-odlewnicza.webp" width="700" height="842" alt="Message from a student — passed the exam at Odlewnicza" loading="lazy" data-i18n-attr="alt:rev-m04">
         </button>
         <button type="button" class="review-item" data-source="messenger" data-full="img/opinie/opinia-messenger-05-oliwia-sokolowska-zdany-egzamin.webp" data-caption="Message from student Oliwia — passed the exam almost flawlessly" data-i18n-attr="data-caption:rev-m05">
-          <img src="img/opinie/opinia-messenger-05-oliwia-sokolowska-zdany-egzamin.webp" alt="Message from student Oliwia — passed the exam almost flawlessly" loading="lazy" data-i18n-attr="alt:rev-m05">
+          <img src="img/opinie/opinia-messenger-05-oliwia-sokolowska-zdany-egzamin.webp" width="700" height="878" alt="Message from student Oliwia — passed the exam almost flawlessly" loading="lazy" data-i18n-attr="alt:rev-m05">
         </button>
         <button type="button" class="review-item" data-source="messenger" data-full="img/opinie/opinia-messenger-06-andrzej-biedron-zdany-egzamin.webp" data-caption="Message from student Andrzej — passed the practical exam" data-i18n-attr="data-caption:rev-m06">
-          <img src="img/opinie/opinia-messenger-06-andrzej-biedron-zdany-egzamin.webp" alt="Message from student Andrzej — passed the practical exam" loading="lazy" data-i18n-attr="alt:rev-m06">
+          <img src="img/opinie/opinia-messenger-06-andrzej-biedron-zdany-egzamin.webp" width="700" height="782" alt="Message from student Andrzej — passed the practical exam" loading="lazy" data-i18n-attr="alt:rev-m06">
         </button>
         <button type="button" class="review-item" data-source="messenger" data-full="img/opinie/opinia-messenger-07-wiktoria-halakh-wytrwalosc-siodme-podejscie.webp" data-caption="Message from a student — passed the exam through sheer persistence" data-i18n-attr="data-caption:rev-m07">
-          <img src="img/opinie/opinia-messenger-07-wiktoria-halakh-wytrwalosc-siodme-podejscie.webp" alt="Message from a student — passed the exam through sheer persistence" loading="lazy" data-i18n-attr="alt:rev-m07">
+          <img src="img/opinie/opinia-messenger-07-wiktoria-halakh-wytrwalosc-siodme-podejscie.webp" width="700" height="864" alt="Message from a student — passed the exam through sheer persistence" loading="lazy" data-i18n-attr="alt:rev-m07">
         </button>
         <button type="button" class="review-item" data-source="messenger" data-full="img/opinie/opinia-messenger-08-sylwia-figurska-egzamin-odlewnicza.webp" data-caption="Message from student Sylwia — passed on the first attempt at Odlewnicza" data-i18n-attr="data-caption:rev-m08">
-          <img src="img/opinie/opinia-messenger-08-sylwia-figurska-egzamin-odlewnicza.webp" alt="Message from student Sylwia — passed on the first attempt at Odlewnicza" loading="lazy" data-i18n-attr="alt:rev-m08">
+          <img src="img/opinie/opinia-messenger-08-sylwia-figurska-egzamin-odlewnicza.webp" width="700" height="636" alt="Message from student Sylwia — passed on the first attempt at Odlewnicza" loading="lazy" data-i18n-attr="alt:rev-m08">
         </button>
         <button type="button" class="review-item" data-source="messenger" data-full="img/opinie/opinia-messenger-09-julia-zielinska-zdany-egzamin.webp" data-caption="Message from student Julia — passed the exam" data-i18n-attr="data-caption:rev-m09">
-          <img src="img/opinie/opinia-messenger-09-julia-zielinska-zdany-egzamin.webp" alt="Message from student Julia — passed the exam" loading="lazy" data-i18n-attr="alt:rev-m09">
+          <img src="img/opinie/opinia-messenger-09-julia-zielinska-zdany-egzamin.webp" width="700" height="764" alt="Message from student Julia — passed the exam" loading="lazy" data-i18n-attr="alt:rev-m09">
         </button>
         <button type="button" class="review-item" data-source="messenger" data-full="img/opinie/opinia-messenger-10-marta-piszka-zdany-egzamin.webp" data-caption="Message from student Marta — passed the exam with one fault" data-i18n-attr="data-caption:rev-m10">
-          <img src="img/opinie/opinia-messenger-10-marta-piszka-zdany-egzamin.webp" alt="Message from student Marta — passed the exam with one fault" loading="lazy" data-i18n-attr="alt:rev-m10">
+          <img src="img/opinie/opinia-messenger-10-marta-piszka-zdany-egzamin.webp" width="700" height="774" alt="Message from student Marta — passed the exam with one fault" loading="lazy" data-i18n-attr="alt:rev-m10">
         </button>
         <button type="button" class="review-item" data-source="messenger" data-full="img/opinie/opinia-messenger-11-antoni-iwan-zdany-egzamin.webp" data-caption="Message from student Antoni — words of praise from the examiner for the instructor" data-i18n-attr="data-caption:rev-m11">
-          <img src="img/opinie/opinia-messenger-11-antoni-iwan-zdany-egzamin.webp" alt="Message from student Antoni — words of praise from the examiner for the instructor" loading="lazy" data-i18n-attr="alt:rev-m11">
+          <img src="img/opinie/opinia-messenger-11-antoni-iwan-zdany-egzamin.webp" width="700" height="712" alt="Message from student Antoni — words of praise from the examiner for the instructor" loading="lazy" data-i18n-attr="alt:rev-m11">
         </button>
         <button type="button" class="review-item" data-source="messenger" data-full="img/opinie/opinia-messenger-12-emilia-doss-pierwsze-podejscie.webp" data-caption="Message from a student — passed on the first try, no stress during the exam" data-i18n-attr="data-caption:rev-m12">
-          <img src="img/opinie/opinia-messenger-12-emilia-doss-pierwsze-podejscie.webp" alt="Message from a student — passed on the first try, no stress during the exam" loading="lazy" data-i18n-attr="alt:rev-m12">
+          <img src="img/opinie/opinia-messenger-12-emilia-doss-pierwsze-podejscie.webp" width="700" height="456" alt="Message from a student — passed on the first try, no stress during the exam" loading="lazy" data-i18n-attr="alt:rev-m12">
         </button>
         <button type="button" class="review-item" data-source="messenger" data-full="img/opinie/opinia-messenger-13-konrad-sowko-zdany-egzamin.webp" data-caption="Message from student Konrad — the examiner praised his good preparation" data-i18n-attr="data-caption:rev-m13">
-          <img src="img/opinie/opinia-messenger-13-konrad-sowko-zdany-egzamin.webp" alt="Message from student Konrad — the examiner praised his good preparation" loading="lazy" data-i18n-attr="alt:rev-m13">
+          <img src="img/opinie/opinia-messenger-13-konrad-sowko-zdany-egzamin.webp" width="700" height="908" alt="Message from student Konrad — the examiner praised his good preparation" loading="lazy" data-i18n-attr="alt:rev-m13">
         </button>
         <button type="button" class="review-item" data-source="messenger" data-full="img/opinie/opinia-messenger-14-pawel-lewandowski-automobilklub.webp" data-caption="Message from student Paweł — passed the exam on the first try" data-i18n-attr="data-caption:rev-m14">
-          <img src="img/opinie/opinia-messenger-14-pawel-lewandowski-automobilklub.webp" alt="Message from student Paweł — passed the exam on the first try" loading="lazy" data-i18n-attr="alt:rev-m14">
+          <img src="img/opinie/opinia-messenger-14-pawel-lewandowski-automobilklub.webp" width="700" height="800" alt="Message from student Paweł — passed the exam on the first try" loading="lazy" data-i18n-attr="alt:rev-m14">
         </button>
         <button type="button" class="review-item" data-source="messenger" data-full="img/opinie/opinia-messenger-15-bartek-czapinski-zdany-egzamin-w-deszczu.webp" data-caption="Message from student Bartek — passed the exam in pouring rain" data-i18n-attr="data-caption:rev-m15">
-          <img src="img/opinie/opinia-messenger-15-bartek-czapinski-zdany-egzamin-w-deszczu.webp" alt="Message from student Bartek — passed the exam in pouring rain" loading="lazy" data-i18n-attr="alt:rev-m15">
+          <img src="img/opinie/opinia-messenger-15-bartek-czapinski-zdany-egzamin-w-deszczu.webp" width="700" height="880" alt="Message from student Bartek — passed the exam in pouring rain" loading="lazy" data-i18n-attr="alt:rev-m15">
         </button>
         <button type="button" class="review-item" data-source="messenger" data-full="img/opinie/opinia-messenger-16-gracjan-lepkowski-babska-auto-szkola.webp" data-caption="Student review from the time the instructor worked at Babska Autoszkoła" data-i18n-attr="data-caption:rev-m16">
-          <img src="img/opinie/opinia-messenger-16-gracjan-lepkowski-babska-auto-szkola.webp" alt="Student review from the time the instructor worked at Babska Autoszkoła" loading="lazy" data-i18n-attr="alt:rev-m16">
+          <img src="img/opinie/opinia-messenger-16-gracjan-lepkowski-babska-auto-szkola.webp" width="700" height="494" alt="Student review from the time the instructor worked at Babska Autoszkoła" loading="lazy" data-i18n-attr="alt:rev-m16">
         </button>
 
         <button type="button" class="review-item" data-source="google" data-full="img/opinie/opinia-google-01-kinga-sitarek-jazdy-doszkalajace.webp" data-caption="Google review from student Kinga — 5 stars for exam preparation and confidence behind the wheel" data-i18n-attr="data-caption:rev-g01">
-          <img src="img/opinie/opinia-google-01-kinga-sitarek-jazdy-doszkalajace.webp" alt="Google review from student Kinga — 5 stars for exam preparation and confidence behind the wheel" loading="lazy" data-i18n-attr="alt:rev-g01">
+          <img src="img/opinie/opinia-google-01-kinga-sitarek-jazdy-doszkalajace.webp" width="700" height="852" alt="Google review from student Kinga — 5 stars for exam preparation and confidence behind the wheel" loading="lazy" data-i18n-attr="alt:rev-g01">
         </button>
         <button type="button" class="review-item" data-source="google" data-full="img/opinie/opinia-google-02-robert-warsztocki-jazdy-doszkalajace.webp" data-caption="Google review from student Robert — 5 stars for professionalism and attitude towards the student" data-i18n-attr="data-caption:rev-g02">
-          <img src="img/opinie/opinia-google-02-robert-warsztocki-jazdy-doszkalajace.webp" alt="Google review from student Robert — 5 stars for professionalism and attitude towards the student" loading="lazy" data-i18n-attr="alt:rev-g02">
+          <img src="img/opinie/opinia-google-02-robert-warsztocki-jazdy-doszkalajace.webp" width="700" height="436" alt="Google review from student Robert — 5 stars for professionalism and attitude towards the student" loading="lazy" data-i18n-attr="alt:rev-g02">
         </button>
         <button type="button" class="review-item" data-source="google" data-full="img/opinie/opinia-google-03-andrzej-biedron-przygotowanie-do-egzaminu.webp" data-caption="Google review from Andrzej — back to driving after an 8-year break, passed the exam on the first try" data-i18n-attr="data-caption:rev-g03">
-          <img src="img/opinie/opinia-google-03-andrzej-biedron-przygotowanie-do-egzaminu.webp" alt="Google review from Andrzej — back to driving after an 8-year break, passed the exam on the first try" loading="lazy" data-i18n-attr="alt:rev-g03">
+          <img src="img/opinie/opinia-google-03-andrzej-biedron-przygotowanie-do-egzaminu.webp" width="700" height="936" alt="Google review from Andrzej — back to driving after an 8-year break, passed the exam on the first try" loading="lazy" data-i18n-attr="alt:rev-g03">
         </button>
         <button type="button" class="review-item" data-source="google" data-full="img/opinie/opinia-google-04-robert-powrot-za-kierownica.webp" data-caption="Google review from Robert — passed the exam after three refresher lessons" data-i18n-attr="data-caption:rev-g04">
-          <img src="img/opinie/opinia-google-04-robert-powrot-za-kierownica.webp" alt="Google review from Robert — passed the exam after three refresher lessons" loading="lazy" data-i18n-attr="alt:rev-g04">
+          <img src="img/opinie/opinia-google-04-robert-powrot-za-kierownica.webp" width="700" height="598" alt="Google review from Robert — passed the exam after three refresher lessons" loading="lazy" data-i18n-attr="alt:rev-g04">
         </button>
         <button type="button" class="review-item" data-source="google" data-full="img/opinie/opinia-google-05-majvka-zdany-egzamin-bez-bledu.webp" data-caption="Google review — passed the exam without a single fault" data-i18n-attr="data-caption:rev-g05">
-          <img src="img/opinie/opinia-google-05-majvka-zdany-egzamin-bez-bledu.webp" alt="Google review — passed the exam without a single fault" loading="lazy" data-i18n-attr="alt:rev-g05">
+          <img src="img/opinie/opinia-google-05-majvka-zdany-egzamin-bez-bledu.webp" width="700" height="778" alt="Google review — passed the exam without a single fault" loading="lazy" data-i18n-attr="alt:rev-g05">
         </button>
         <button type="button" class="review-item" data-source="google" data-full="img/opinie/opinia-google-06-pawel-lewandowski-jazdy-doszkalajace.webp" data-caption="Google review from Paweł — a demanding but patient instructor" data-i18n-attr="data-caption:rev-g06">
-          <img src="img/opinie/opinia-google-06-pawel-lewandowski-jazdy-doszkalajace.webp" alt="Google review from Paweł — a demanding but patient instructor" loading="lazy" data-i18n-attr="alt:rev-g06">
+          <img src="img/opinie/opinia-google-06-pawel-lewandowski-jazdy-doszkalajace.webp" width="700" height="556" alt="Google review from Paweł — a demanding but patient instructor" loading="lazy" data-i18n-attr="alt:rev-g06">
         </button>
         <button type="button" class="review-item" data-source="google" data-full="img/opinie/opinia-google-07-weronika-powrot-za-kierownica.webp" data-caption="Google review from Weronika — refresher lessons after a long break from driving" data-i18n-attr="data-caption:rev-g07">
-          <img src="img/opinie/opinia-google-07-weronika-powrot-za-kierownica.webp" alt="Google review from Weronika — refresher lessons after a long break from driving" loading="lazy" data-i18n-attr="alt:rev-g07">
+          <img src="img/opinie/opinia-google-07-weronika-powrot-za-kierownica.webp" width="700" height="350" alt="Google review from Weronika — refresher lessons after a long break from driving" loading="lazy" data-i18n-attr="alt:rev-g07">
         </button>
         <button type="button" class="review-item" data-source="google" data-full="img/opinie/opinia-google-08-grzybek-najlepszy-instruktor.webp" data-caption="Google review — best instructor, 5-star rating" data-i18n-attr="data-caption:rev-g08">
-          <img src="img/opinie/opinia-google-08-grzybek-najlepszy-instruktor.webp" alt="Google review — best instructor, 5-star rating" loading="lazy" data-i18n-attr="alt:rev-g08">
+          <img src="img/opinie/opinia-google-08-grzybek-najlepszy-instruktor.webp" width="700" height="494" alt="Google review — best instructor, 5-star rating" loading="lazy" data-i18n-attr="alt:rev-g08">
         </button>
         <button type="button" class="review-item" data-source="google" data-full="img/opinie/opinia-google-09-czapus69-trudny-egzamin.webp" data-caption="Google review — passed the exam after previous unsuccessful attempts" data-i18n-attr="data-caption:rev-g09">
-          <img src="img/opinie/opinia-google-09-czapus69-trudny-egzamin.webp" alt="Google review — passed the exam after previous unsuccessful attempts" loading="lazy" data-i18n-attr="alt:rev-g09">
+          <img src="img/opinie/opinia-google-09-czapus69-trudny-egzamin.webp" width="700" height="564" alt="Google review — passed the exam after previous unsuccessful attempts" loading="lazy" data-i18n-attr="alt:rev-g09">
         </button>
         <button type="button" class="review-item" data-source="google" data-full="img/opinie/opinia-google-10-zosia-tym-egzamin-zdany-bezbledny.webp" data-caption="Google review from Zosia — passed the exam flawlessly" data-i18n-attr="data-caption:rev-g10">
-          <img src="img/opinie/opinia-google-10-zosia-tym-egzamin-zdany-bezbledny.webp" alt="Google review from Zosia — passed the exam flawlessly" loading="lazy" data-i18n-attr="alt:rev-g10">
+          <img src="img/opinie/opinia-google-10-zosia-tym-egzamin-zdany-bezbledny.webp" width="700" height="442" alt="Google review from Zosia — passed the exam flawlessly" loading="lazy" data-i18n-attr="alt:rev-g10">
         </button>
         <button type="button" class="review-item" data-source="google" data-full="img/opinie/opinia-google-11-alex-tyler-en-khalid-skrocona.webp" data-caption="Google review in English — patient instructor, passed the driving exam">
-          <img src="img/opinie/opinia-google-11-alex-tyler-en-khalid-skrocona.webp" alt="Google review in English — patient instructor, passed the driving exam" loading="lazy">
+          <img src="img/opinie/opinia-google-11-alex-tyler-en-khalid-skrocona.webp" width="700" height="380" alt="Google review in English — patient instructor, passed the driving exam" loading="lazy">
         </button>
         <button type="button" class="review-item" data-source="google" data-full="img/opinie/opinia-google-12-alex-tyler-en-khalid-pelna.webp" data-caption="Google review in English — recommended for English-speaking learners">
-          <img src="img/opinie/opinia-google-12-alex-tyler-en-khalid-pelna.webp" alt="Google review in English — recommended for English-speaking learners" loading="lazy">
+          <img src="img/opinie/opinia-google-12-alex-tyler-en-khalid-pelna.webp" width="700" height="466" alt="Google review in English — recommended for English-speaking learners" loading="lazy">
         </button>
         <button type="button" class="review-item" data-source="google" data-full="img/opinie/opinia-google-13-masudur-rahman-en-khalid.webp" data-caption="Google review in English — passed theory and practical exam on the first attempt">
-          <img src="img/opinie/opinia-google-13-masudur-rahman-en-khalid.webp" alt="Google review in English — passed theory and practical exam on the first attempt" loading="lazy">
+          <img src="img/opinie/opinia-google-13-masudur-rahman-en-khalid.webp" width="700" height="556" alt="Google review in English — passed theory and practical exam on the first attempt" loading="lazy">
         </button>
         <button type="button" class="review-item" data-source="google" data-full="img/opinie/opinia-google-14-ghada-kamal-ar-khalid.webp" data-caption="Google review in Arabic — driving lessons with an Arabic-speaking instructor" data-i18n-attr="data-caption:rev-g14">
-          <img src="img/opinie/opinia-google-14-ghada-kamal-ar-khalid.webp" alt="Google review in Arabic — driving lessons with an Arabic-speaking instructor" loading="lazy" data-i18n-attr="alt:rev-g14">
+          <img src="img/opinie/opinia-google-14-ghada-kamal-ar-khalid.webp" width="700" height="312" alt="Google review in Arabic — driving lessons with an Arabic-speaking instructor" loading="lazy" data-i18n-attr="alt:rev-g14">
         </button>
         <button type="button" class="review-item" data-source="google" data-full="img/opinie/opinia-google-15-miko-misho-ar-khalid.webp" data-caption="Google review in Arabic — professional approach and stress-free learning" data-i18n-attr="data-caption:rev-g15">
-          <img src="img/opinie/opinia-google-15-miko-misho-ar-khalid.webp" alt="Google review in Arabic — professional approach and stress-free learning" loading="lazy" data-i18n-attr="alt:rev-g15">
+          <img src="img/opinie/opinia-google-15-miko-misho-ar-khalid.webp" width="700" height="356" alt="Google review in Arabic — professional approach and stress-free learning" loading="lazy" data-i18n-attr="alt:rev-g15">
         </button>
 
-      </div>
-        <button type="button" class="pasek-strzalka pasek-strzalka-prawo" data-pasek-next aria-label="Next reviews" data-i18n-attr="aria-label:pasek-opinie-next">›</button>
+    </div>
+
+    <div class="container">
+      <div class="pasek-stery">
+        <div class="pasek-kreski" data-pasek-kreski aria-hidden="true"></div>
+        <button type="button" class="pasek-przycisk pasek-strzalka" data-pasek-prev aria-label="Previous reviews" data-i18n-attr="aria-label:pasek-opinie-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+        <button type="button" class="pasek-przycisk pasek-stop" data-pasek-stop aria-pressed="false" aria-label="Stop the slideshow" data-i18n-attr="aria-label:pasek-stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ikona-pauza" d="M9 6.5v11M15 6.5v11"/><path class="ikona-start" d="M9 6.2v11.6l9-5.8z"/></svg></button>
+        <button type="button" class="pasek-przycisk pasek-strzalka" data-pasek-next aria-label="Next reviews" data-i18n-attr="aria-label:pasek-opinie-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
       </div>
     </div>
   </section>
 
-  <div class="lane-divider" aria-hidden="true"></div>
+  <section id="o-mnie" class="section">
+    <div class="container omnie-uklad">
+      <figure class="omnie-foto reveal">
+        <img src="img/galeria/samochod-do-nauki-jazdy-doszkalajacej-warszawa.webp" width="881" height="1176" alt="Car used for refresher driving lessons in Warsaw" loading="lazy" data-i18n-attr="alt:gal-15">
+      </figure>
+      <div class="omnie-tekst">
+        <p class="section-kicker reveal" data-i18n="omnie-kicker">Category B instructor</p>
+        <h2 class="section-title reveal" data-i18n="omnie-title">About me</h2>
 
-  <section id="o-mnie" class="section section-white">
-    <div class="container about-container">
-      <p class="section-kicker reveal" data-i18n="omnie-kicker">Category B instructor</p>
-      <h2 class="section-title reveal" data-i18n="omnie-title">About me</h2>
+        <p class="about-intro reveal" data-i18n="omnie-intro-1">Hi, I’m Michael. I’ve been driving since I was 18 – my father was also a driving instructor, so in a way I grew up „behind the wheel”. Before becoming an instructor I built up broad experience driving all kinds of vehicles: taxis, box vans, refuse trucks, gritter-snowplows, street sweepers, excavator-loaders, and category C+E trucks – rigid trucks with drawbar trailers and articulated combinations. Since 2026 I’ve also added motorcycle riding to my licences and experience.</p>
 
-      <p class="about-intro reveal" data-i18n="omnie-intro-1">Hi, I’m Michael. I’ve been driving since I was 18 – my father was also a driving instructor, so in a way I grew up „behind the wheel”. Before becoming an instructor I built up broad experience driving all kinds of vehicles: taxis, box vans, refuse trucks, gritter-snowplows, street sweepers, excavator-loaders, and category C+E trucks – rigid trucks with drawbar trailers and articulated combinations. Since 2026 I’ve also added motorcycle riding to my licences and experience.</p>
+        <!-- Dalsza część „O mnie” zwinięta (dużo tekstu): widać przygaszony
+             początek i przycisk. Bez JavaScriptu widać całość. js/main.js -->
+        <div class="omnie-wiecej" id="omnie-wiecej">
+          <p class="about-intro reveal" data-i18n="omnie-intro-2">I’ve been working as a category B driving instructor for almost two years. I know the exam routes at Odlewnicza, Bemowo and Grójec very well, and I’m currently getting to know the Garwolin routes as I go.</p>
 
-      <!-- Dalsza część „O mnie” zwinięta (dużo tekstu): widać przygaszony
-           początek i przycisk. Bez JavaScriptu widać całość. js/main.js -->
-      <div class="omnie-wiecej" id="omnie-wiecej">
-        <p class="about-intro reveal" data-i18n="omnie-intro-2">I’ve been working as a category B driving instructor for almost two years. I know the exam routes at Odlewnicza, Bemowo and Grójec very well, and I’m currently getting to know the Garwolin routes as I go.</p>
+          <!-- WŁASNA oferta Michaela w j. angielskim — osobna od sekcji Khaleda,
+               patrz uzasadnienie przy offer-en-note w sekcji Oferta. -->
+          <div class="about-block reveal">
+            <h3 data-i18n="omnie-en-h">I also teach in English</h3>
+            <p data-i18n="omnie-en-p">I’ve recently started running refresher lessons in English too. I’m right at the beginning of this, so don’t expect perfect fluency from me — I see it as a shared experience with the student. If you’d like to practise the language along the way, with no pressure and no judgement, you’re welcome to book.</p>
+          </div>
 
-        <!-- WŁASNA oferta Michaela w j. angielskim — osobna od sekcji Khaleda,
-             patrz uzasadnienie przy offer-en-note w sekcji Oferta. -->
-        <div class="about-block reveal">
-          <h3 data-i18n="omnie-en-h">I also teach in English</h3>
-          <p data-i18n="omnie-en-p">I’ve recently started running refresher lessons in English too. I’m right at the beginning of this, so don’t expect perfect fluency from me — I see it as a shared experience with the student. If you’d like to practise the language along the way, with no pressure and no judgement, you’re welcome to book.</p>
+          <div class="about-block reveal">
+            <h3 data-i18n="omnie-b1-h">I teach so you understand the rules, not just repeat them</h3>
+            <p data-i18n="omnie-b1-p">I try to explain all the rules and exam techniques exactly as they’re written in the actual laws and their annexes, so you understand not just how to pass the exam, but precisely what the examiner is looking at when assessing your driving – so you know exactly what the exam rules are, what earns a pass, what counts as a minor fault, and what causes an instant fail. I like this angle, because it teaches you a bit from the examiner’s side rather than just as a candidate – you know your rights during the exam.</p>
+          </div>
+
+          <div class="about-block reveal">
+            <h3 data-i18n="omnie-b2-h">Exam routes</h3>
+            <p data-i18n="omnie-b2-p">I know the exam routes very well, especially at Odlewnicza – students sometimes take their actual exam on the exact route we practised, doing the manoeuvres in the exact same spots. Then Bemowo and Grójec, and finally Garwolin – the one I’ve had the least chance to drive so far.</p>
+
+            <ul class="routes-list" aria-label="Familiarity with exam routes" data-i18n-attr="aria-label:omnie-routes-label">
+              <li class="route-row">
+                <span class="route-name">Odlewnicza</span>
+                <span class="route-bar"><span class="route-bar-fill" style="width:100%"></span></span>
+                <span class="route-level" data-i18n="omnie-route-1">know best</span>
+              </li>
+              <li class="route-row">
+                <span class="route-name">Bemowo</span>
+                <span class="route-bar"><span class="route-bar-fill" style="width:80%"></span></span>
+                <span class="route-level" data-i18n="omnie-route-2">know very well</span>
+              </li>
+              <li class="route-row">
+                <span class="route-name">Grójec</span>
+                <span class="route-bar"><span class="route-bar-fill" style="width:62%"></span></span>
+                <span class="route-level" data-i18n="omnie-route-3">know well</span>
+              </li>
+              <li class="route-row">
+                <span class="route-name">Garwolin</span>
+                <span class="route-bar"><span class="route-bar-fill" style="width:35%"></span></span>
+                <span class="route-level" data-i18n="omnie-route-4">still getting to know</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="about-block reveal">
+            <h3 data-i18n="omnie-b3-h">Coming back to driving after a break?</h3>
+            <p data-i18n="omnie-b3-p">If you already hold a licence but haven’t sat behind the wheel in a while – you don’t need an exam on the horizon to practise with me. Many of my students come back to driving after years away – after having a child, moving city, or simply not having had the opportunity – and start out feeling unsure or stressed at the very thought of heading out onto the street. Together we rebuild your confidence at your own pace: from quiet residential streets, through parking and manoeuvres, up to busier traffic if that’s what you need. No judgement, no rush – just real practice to help you feel at ease behind the wheel again.</p>
+          </div>
+
+          <div class="about-block reveal">
+            <h3 data-i18n="omnie-b4-h">Atmosphere during lessons</h3>
+            <p data-i18n="omnie-b4-p">With me, lessons run in a friendly, relaxed atmosphere, while staying professional about the actual teaching. I don’t like rudeness, so I’m not artificially nice either – I try to just be myself. I have experience working at Babska Autoszkoła with all kinds of students – the vast majority were happy with how I taught them. I try to keep things friendly, because we do spend a good few hours – sometimes dozens of them – behind the wheel together, talking about more than just driving – for some people it even turns into a bit of therapy, once they trust me enough to open up.</p>
+            <p class="about-link-row">
+              <a href="#opinie" class="about-link" data-i18n="omnie-reviews-link">See student reviews ↑</a>
+            </p>
+          </div>
+
+          <blockquote class="about-closing reveal" data-i18n="omnie-closing">Best wishes to all my students – those who’ve already passed, those still preparing for their exam, and those who simply came to brush up their skills. I hope you all have a long, safe road ahead.</blockquote>
         </div>
-
-        <div class="about-block reveal">
-          <h3 data-i18n="omnie-b1-h">I teach so you understand the rules, not just repeat them</h3>
-          <p data-i18n="omnie-b1-p">I try to explain all the rules and exam techniques exactly as they’re written in the actual laws and their annexes, so you understand not just how to pass the exam, but precisely what the examiner is looking at when assessing your driving – so you know exactly what the exam rules are, what earns a pass, what counts as a minor fault, and what causes an instant fail. I like this angle, because it teaches you a bit from the examiner’s side rather than just as a candidate – you know your rights during the exam.</p>
+        <div class="omnie-pokaz-wiersz">
+          <button type="button" class="btn btn-secondary omnie-pokaz" aria-expanded="false" aria-controls="omnie-wiecej"><span class="omnie-pokaz-wiecej" data-i18n="omnie-pokaz-wiecej">Read more about me</span><span class="omnie-pokaz-mniej" data-i18n="omnie-pokaz-mniej">Show less</span></button>
         </div>
-
-        <div class="about-block reveal">
-          <h3 data-i18n="omnie-b2-h">Exam routes</h3>
-          <p data-i18n="omnie-b2-p">I know the exam routes very well, especially at Odlewnicza – students sometimes take their actual exam on the exact route we practised, doing the manoeuvres in the exact same spots. Then Bemowo and Grójec, and finally Garwolin – the one I’ve had the least chance to drive so far.</p>
-
-          <ul class="routes-list" aria-label="Familiarity with exam routes" data-i18n-attr="aria-label:omnie-routes-label">
-            <li class="route-row">
-              <span class="route-name">Odlewnicza</span>
-              <span class="route-bar"><span class="route-bar-fill" style="width:100%"></span></span>
-              <span class="route-level" data-i18n="omnie-route-1">know best</span>
-            </li>
-            <li class="route-row">
-              <span class="route-name">Bemowo</span>
-              <span class="route-bar"><span class="route-bar-fill" style="width:80%"></span></span>
-              <span class="route-level" data-i18n="omnie-route-2">know very well</span>
-            </li>
-            <li class="route-row">
-              <span class="route-name">Grójec</span>
-              <span class="route-bar"><span class="route-bar-fill" style="width:62%"></span></span>
-              <span class="route-level" data-i18n="omnie-route-3">know well</span>
-            </li>
-            <li class="route-row">
-              <span class="route-name">Garwolin</span>
-              <span class="route-bar"><span class="route-bar-fill" style="width:35%"></span></span>
-              <span class="route-level" data-i18n="omnie-route-4">still getting to know</span>
-            </li>
-          </ul>
-        </div>
-
-        <div class="about-block reveal">
-          <h3 data-i18n="omnie-b3-h">Coming back to driving after a break?</h3>
-          <p data-i18n="omnie-b3-p">If you already hold a licence but haven’t sat behind the wheel in a while – you don’t need an exam on the horizon to practise with me. Many of my students come back to driving after years away – after having a child, moving city, or simply not having had the opportunity – and start out feeling unsure or stressed at the very thought of heading out onto the street. Together we rebuild your confidence at your own pace: from quiet residential streets, through parking and manoeuvres, up to busier traffic if that’s what you need. No judgement, no rush – just real practice to help you feel at ease behind the wheel again.</p>
-        </div>
-
-        <div class="about-block reveal">
-          <h3 data-i18n="omnie-b4-h">Atmosphere during lessons</h3>
-          <p data-i18n="omnie-b4-p">With me, lessons run in a friendly, relaxed atmosphere, while staying professional about the actual teaching. I don’t like rudeness, so I’m not artificially nice either – I try to just be myself. I have experience working at Babska Autoszkoła with all kinds of students – the vast majority were happy with how I taught them. I try to keep things friendly, because we do spend a good few hours – sometimes dozens of them – behind the wheel together, talking about more than just driving – for some people it even turns into a bit of therapy, once they trust me enough to open up.</p>
-          <p class="about-link-row">
-            <a href="#opinie" class="about-link" data-i18n="omnie-reviews-link">See student reviews ↑</a>
-          </p>
-        </div>
-
-        <blockquote class="about-closing reveal" data-i18n="omnie-closing">Best wishes to all my students – those who’ve already passed, those still preparing for their exam, and those who simply came to brush up their skills. I hope you all have a long, safe road ahead.</blockquote>
-      </div>
-      <div class="omnie-pokaz-wiersz">
-        <button type="button" class="btn btn-secondary omnie-pokaz" aria-expanded="false" aria-controls="omnie-wiecej"><span class="omnie-pokaz-wiecej" data-i18n="omnie-pokaz-wiecej">Read more about me</span><span class="omnie-pokaz-mniej" data-i18n="omnie-pokaz-mniej">Show less</span></button>
       </div>
     </div>
-  </section>
 
-  <div class="lane-divider" aria-hidden="true"></div>
+    <!-- Konwój: wszystko, czym Michael jeździł zawodowo (lista z tekstu
+         powyżej), na końcu elka. Pojazdy jadą razem z przewijaniem strony
+         (js/main.js); bez JavaScriptu to zwykły pasek przewijany w bok. -->
+    <div class="konwoj" data-konwoj>
+      <h3 class="konwoj-tytul container" data-i18n="konwoj-tytul">I've driven all of these</h3>
+      <ul class="konwoj-tor">
+        <li><svg class="pojazd pojazd-motocykl" viewBox="0 0 46 22.4" style="width:calc(var(--metr)*2.3)" aria-hidden="true"><g class="kolo"><circle class="pk" cx="8.5" cy="16.1" r="6.3"/><circle class="pj" cx="8.5" cy="16.1" r="4.4"/><path class="pk" d="M8.1 16.1v-4.7h.8v4.7zm.3.4L3.9 15l.2-.7 4.5 1.4zm.4-.2L6 20.2l-.6-.5 2.8-3.8zm0-.4l2.8 3.8-.6.5-2.8-3.9zm-.4-.2l4.5-1.4 .2.7-4.5 1.5z"/><circle class="pc" cx="8.5" cy="16.1" r="1.9"/></g><g class="kolo"><circle class="pk" cx="37.5" cy="16.4" r="6"/><circle class="pj" cx="37.5" cy="16.4" r="4.2"/><path class="pk" d="M37.1 16.4v-4.5h.8v4.5zm.3.4l-4.3-1.4 .2-.8 4.3 1.4zm.4-.2l-2.6 3.7-.7-.5 2.7-3.6zm0-.4l2.7 3.6-.7.5-2.6-3.7zm-.4-.2l4.3-1.4 .2.8-4.3 1.4z"/><circle class="pc" cx="37.5" cy="16.4" r="1.8"/></g><path class="pc" d="M19.5 15.5L8.9 16.8q-.9.1-.6-.8l.1-.4q.1-.4.5-.5l10.4-2q.7-.1.7.6v1.2q0 .5-.5.6zm-1.2 1l-.4-2.4q-.1-.7.4-1.1l2-1.7q.3-.3.4-.7l.5-2.8q.2-1 1.2-1h4.8q1 0 1.1 1l.7 4.4q0 .2-.1.4l-1.1 4.2q-.2.8-1 .9l-6.2.5q-.4 0-.7-.2l-1.1-.7q-.4-.3-.5-.8z"/><path class="pk" d="M31.2 6.4l-11.8 8.2-.8-1.2 11.8-8.2zm-13.1 6.8L10.3 7l.6-.8 7.8 6.2zm14.7-2.4a7.3 7.3 0 019.6.2l-.6.6a6.5 6.5 0 00-8.5-.2z"/><path class="pk" d="M21.8 14.8a1.8 1.8 0 113.6 0 1.8 1.8 0 11-3.6 0zm6.6-5c2 .6 2.4 2.6 1.8 5.8-.4 2.6-1.8 4-4.2 4h-6.6c-1.6 0-3.6-.8-5-1.8l.8-2 4.4 1.6 6.4.6c1.8 0 2.4-.8 2.8-2.6 .4-2.4.2-4-1-4.4z"/><path class="pa" d="M36.7 16.4L30.8 3.6q-.1-.3.1-.4l.8-.4q.2-.1.4.2L38 15.8q.1.3-.1.4l-.8.4q-.2.1-.4-.2zM6.2 3.5l-.5 1.6-1.4-.5 .4-1.3z"/><path class="pc" d="M20.4 5.2c-3.4 1.4-7 .8-10-.7l-4.2-1-.5 1.6C6.8 6.2 8.4 6.8 10.2 7l10.2.6z"/><path class="pk" d="M31 4c-.8-1.8-3.2-2.5-5.6-2.1-2.6.5-4 2.5-6.2 3.7l.8 1.9 9.6-.7C30.8 6 31.4 5 31 4zM10.6 7.2c-3 .2-5 1.4-6.2 3.6l.9.5C6.6 9.4 8.4 8.4 11 8.2z"/><path class="pk" d="M33 3.4l2.4-.4v4.4L33 7.2c-1.4-.8-1.4-3 0-3.8zM31.6 3L30.7.5l-3.3.4 .2 1 2.4-.3 .6 1.6z"/><path class="ps" d="M35.4 3c1 1 1 3.4 0 4.4z"/></svg><span data-i18n="konwoj-motocykl">Motorcycle</span></li>
+        <li><svg class="pojazd pojazd-taxi" viewBox="0 0 96 34" style="width:calc(var(--metr)*4.8)" aria-hidden="true"><path class="pc" d="M15.2 26l.4 3.5H4.7q-1.1 0-1.3-1.1L2.8 26zm54 0l.4 3.5H30.4l.4-3.5zm24.3 0l-.4 2.2q-.2 1.3-1.5 1.3h-7.2l.4-3.5z"/><path class="pk" d="M2.6 26.8c-.5-1.2-.7-2.4-.5-3.6 .2-1.4.6-2.6 1-3.6 0-1.8.2-3.6.7-5.5 .3-1 1-1.5 2.2-1.5l7.6-.3c2.8-.2 4.8-1 7.2-2.2 4.8-2.4 9.6-4.1 14.8-4.8 5.8-.7 13.4-.7 18.4.2 3.2.6 5.8 1.9 8.4 3.5l8 4.8c1 .5 1.8.6 3 .7 6.6.4 12 1.3 15.4 2.7 2.8 1.2 4.2 3 4.7 5.4 .5 1.8.4 3 0 4.2h-8.8a7.7 7.7 0 00-15.4 0H30.7a7.7 7.7 0 00-15.4 0z"/><path class="ps" d="M45.4 13l.4-5.4q0-.7.7-.7l9.6.5q.7 0 1.3.3l7.4 4.5c.8.5.4 1.7-.5 1.7L46 13.7q-.7 0-.6-.7zm-1.5-5.3l-.3 5.2q-.1.7-.8.7l-15.2-.8c-.8-.1-1.1-1.2-.3-1.6l7.1-3.6q.6-.3 1.2-.3l7.6-.4q.8 0 .7.8z"/><path class="pc" d="M82 16.6c-16-1.4-44-1.6-70.4-1v.5c26.4-.5 54.4-.3 70.4.5zm-37.3-.8l-.4 11h-.6l.4-11zm1.3 1.4h3.8v1H46zm-17.8 0H32v1h-3.8zM64 11.5l1.4.2q.8.1 1 .9l.1.7q.3 1.3-1.1 1.3h-1.7q-1.3 0-1.1-1.3l.2-.9q.2-1 1.2-.9z"/><path class="pj" d="M84.3 16.7l5 1.7q.1 0 .2.1l1.6 1.7q1.3 1.4-.6 1l-5.1-1.1q-.2-.1-.3-.3l-1.5-2.1q-1-1.5.7-1z"/><path class="pa" d="M4.7 14l5.3.2q1 0 .4.8l-1.5 1.8q-.1.2-.3.2l-4.3.3q-.6.1-.5-.5l.4-2.4q.1-.4.5-.4zM45.1.2h7.6q.7 0 .8.7l.7 3q.2 1.1-.9 1.1l-8.8-.2q-1.1 0-.9-1.1l.6-2.8q.2-.7.9-.7z"/><path class="pk" d="M45.6 1.3h1.8v.6h-.6v1.8h-.6V1.9h-.6zm1.7 2.4l.7-2.4h.8l.7 2.4h-.7l-.4-1.5-.4 1.5zm2.3-2.4h.8l1.3 2.4h-.8zm1.3 0h.8l-1.3 2.4h-.8zm1.1 0h.6v2.4H52z"/><g class="kolo"><circle class="pk" cx="23" cy="27.4" r="6.6"/><circle class="pj" cx="23" cy="27.4" r="4.6"/><circle class="pc" cx="23" cy="27.4" r="3.8"/><path class="pj" d="M24.1 23.2h-2.2l.3 3.1-2.9-1.3-.7 2.2 3.1.6-2.1 2.4 1.8 1.3 1.6-2.8 1.6 2.8 1.8-1.3-2.1-2.4 3.1-.6-.7-2.2-2.9 1.3z"/><circle class="pk" cx="23" cy="27.4" r=".9"/></g><g class="kolo"><circle class="pk" cx="77" cy="27.4" r="6.6"/><circle class="pj" cx="77" cy="27.4" r="4.6"/><circle class="pc" cx="77" cy="27.4" r="3.8"/><path class="pj" d="M78.1 23.2h-2.2l.3 3.1-2.9-1.3-.7 2.2 3.1.6-2.1 2.4 1.8 1.3 1.6-2.8 1.6 2.8 1.8-1.3-2.1-2.4 3.1-.6-.7-2.2-2.9 1.3z"/><circle class="pk" cx="77" cy="27.4" r=".9"/></g></svg><span data-i18n="konwoj-taxi">Taxi</span></li>
+        <li><svg class="pojazd pojazd-bus" viewBox="0 0 134 56.6" style="width:calc(var(--metr)*6.7)" aria-hidden="true"><path class="pc" d="M3 40.2h93v5H3zM53 44h18q1 0 1 1v3q0 1-1 1H53q-1 0-1-1v-3q0-1 1-1z"/><path class="pk" d="M3.8.2H89q1.6 0 1.6 1.6V39q0 1.6-1.6 1.6H3.8q-1.6 0-1.6-1.6V1.8Q2.2.2 3.8.2z"/><path class="pc" d="M4.6 1.8h83.6q.8 0 .8.8V37q0 .8-.8.8H4.6q-.8 0-.8-.8V2.6q0-.8.8-.8z"/><path class="pk" d="M24 1.6h.8v37H24zm21 0h.8v37H45zm21 0h.8v37H66z"/><path class="pk" d="M93.4 48.2v-47c5.2.6 9.8 6.5 13.8 11.4L119 27c.8 1 1.6 1.6 2.8 2.1l5.6 2.5c2.6 1.2 3.8 3 4.1 5.6l.5 8.4-.4 3.2c-.2 1.2-.8 1.8-2 1.8h-9.2a8.5 8.5 0 10-16.8 0h-8.2c-1.4 0-2-.8-2-2.4z"/><path class="ps" d="M98 27V15.8q0-1 1-1h6.4q.8 0 1.3.6l8.9 10.7q1.3 1.6-.8 1.6L99 28q-1 0-1-1z"/><path class="pc" d="M95.8 12.6h.8v36h-.8zm2.6 18.8h4v1.2h-4zm-5 11.8h11l-.6 2.4H93.4zm26.2 0h12.2l.2 2.4h-11.8zm-7.2-22.4h1q1.2 0 1.2 1.2v5.6q0 1.2-1.2 1.2h-1q-1.2 0-1.2-1.2V22q0-1.2 1.2-1.2z"/><path class="pj" d="M125 32.7l3.3 1.4q.3.1.4.4l.9 1.9q.8 1.8-1.1 1.2l-3.1-.9q-.4-.1-.6-.5l-.9-2.4c-.4-.7.4-1.4 1.1-1.1z"/><path class="pa" d="M3 41.2h2.4v3.2H3zm10-2.6h2.6v1.1H13zm32 0h2.6v1.1H45zm32 0h2.6v1.1H77z"/><g class="kolo"><circle class="pk" cx="32" cy="49.4" r="7.2"/><circle class="pj" cx="32" cy="49.4" r="5"/><circle class="pc" cx="32" cy="49.4" r="4.2"/><path class="pj" d="M33.2 44.8h-2.4l.4 3.4-3.2-1.4-.8 2.3 3.4.7-2.3 2.6 2 1.4 1.7-3 1.7 3 2-1.4-2.3-2.6 3.4-.7-.8-2.3-3.2 1.4z"/><circle class="pk" cx="32" cy="49.4" r="1"/></g><g class="kolo"><circle class="pk" cx="112" cy="49.4" r="7.2"/><circle class="pj" cx="112" cy="49.4" r="5"/><circle class="pc" cx="112" cy="49.4" r="4.2"/><path class="pj" d="M113.2 44.8h-2.4l.4 3.4-3.2-1.4-.8 2.3 3.4.7-2.3 2.6 2 1.4 1.7-3 1.7 3 2-1.4-2.3-2.6 3.4-.7-.8-2.3-3.2 1.4z"/><circle class="pk" cx="112" cy="49.4" r="1"/></g></svg><span data-i18n="konwoj-bus">Box van</span></li>
+        <li><svg class="pojazd pojazd-zamiatarka" viewBox="0 0 114 55.4" style="width:calc(var(--metr)*5.7)" aria-hidden="true"><path class="pc" d="M5 35.4L4 22.9q0-.5.2-1l5.3-11.7c.7-1.5 2.1-2.4 3.7-2.4H52c2.2 0 4 1.8 4 4v23.6z"/><path class="pk" d="M16.4 7.8l-3.2 27.6h-.8l3.2-27.6z"/><path class="pk" d="M54.2 47.8h9q.8 0 1.2.7l3.1 5.2q.5.9-.5.9H48.4q-1.4 0-.4-1l5.2-5.4q.4-.4 1-.4zm1.6.6v-29c0-2.6-1-3.6-3.8-3.6v-5.4c6.4 0 9.8 3 9.8 9v29z"/><path class="pc" d="M55.8 30.5h6v.9h-6zm0-3.4h6v.9h-6zm0-3.4h6v.9h-6zm0-3.4h6v.9h-6z"/><path class="pk" d="M2 45.5V35.4q0-1 1-1h65V43H50l-3.7 3.7q-.3.3-.7.3h-10a8.7 8.7 0 00-17.2 0H3.5Q2 47 2 45.5z"/><path class="pc" d="M5 43.4h9v1H5zm0-2.6h9v1H5zm0-2.6h9v1H5z"/><path class="pk" d="M65.6 43V7.6c0-1.8 1-2.6 2.8-2.6H90c6.4 0 10.6 1.8 13 5.8 3.2 5.6 4.6 14.6 4.2 24.6-.2 5.6-1.6 8-5.2 8.6H86.7a8.7 8.7 0 00-15.4 0z"/><path class="ps" d="M94.8 8.8h1.3q1.3 0 2 1.1l4.4 7.1q.9 1.4 1 3.1l1.2 14.2q.1 1.5-1.4 1.5h-8.5q-1 0-1-1v-25q0-1 1-1zm-24 0h20Q92 8.8 92 10v24.6q0 1.2-1.2 1.2h-3q-1 0-1.7-.7l-5.4-5q-.7-.7-1.7-.8l-8.3-.8q-1.1-.1-1.1-1.2V10q0-1.2 1.2-1.2z"/><path class="pj" d="M103 38.8h2.2q1 0 1 1v.6q0 1-1 1H103q-1 0-1-1v-.6q0-1 1-1z"/><path class="pc" d="M95.8 39.6l5.6 5.4-1.6 1.6-5.6-5.4zm10.6-23.2h1q1 0 1 1v7q0 1-1 1h-1q-1 0-1-1v-7q0-1 1-1z"/><path class="pa" d="M95 47.4c-.8 3.4-2.4 6-5 8h5.6L97 52l.4 3.4h3.2l.6-3.4 .6 3.4h3.2l.4-3.4 1.4 3.4h5.2c-2.4-2-4-4.6-4.8-8zM2 35.6h1.6v2.6H2z"/><path class="pk" d="M95.9 45h10.4q.5 0 .7.5l.7 1.4q.5 1.1-.8 1.1H95.3q-1.3 0-.8-1.1l.7-1.4q.2-.5.7-.5z"/><path class="pc" d="M73.7 3.8h4.6q.3 0 .3.3v.6q0 .3-.3.3h-4.6q-.3 0-.3-.3v-.6q0-.3.3-.3z"/><path class="pa" d="M75.4.6h1.2q1.1 0 1.2 1.1l.1.8q.1 1.3-1.2 1.3h-1.4q-1.3 0-1.2-1.3l.1-.8Q74.3.6 75.4.6z"/><g class="kolo"><circle class="pk" cx="27" cy="48" r="7.4"/><circle class="pj" cx="27" cy="48" r="4.2"/><path class="pc" d="M26.5 45.6l-.3-1h1.7l-.3 1zm-2 2.2h-1l.5-1.7 .8.6zm1.5 2.5l-.3 1-1.4-1 .8-.6zm2.9-.6l.8.6-1.4 1-.3-1zm.3-3l.8-.6 .5 1.7h-1zM25.5 48a1.5 1.5 0 113 0 1.5 1.5 0 11-3 0z"/></g><g class="kolo"><circle class="pk" cx="79" cy="48" r="7.4"/><circle class="pj" cx="79" cy="48" r="4.2"/><path class="pc" d="M78.5 45.6l-.3-1h1.7l-.3 1zm-2 2.2h-1l.5-1.7 .8.6zm1.5 2.5l-.3 1-1.4-1 .8-.6zm2.9-.6l.8.6-1.4 1-.3-1zm.3-3l.8-.6 .5 1.7h-1zM77.5 48a1.5 1.5 0 113 0 1.5 1.5 0 11-3 0z"/></g></svg><span data-i18n="konwoj-zamiatarka">Street sweeper</span></li>
+        <li><svg class="pojazd pojazd-koparka" viewBox="0 0 124 72.4" style="width:calc(var(--metr)*6.2)" aria-hidden="true"><path class="pa" d="M15.3 47.2l4.1-17.3c.4-1.6.5-3.4.2-5.1L17.1 6.4q-.1-1 .7-1.6l1.4-1c.9-.6 2.3-.1 2.5 1l3.7 17.6c.4 2 .4 4-.1 6l-4.5 19.2q-.2.8-1 .8h-3.5q-1.3 0-1-1.2zm-8.5-9.8l8.8-35q.2-1 1.2-1.2l1.8-.3Q20 .6 20.4 2l.9 3q.1.4 0 .8L11.1 38.5q-.3.9-1.2.7l-2.3-.6q-1-.2-.8-1.2z"/><path class="pk" d="M6.3 36.1l4.5 1q.4.1.4.5l1 8.3q0 .1 0 .2l1.6 4.2q.1.3-.1.6l-1.5 2.2q-.2.3-.6.2L8 52.7q-2-.3-2.9-2.1l-2-4.1c-.7-1.3-.7-2.9-.1-4.3l2.6-5.8q.2-.4.7-.3zM17.8 4.2a1 1 0 112 0 1 1 0 11-2 0zM9.2 33.6a.9.9 0 111.8 0 .9.9 0 11-1.8 0z"/><path class="pc" d="M18.4 49.4h4v16h-4zm-1.2 15.2h6.4q.4 0 .6.3l.8 1.6q.4.9-.6.9h-8q-1 0-.6-.9l.8-1.6q.2-.3.6-.3zm61.6-39.2h.8q.8 0 .8.8v11.4q0 .8-.8.8h-.8q-.8 0-.8-.8V26.2q0-.8.8-.8z"/><path class="pk" d="M15 58.4v-12c0-1.4.6-2 2-2h10l.4-27-.6-.4v-1.6c0-1 .6-1.6 1.6-1.6h35.2c1.4 0 2.2.6 2.4 1.8l.2 1.4-1.2.4 3.4 16.4 23.6 4c5 1 8 3 8 7.6v9h-6.6a11.3 11.3 0 00-16 0L69 63H58v-1.6l-.7-1a15.5 15.5 0 10-30.6 0H17c-1.4 0-2-.6-2-2z"/><path class="ps" d="M62.4 18.4l3.2 16.2q0 .2 0 .4l-.9 8.7q-.1 1.1-1.2 1.1h-4.7q-.8 0-1.4-.6l-6.6-6.4q-.4-.4-.4-.9V18.6q0-1.2 1.2-1.2h9.6q1 0 1.2 1zm-13.8.2v18.6q0 1.2-1.2 1.2H34.7q-.7 0-1.3-.3l-2.7-1.4q-.7-.3-.7-1.1l.6-17q0-1.2 1.2-1.2h15.6q1.2 0 1.2 1.2z"/><path class="pc" d="M60 59h7.4v1.4H60zm0-4.6h7.4v1.4H60zm13.6-3.9l15-7 .8 1.8-15 7z"/><path class="pk" d="M105 47.4l2.4.6c1.6 8.4 6.6 14.4 14.6 17.4l-.6 1.8-12.4.2c-4.4 0-6.6-2.4-6.4-6.6 .2-4.4 1-9.4 2.4-13.4z"/><path class="pa" d="M71.1 37.1L96 44.2q.6.2 1 .6l4.4 4.9q.2.3.3.6l4.7 12q.4 1.1-.7 1.6l-1.6.6q-1.1.5-1.6-.6l-4.8-10.8q-.1-.1-.2-.2L95 50q-.4-.4-1-.6l-24-7q-1.4-.4-1.4-1.9v-1.4c0-1.4 1.3-2.3 2.5-2z"/><path class="pk" d="M70.4 39.4a1 1 0 112 0 1 1 0 11-2 0zm26.2 8.8a1 1 0 112 0 1 1 0 11-2 0zm6.2 13.6a1 1 0 112 0 1 1 0 11-2 0z"/><g class="kolo"><circle class="pk" cx="42" cy="58.2" r="14.2"/><circle class="pj" cx="42" cy="58.2" r="7.4"/><path class="pc" d="M41.3 54.1l-.3-1.7h2l-.3 1.7zm-3.4 3.5l-1.7-.2 .6-2 1.5.9zm2.2 4.3l-.7 1.6-1.6-1.2 1.2-1.2zm4.9-.8l1.2 1.2-1.6 1.2-.7-1.6zm.7-4.8l1.5-.9 .6 2-1.7.2zm-6.1 1.9a2.4 2.4 0 114.8 0 2.4 2.4 0 11-4.8 0z"/></g><g class="kolo"><circle class="pk" cx="85.4" cy="62.4" r="10"/><circle class="pj" cx="85.4" cy="62.4" r="5.2"/><path class="pc" d="M84.7 59.5l-.3-1.2h2l-.3 1.2zm-2.3 2.7l-1.2-.1 .6-1.9 1.1.6zm1.9 3l-.5 1.1-1.6-1.2 .9-.8zm3.4-.9l.9.8-1.6 1.2-.5-1.1zm.2-3.5l1.1-.6 .6 1.9-1.2.1zm-4.2 1.6a1.7 1.7 0 113.4 0 1.7 1.7 0 11-3.4 0z"/></g><path class="pc" d="M32.7 12.6h4.6q.3 0 .3.3v.6q0 .3-.3.3h-4.6q-.3 0-.3-.3v-.6q0-.3.3-.3z"/><path class="pa" d="M34.4 9.4h1.2q1.1 0 1.2 1.1l.1.8q.1 1.3-1.2 1.3h-1.4q-1.3 0-1.2-1.3l.1-.8q.1-1.1 1.2-1.1z"/></svg><span data-i18n="konwoj-koparka">Backhoe loader</span></li>
+        <li><svg class="pojazd pojazd-smieciarka" viewBox="0 0 194 72" style="width:calc(var(--metr)*9.7)" aria-hidden="true"><path class="pc" d="M32 49h126v8H32zM50.4 2h100.2c1.3 0 2.4 1.1 2.4 2.4v42.2c0 1.3-1.1 2.4-2.4 2.4H50.4c-1.3 0-2.4-1.1-2.4-2.4V4.4C48 3.1 49.1 2 50.4 2zm105.2 12h.4q1 0 1 1v34q0 1-1 1h-.4q-1 0-1-1V15q0-1 1-1z"/><path class="pk" d="M68 3.6h1V48h-1zm20 0h1V48h-1zm20 0h1V48h-1zm20 0h1V48h-1zM46 47h107v2.6H46z"/><path class="pk" d="M51 49.6h-9.4l-9.8 10.1c-1.1 1.2-2.8 1.9-4.4 1.8l-13.5-.3q-1.9 0-3.3-1.2l-5.1-4.6Q4 54 3.9 51.9l-.5-8.6q0-.3.2-.6l9.2-15.4q.2-.3.3-.6l3.2-15.2q.3-1.5 1.6-2.4l9.2-6.5q.9-.6 2-.7L49.5.7Q51 .6 51 2.1z"/><path class="pc" d="M25.2 11.7l11 29.4q.5 1.3-.8 1.8l-.8.2q-1.3.5-1.8-.8l-11-29.4q-.5-1.3.8-1.8l.8-.2q1.3-.5 1.8.8zM2.6 63.2h8v1.4h-8zM8 58h1.2v6H8z"/><path class="pa" d="M3.4 39.3l2.2-.5q.8-.2.7.7l-1.4 12q-.1.5-.6.5H2.6q-.6 0-.5-.6L3 39.8q0-.4.4-.5zm58.9 8.4h2q.3 0 .3.3v.6q0 .3-.3.3h-2q-.3 0-.3-.3V48q0-.3.3-.3zm40 0h2q.3 0 .3.3v.6q0 .3-.3.3h-2q-.3 0-.3-.3V48q0-.3.3-.3zm40 0h2q.3 0 .3.3v.6q0 .3-.3.3h-2q-.3 0-.3-.3V48q0-.3.3-.3z"/><path class="pk" d="M53 48.4a13.2 13.2 0 0110.1 4.7L62 54a11.8 11.8 0 00-9-4.2zm16.9 4.7a13.2 13.2 0 0122.9 5.3l-1.4.3A11.8 11.8 0 0071 54z"/><path class="pk" d="M158 51V14q0-2 2-2h16c5 0 9.2 1.2 10.4 4.5l3.7 16c.7 3.5 1.3 9.5 1.6 16.5l.3 4v10.4c0 2.2-1 3.4-3 3.4h-10l-3-2.8a12.2 12.2 0 00-18-13z"/><path class="pk" d="M150.2 62.6a13.8 13.8 0 018.6-13.8l.6 1.5a12.2 12.2 0 00-7.6 12.2z"/><path class="ps" d="M187 31.3l-3.3-14.2q-.1-.5.4-.5h1.1q.3 0 .4.3l3.3 14.2q.1.5-.4.5h-1.1q-.3 0-.4-.3zm-18.6-3.7v-8.8q0-1.2 1.2-1.2H181q1.2 0 1.5 1.2l2.5 10.5q.4 1.7-1.4 1.5l-14.2-2.1q-1-.1-1-1.1z"/><path class="pc" d="M166 18h.8v30h-.8zm1.6 15.8h4.4V35h-4.4zm10.6 26h8v1.6h-8zm0-5.4h8V56h-8zm7.2-36.8h1.2q1 0 1 1v9q0 1-1 1h-1.2q-1 0-1-1v-9q0-1 1-1z"/><path class="pj" d="M187.6 55.5l2.7-.4q.9-.1.9.8l.1 3.1q0 .8-.8.8h-4.2q-1.3 0-.7-1.2L187 56q.2-.4.6-.5z"/><path class="pc" d="M168.7 10.8h4.6q.3 0 .3.3v.6q0 .3-.3.3h-4.6q-.3 0-.3-.3v-.6q0-.3.3-.3z"/><path class="pa" d="M170.4 7.6h1.2q1.1 0 1.2 1.1l.1.8q.1 1.3-1.2 1.3h-1.4q-1.3 0-1.2-1.3l.1-.8q.1-1.1 1.2-1.1z"/><g class="kolo"><circle class="pk" cx="53" cy="61.6" r="10.4"/><circle class="pj" cx="53" cy="61.6" r="5.9"/><path class="pc" d="M52.5 58.2l-.3-1.4h1.7l-.3 1.4zm-2.9 2.9l-1.4-.2 .5-1.6 1.2.7zm1.8 3.6l-.5 1.3-1.4-1 1-.9zm4.1-.6l1 .9-1.4 1-.5-1.3zm.6-4.1l1.2-.7 .5 1.6-1.4.2zm-5.2 1.6a2.1 2.1 0 114.2 0 2.1 2.1 0 11-4.2 0z"/></g><g class="kolo"><circle class="pk" cx="80" cy="61.6" r="10.4"/><circle class="pj" cx="80" cy="61.6" r="5.9"/><path class="pc" d="M79.5 58.2l-.3-1.4h1.7l-.3 1.4zm-2.9 2.9l-1.4-.2 .5-1.6 1.2.7zm1.8 3.6l-.5 1.3-1.4-1 1-.9zm4.1-.6l1 .9-1.4 1-.5-1.3zm.6-4.1l1.2-.7 .5 1.6-1.4.2zm-5.2 1.6a2.1 2.1 0 114.2 0 2.1 2.1 0 11-4.2 0z"/></g><g class="kolo"><circle class="pk" cx="164" cy="61.6" r="10.4"/><circle class="pj" cx="164" cy="61.6" r="5.9"/><path class="pc" d="M163.5 58.2l-.3-1.4h1.7l-.3 1.4zm-2.9 2.9l-1.4-.2 .5-1.6 1.2.7zm1.8 3.6l-.5 1.3-1.4-1 1-.9zm4.1-.6l1 .9-1.4 1-.5-1.3zm.6-4.1l1.2-.7 .5 1.6-1.4.2zm-5.2 1.6a2.1 2.1 0 114.2 0 2.1 2.1 0 11-4.2 0z"/></g></svg><span data-i18n="konwoj-smieciarka">Refuse truck</span></li>
+        <li><svg class="pojazd pojazd-plug" viewBox="0 0 184 66.4" style="width:calc(var(--metr)*9.2)" aria-hidden="true"><path class="pk" d="M9 24.4h4.6v34H9z"/><path class="pc" d="M13 43.4h103v8H13zm15-4h5v5h-5zm63 0h5v5h-5zm-80.8-35h98.6q1.2 0 1.2 1.2v16.5q0 .3-.1.6l-9.6 17.5q-.3.6-1 .6H24.5q-.5 0-.9-.4L9.3 24.7q-.3-.3-.3-.8V5.6q0-1.2 1.2-1.2z"/><path class="pk" d="M26 4.4h1v28h-1zm17 0h1v28h-1zm17 0h1v28h-1zm17 0h1v28h-1zm17 0h1v28h-1zM11.6.4h95.8q.6 0 1 .5l2 2.6c.7.7.1 1.9-.9 1.9H9.5c-1 0-1.6-1.2-.9-1.9l2-2.6q.4-.5 1-.5zm52.4 47h36q2 0 2 2v7q0 2-2 2H64q-2 0-2-2v-7q0-2 2-2z"/><path class="pc" d="M72 47.4h1.4v11H72zm19 0h1.4v11H91z"/><path class="pa" d="M3.1 57.6h16.4q1.1 0 1.1 1.1v.2q0 1.1-1.1 1.1H3.1Q2 60 2 58.9v-.2q0-1.1 1.1-1.1z"/><path class="pk" d="M27 52.6a13.4 13.4 0 0126 0l-1.4.3a12 12 0 00-23.2 0z"/><path class="pk" d="M116 45.2V8.4q0-2 2-2h16c5 0 9.2 1.2 10.4 4.5l3.7 16c.7 3.5 1.3 9.5 1.6 16.5l.3 4v10.4c0 2.2-1 3.4-3 3.4h-10l-3.1-2.8A12.2 12.2 0 00116 45.2z"/><path class="pk" d="M108.2 56.8a13.8 13.8 0 018.6-13.8l.6 1.5a12.2 12.2 0 00-7.6 12.2z"/><path class="ps" d="M145 25.7l-3.3-14.2q-.1-.5.4-.5h1.1q.3 0 .4.3l3.3 14.2q.1.5-.4.5h-1.1q-.3 0-.4-.3zM126.4 22v-8.8q0-1.2 1.2-1.2H139q1.2 0 1.5 1.2l2.5 10.5q.4 1.7-1.4 1.5l-14.2-2.1q-1-.1-1-1.1z"/><path class="pc" d="M124 12.4h.8v30h-.8zm1.6 15.8h4.4v1.2h-4.4zm10.6 26h8v1.6h-8zm0-5.4h8v1.6h-8zm7.2-36.8h1.2q1 0 1 1v9q0 1-1 1h-1.2q-1 0-1-1v-9q0-1 1-1z"/><path class="pj" d="M145.6 49.9l2.7-.4q.9-.1.9.8l.1 3.1q0 .8-.8.8h-4.2q-1.3 0-.7-1.2l1.4-2.6q.2-.4.6-.5z"/><path class="pc" d="M126.7 5.2h4.6q.3 0 .3.3v.6q0 .3-.3.3h-4.6q-.3 0-.3-.3v-.6q0-.3.3-.3z"/><path class="pa" d="M128.4 2h1.2q1.1 0 1.2 1.1l.1.8q.1 1.3-1.2 1.3h-1.4q-1.3 0-1.2-1.3l.1-.8q.1-1.1 1.2-1.1z"/><path class="pc" d="M149.3 54.1l11 3-.6 2.6-11-3zm.6-9.4l9.6 7-1 1.4-9.6-7z"/><path class="pa" d="M158 64c-4.4-5.6-4.6-13.2 0-21.6l22.6 5c-4.4 6.4-4.2 11.6-.6 16.6z"/><path class="pk" d="M159.6 66.4l-2.6-2.6h23.2l1.8 2.6zm-2.8-22L159 40l23 5.4-2.4 3.4zm8.6 20c-4.6-6-4.6-13 .2-20h1c-4.8 7-4.8 14-.2 20zm7.6 0c-4.6-6-4.6-12 .2-18h1c-4.8 6-4.8 12-.2 18z"/><g class="kolo"><circle class="pk" cx="40" cy="55.8" r="10.6"/><circle class="pj" cx="40" cy="55.8" r="6"/><path class="pc" d="M39.5 52.3l-.3-1.4h1.7l-.3 1.4zm-3 2.9l-1.4-.1 .5-1.6 1.2.7zm1.9 3.8l-.6 1.2-1.4-1 1.1-.9zm4.1-.7l1.1.9-1.4 1-.6-1.2zm.7-4.1l1.2-.7 .5 1.6-1.4.1zm-5.3 1.6a2.1 2.1 0 114.2 0 2.1 2.1 0 11-4.2 0z"/></g><g class="kolo"><circle class="pk" cx="122" cy="55.8" r="10.6"/><circle class="pj" cx="122" cy="55.8" r="6"/><path class="pc" d="M121.5 52.3l-.3-1.4h1.7l-.3 1.4zm-3 2.9l-1.4-.1 .5-1.6 1.2.7zm1.9 3.8l-.6 1.2-1.4-1 1.1-.9zm4.1-.7l1.1.9-1.4 1-.6-1.2zm.7-4.1l1.2-.7 .5 1.6-1.4.1zm-5.3 1.6a2.1 2.1 0 114.2 0 2.1 2.1 0 11-4.2 0z"/></g></svg><span data-i18n="konwoj-plug">Snowplough and gritter</span></li>
+        <li><svg class="pojazd pojazd-solowka" viewBox="0 0 344 80" style="width:calc(var(--metr)*17.2)" aria-hidden="true"><path class="pc" d="M166 57.4h131v7H166zm-160 0h126v5H6zM120 63l49 1.4v2L120 65zm-15-1h18v5h-18zm60.6-62h124.8q1.6 0 1.6 1.6v53.2q0 1.6-1.6 1.6H165.6q-1.6 0-1.6-1.6V1.6q0-1.6 1.6-1.6zM4 0h130.8q1.6 0 1.6 1.6v53.2q0 1.6-1.6 1.6H4q-1.6 0-1.6-1.6V1.6Q2.4 0 4 0z"/><path class="pk" d="M164 55h128v2.6H164zM2.4 55h134v2.6H2.4z"/><path class="pc" d="M236 70.8h48v1.6h-48zm0-4.4h48V68h-48zM49 70.8h46v1.6H49zm0-4.4h46V68H49z"/><path class="pk" d="M19.2 66.4a13.2 13.2 0 0125.6 0l-1.4.3a11.8 11.8 0 00-22.8 0zm82 0a13.2 13.2 0 0125.6 0l-1.4.3a11.8 11.8 0 00-22.8 0zm102 0a13.2 13.2 0 0125.6 0l-1.4.3a11.8 11.8 0 00-22.8 0z"/><path class="pa" d="M5.4 52.1h128v.9H5.4zM5.4 9V3h6v.9H6.3V9zm128 0V3h-6v.9h5.1V9zM167 52.1h122v.9H167zM167 9V3h6v.9h-5.1V9zm122 0V3h-6v.9h5.1V9zM6 58.6h2V62H6zm160 1h2V63h-2z"/><path class="pk" d="M297 63V3q0-1.4 1.6-1.4C308 2.6 321 7.4 327 14h1c3 0 5.8 1.2 7 4.5l5.1 22c.7 3.5 1.3 9.5 1.6 16.5l.3 4v10.4c0 2.2-1 3.4-3 3.4h-10l-3-2.8a12.2 12.2 0 00-22.3-9z"/><path class="pk" d="M300.2 70.6a13.8 13.8 0 013.5-10.2l1.2 1a12.2 12.2 0 00-3.1 9.1z"/><path class="ps" d="M337 39.3l-4.6-19.8q-.1-.5.4-.5h1.1q.3 0 .4.3l4.6 19.8q.1.5-.4.5h-1.1q-.3 0-.4-.3zm-18.6-3.7V23.4q0-1.2 1.2-1.2h10.6q1.3 0 1.5 1.2l3.3 13.9q.4 1.7-1.4 1.5l-14.2-2.1q-1-.1-1-1.1z"/><path class="pc" d="M316 20h.8v36h-.8zm1.6 21.8h4.4V43h-4.4zm10.6 26h8v1.6h-8zm0-5.4h8V64h-8zm7.2-36.8h1.2q1 0 1 1v9q0 1-1 1h-1.2q-1 0-1-1v-9q0-1 1-1z"/><path class="pj" d="M337.6 63.5l2.7-.4q.9-.1.9.8l.1 3.1q0 .8-.8.8h-4.2q-1.3 0-.7-1.2L337 64q.2-.4.6-.5z"/><g class="kolo"><circle class="pk" cx="32" cy="69.6" r="10.4"/><circle class="pj" cx="32" cy="69.6" r="5.9"/><path class="pc" d="M31.5 66.2l-.3-1.4h1.7l-.3 1.4zm-2.9 2.9l-1.4-.2 .5-1.6 1.2.7zm1.8 3.6l-.5 1.3-1.4-1 1-.9zm4.1-.6l1 .9-1.4 1-.5-1.3zm.6-4.1l1.2-.7 .5 1.6-1.4.2zm-5.2 1.6a2.1 2.1 0 114.2 0 2.1 2.1 0 11-4.2 0z"/></g><g class="kolo"><circle class="pk" cx="114" cy="69.6" r="10.4"/><circle class="pj" cx="114" cy="69.6" r="5.9"/><path class="pc" d="M113.5 66.2l-.3-1.4h1.7l-.3 1.4zm-2.9 2.9l-1.4-.2 .5-1.6 1.2.7zm1.8 3.6l-.5 1.3-1.4-1 1-.9zm4.1-.6l1 .9-1.4 1-.5-1.3zm.6-4.1l1.2-.7 .5 1.6-1.4.2zm-5.2 1.6a2.1 2.1 0 114.2 0 2.1 2.1 0 11-4.2 0z"/></g><g class="kolo"><circle class="pk" cx="216" cy="69.6" r="10.4"/><circle class="pj" cx="216" cy="69.6" r="5.9"/><path class="pc" d="M215.5 66.2l-.3-1.4h1.7l-.3 1.4zm-2.9 2.9l-1.4-.2 .5-1.6 1.2.7zm1.8 3.6l-.5 1.3-1.4-1 1-.9zm4.1-.6l1 .9-1.4 1-.5-1.3zm.6-4.1l1.2-.7 .5 1.6-1.4.2zm-5.2 1.6a2.1 2.1 0 114.2 0 2.1 2.1 0 11-4.2 0z"/></g><g class="kolo"><circle class="pk" cx="314" cy="69.6" r="10.4"/><circle class="pj" cx="314" cy="69.6" r="5.9"/><path class="pc" d="M313.5 66.2l-.3-1.4h1.7l-.3 1.4zm-2.9 2.9l-1.4-.2 .5-1.6 1.2.7zm1.8 3.6l-.5 1.3-1.4-1 1-.9zm4.1-.6l1 .9-1.4 1-.5-1.3zm.6-4.1l1.2-.7 .5 1.6-1.4.2zm-5.2 1.6a2.1 2.1 0 114.2 0 2.1 2.1 0 11-4.2 0z"/></g></svg><span data-i18n="konwoj-solowka">Rigid truck with trailer</span></li>
+        <li><svg class="pojazd pojazd-zestaw" viewBox="0 0 334 80" style="width:calc(var(--metr)*16.7)" aria-hidden="true"><path class="pc" d="M214 60h74v6h-74zM6 57h264v3h-62l-8 5H6zM4 0h268.8q1.6 0 1.6 1.6v53.8q0 1.6-1.6 1.6H4q-1.6 0-1.6-1.6V1.6Q2.4 0 4 0z"/><path class="pk" d="M2.4 55h272v2.6H2.4zM271.2 0h2q1.2 0 1.2 1.2v54.6q0 1.2-1.2 1.2h-2q-1.2 0-1.2-1.2V1.2q0-1.2 1.2-1.2zM3.6 0h.6q1.2 0 1.2 1.2v54.6q0 1.2-1.2 1.2h-.6q-1.2 0-1.2-1.2V1.2Q2.4 0 3.6 0zM16 49.6h.9V56H16zm13.4 0h.9V56h-.9zm13.4 0h.9V56h-.9zm13.4 0h.9V56h-.9zm13.4 0h.9V56h-.9zm13.4 0h.9V56H83zm13.4 0h.9V56h-.9zm13.4 0h.9V56h-.9zm13.4 0h.9V56h-.9zm13.4 0h.9V56h-.9zm13.4 0h.9V56h-.9zm13.4 0h.9V56h-.9zm13.4 0h.9V56h-.9zm13.4 0h.9V56h-.9zm13.4 0h.9V56h-.9zm13.4 0h.9V56h-.9zm13.4 0h.9V56h-.9zm13.4 0h.9V56h-.9zm13.4 0h.9V56h-.9z"/><path class="pk" d="M192 59h3.4v14H192zm-2 13h7.4v1.6H190zm57-12h39q2 0 2 2v9q0 2-2 2h-39q-2 0-2-2v-9q0-2 2-2zM49 63h1.2v12H49z"/><path class="pc" d="M130 70.8h52v1.6h-52zm0-4.4h52V68h-52zM255 60h1.6v13H255zm21 0h1.6v13H276z"/><path class="pa" d="M22.3 55.7h2q.3 0 .3.3v.6q0 .3-.3.3h-2q-.3 0-.3-.3V56q0-.3.3-.3zm53.6 0h2q.3 0 .3.3v.6q0 .3-.3.3h-2q-.3 0-.3-.3V56q0-.3.3-.3zm53.6 0h2q.3 0 .3.3v.6q0 .3-.3.3h-2q-.3 0-.3-.3V56q0-.3.3-.3zm53.6 0h2q.3 0 .3.3v.6q0 .3-.3.3h-2q-.3 0-.3-.3V56q0-.3.3-.3zm53.6 0h2q.3 0 .3.3v.6q0 .3-.3.3h-2q-.3 0-.3-.3V56q0-.3.3-.3zM6 59.6h2V63H6zm208 2h2V65h-2z"/><path class="pk" d="M216.9 67.8a13.2 13.2 0 017.3-10.1l.6 1.3a11.8 11.8 0 00-6.5 9z"/><path class="pk" d="M287 63V3.2q0-1.6 1.8-1.6H311c7 0 9.6 2 11.2 7l2.9 10.4 5 21.5c.7 3.5 1.3 9.5 1.6 16.5l.3 4v10.4c0 2.2-1 3.4-3 3.4h-10l-3-2.8a12.2 12.2 0 00-22.3-9z"/><path class="pk" d="M290.2 70.6a13.8 13.8 0 013.5-10.2l1.2 1a12.2 12.2 0 00-3.1 9.1z"/><path class="ps" d="M327 39.3l-4.6-19.8q-.1-.5.4-.5h1.1q.3 0 .4.3l4.6 19.8q.1.5-.4.5h-1.1q-.3 0-.4-.3zm-18.6-3.7V23.4q0-1.2 1.2-1.2h10.6q1.3 0 1.5 1.2l3.3 13.9q.4 1.7-1.4 1.5l-14.2-2.1q-1-.1-1-1.1z"/><path class="pc" d="M306 20h.8v36h-.8zm1.6 21.8h4.4V43h-4.4zm10.6 26h8v1.6h-8zm0-5.4h8V64h-8zm7.2-36.8h1.2q1 0 1 1v9q0 1-1 1h-1.2q-1 0-1-1v-9q0-1 1-1z"/><path class="pj" d="M327.6 63.5l2.7-.4q.9-.1.9.8l.1 3.1q0 .8-.8.8h-4.2q-1.3 0-.7-1.2L327 64q.2-.4.6-.5z"/><path class="pk" d="M281 57V3.9q0-1.3 1.2-1.4l7.8-.9V57z"/><path class="pc" d="M287 3h.8v53h-.8z"/><g class="kolo"><circle class="pk" cx="62.8" cy="69.6" r="10.4"/><circle class="pj" cx="62.8" cy="69.6" r="5.9"/><path class="pc" d="M62.3 66.2l-.3-1.4h1.7l-.3 1.4zm-2.9 2.9l-1.4-.2 .5-1.6 1.2.7zm1.8 3.6l-.5 1.3-1.4-1 1-.9zm4.1-.6l1 .9-1.4 1-.5-1.3zm.6-4.1l1.2-.7 .5 1.6-1.4.2zm-5.2 1.6a2.1 2.1 0 114.2 0 2.1 2.1 0 11-4.2 0z"/></g><g class="kolo"><circle class="pk" cx="89" cy="69.6" r="10.4"/><circle class="pj" cx="89" cy="69.6" r="5.9"/><path class="pc" d="M88.5 66.2l-.3-1.4h1.7l-.3 1.4zm-2.9 2.9l-1.4-.2 .5-1.6 1.2.7zm1.8 3.6l-.5 1.3-1.4-1 1-.9zm4.1-.6l1 .9-1.4 1-.5-1.3zm.6-4.1l1.2-.7 .5 1.6-1.4.2zm-5.2 1.6a2.1 2.1 0 114.2 0 2.1 2.1 0 11-4.2 0z"/></g><g class="kolo"><circle class="pk" cx="115.2" cy="69.6" r="10.4"/><circle class="pj" cx="115.2" cy="69.6" r="5.9"/><path class="pc" d="M114.7 66.2l-.3-1.4h1.7l-.3 1.4zm-2.9 2.9l-1.4-.2 .5-1.6 1.2.7zm1.8 3.6l-.5 1.3-1.4-1 1-.9zm4.1-.6l1 .9-1.4 1-.5-1.3zm.6-4.1l1.2-.7 .5 1.6-1.4.2zm-5.2 1.6a2.1 2.1 0 114.2 0 2.1 2.1 0 11-4.2 0z"/></g><g class="kolo"><circle class="pk" cx="230" cy="69.6" r="10.4"/><circle class="pj" cx="230" cy="69.6" r="5.9"/><path class="pc" d="M229.5 66.2l-.3-1.4h1.7l-.3 1.4zm-2.9 2.9l-1.4-.2 .5-1.6 1.2.7zm1.8 3.6l-.5 1.3-1.4-1 1-.9zm4.1-.6l1 .9-1.4 1-.5-1.3zm.6-4.1l1.2-.7 .5 1.6-1.4.2zm-5.2 1.6a2.1 2.1 0 114.2 0 2.1 2.1 0 11-4.2 0z"/></g><g class="kolo"><circle class="pk" cx="304" cy="69.6" r="10.4"/><circle class="pj" cx="304" cy="69.6" r="5.9"/><path class="pc" d="M303.5 66.2l-.3-1.4h1.7l-.3 1.4zm-2.9 2.9l-1.4-.2 .5-1.6 1.2.7zm1.8 3.6l-.5 1.3-1.4-1 1-.9zm4.1-.6l1 .9-1.4 1-.5-1.3zm.6-4.1l1.2-.7 .5 1.6-1.4.2zm-5.2 1.6a2.1 2.1 0 114.2 0 2.1 2.1 0 11-4.2 0z"/></g></svg><span data-i18n="konwoj-zestaw">Articulated lorry</span></li>
+        <li><svg class="pojazd pojazd-elka" viewBox="0 0 82 40.2" style="width:calc(var(--metr)*4.1)" aria-hidden="true"><path class="pc" d="M7.6 32.4l.4 3.4H4.6q-1.1 0-1.4-1.1l-.5-2.3zm49 0l.4 3.4H22l.4-3.4zm22.9 0l-.4 2.1q-.2 1.3-1.5 1.3H71l.4-3.4z"/><path class="pk" d="M2.5 33.2c-.5-1.2-.6-2.6-.4-4 .2-1.4.6-2.2 1.2-2.8-.1-1.8 0-3.8.5-5.6l2.8-6.6-1-1c-.2-.4 0-.8.6-1 9.8-1.4 19.8-2 27.8-2 7 0 11.6.6 15 2.7l10.2 6.5c1 .5 1.8.7 2.8.7 5.4.2 10 .6 13.2 1.8 2.8 1.1 4.1 2.9 4.4 5.5 .3 2 .3 4-.1 5.8h-8.2a7.3 7.3 0 00-14.6 0H22.3a7.3 7.3 0 00-14.6 0z"/><path class="ps" d="M37 18.9l.4-6q0-.7.7-.7l7.8.5q.5 0 .9.3l8 5.2c.8.5.4 1.7-.5 1.7l-16.6-.3q-.7 0-.7-.7zM35.6 13l-.4 5.8q0 .7-.7.7l-17.2-.6q-1.7-.1-.8-1.5l2.6-3.5q.7-1.1 2-1.1l13.7-.6q.8 0 .8.8z"/><path class="pc" d="M70.6 22.8C58 21.2 32 21.2 7.6 22v.5c24.4-.7 50.4-.7 63 .3zM36.5 22l-.3 11.2h-.6l.3-11.2zm1.4 1.3h3.6v1h-3.6zm-18.9 0h3.6v1H19zm35.2-5.8l1.2.2q.8.1 1 .9l.1.7q.3 1.3-1.1 1.3h-1.5q-1.3 0-1.1-1.3l.2-.9q.2-1 1.2-.9z"/><path class="pj" d="M71.6 23.5l5.2.7q.3 0 .5.3l.8 1.5q.7 1.2-.7 1l-5.1-.7q-.3 0-.5-.3l-.9-1.5q-.7-1.2.7-1z"/><path class="pa" d="M4.4 21.3l2.2.2q.6 0 .5.6l-.8 3.1q-.1.4-.5.4H4q-.5 0-.4-.5l.3-3.3q0-.5.5-.5z"/><path class="pc" d="M32.4 8.6h5.2q.2 0 .3.2l.5 1.4q.2.4-.2.4h-6.4q-.4 0-.2-.4l.5-1.4q.1-.2.3-.2z"/><path class="pb" d="M31.6 0h6.8q1 0 1 1v6.8q0 1-1 1h-6.8q-1 0-1-1V1q0-1 1-1z"/><path class="pj" d="M33.2 1.6h1.6v4h2.6v1.6h-4.2z"/><g class="kolo"><circle class="pk" cx="15" cy="33.9" r="6.3"/><circle class="pj" cx="15" cy="33.9" r="4.4"/><circle class="pc" cx="15" cy="33.9" r="3.7"/><path class="pj" d="M16.1 29.9h-2.2l.4 3-2.8-1.3-.7 2.1 3 .6-2 2.2 1.7 1.3 1.5-2.6 1.5 2.6 1.7-1.3-2-2.2 3-.6-.7-2.1-2.8 1.3z"/><circle class="pk" cx="15" cy="33.9" r=".9"/></g><g class="kolo"><circle class="pk" cx="64" cy="33.9" r="6.3"/><circle class="pj" cx="64" cy="33.9" r="4.4"/><circle class="pc" cx="64" cy="33.9" r="3.7"/><path class="pj" d="M65.1 29.9h-2.2l.4 3-2.8-1.3-.7 2.1 3 .6-2 2.2 1.7 1.3 1.5-2.6 1.5 2.6 1.7-1.3-2-2.2 3-.6-.7-2.1-2.8 1.3z"/><circle class="pk" cx="64" cy="33.9" r=".9"/></g></svg><span data-i18n="konwoj-elka">Learner car</span></li>
+      </ul>
+    </div>
+  </section>
 
   <!--
     Sekcja po angielsku — wyłącznie fakty z listy ustalonej z klientem:
@@ -857,52 +977,56 @@
     spoza tej listy.
   -->
   <section id="khaled" class="section section-dark" lang="en">
-    <div class="container about-container">
-      <p class="section-kicker reveal">ALP Driving School</p>
-      <h2 class="section-title reveal">Instructor Khaled</h2>
+    <div class="container khaled-uklad">
+      <div class="khaled-tekst">
+        <p class="section-kicker reveal">ALP Driving School</p>
+        <h2 class="section-title reveal">Instructor Khaled</h2>
 
-      <p class="about-intro reveal">
-        Khaled ran the ALP driving school and has over 20 years of experience teaching drivers,
-        both in Poland and abroad. He runs <strong>category B courses and driving lessons in
-        English and Arabic</strong> — and in Polish too.
-      </p>
-
-      <div class="khaled-cena reveal">
-        <p class="khaled-cena-kwota"><strong>200 zł</strong> / hour of driving</p>
-        <p>
-          Khaled has his own pricing, <strong>different from the LajtELka prices on this website</strong>.
-          The current rate may change, so please confirm it when you get in touch. Course price on request.
-        </p>
-        <p class="khaled-cena-pl" lang="pl">
-          Instruktor Khaled ma własny cennik, inny niż ceny LajtELki na tej stronie: obecnie
-          200 zł/h, cena może się zmienić. Prowadzi kursy i jazdy po angielsku i arabsku.
+        <p class="about-intro reveal">
+          Khaled ran the ALP driving school and has over 20 years of experience teaching drivers,
+          both in Poland and abroad. He runs <strong>category B courses and driving lessons in
+          English and Arabic</strong> — and in Polish too.
         </p>
       </div>
 
-      <p class="umow-note reveal">
-        Khaled doesn't use e-mail or an online form for this — the fastest way to reach him is
-        by SMS, WhatsApp, or a phone call.
-      </p>
+      <div class="khaled-oferta">
+        <div class="khaled-cena reveal">
+          <p class="khaled-cena-kwota"><strong>200 zł</strong> / hour of driving</p>
+          <p>
+            Khaled has his own pricing, <strong>different from the LajtELka prices on this website</strong>.
+            The current rate may change, so please confirm it when you get in touch. Course price on request.
+          </p>
+          <p class="khaled-cena-pl" lang="pl">
+            Instruktor Khaled ma własny cennik, inny niż ceny LajtELki na tej stronie: obecnie
+            200 zł/h, cena może się zmienić. Prowadzi kursy i jazdy po angielsku i arabsku.
+          </p>
+        </div>
 
-      <div class="contact-cta reveal">
-        <a href="tel:+48570971757" class="btn btn-primary">Call</a>
-        <a href="sms:+48570971757" class="btn btn-secondary">SMS</a>
-        <a href="https://wa.me/48570971757" class="btn btn-secondary" target="_blank" rel="noopener">WhatsApp</a>
+        <p class="umow-note reveal">
+          Khaled doesn't use e-mail or an online form for this — the fastest way to reach him is
+          by SMS, WhatsApp, or a phone call.
+        </p>
+
+        <div class="contact-cta reveal">
+          <a href="tel:+48570971757" class="btn btn-primary">Call</a>
+          <a href="sms:+48570971757" class="btn btn-secondary">SMS</a>
+          <a href="https://wa.me/48570971757" class="btn btn-secondary" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
       </div>
     </div>
   </section>
-
-  <div class="lane-divider" aria-hidden="true"></div>
 
   <!-- Najczęstsze pytania — odpowiedzi WYŁĄCZNIE z faktów, które już są na
        stronie i w regulaminie (ceny, miejsca, auto, zadatek, odwołanie).
        Przy zmianie cennika / regulaminu trzeba poprawić też tutaj
        (i angielskie odpowiedzi w i18n-data-index.js). Rozwijane <details>
        działają bez JavaScriptu. -->
-  <section id="faq" class="section section-white">
-    <div class="container faq-container">
-      <p class="section-kicker reveal" data-i18n="faq-kicker">Questions and answers</p>
-      <h2 class="section-title reveal" data-i18n="faq-title">Frequently asked questions</h2>
+  <section id="faq" class="section">
+    <div class="container faq-uklad">
+      <div class="faq-glowa">
+        <p class="section-kicker reveal" data-i18n="faq-kicker">Questions and answers</p>
+        <h2 class="section-title reveal" data-i18n="faq-title">Frequently asked questions</h2>
+      </div>
 
       <div class="faq-lista reveal">
         <details class="faq-item">
@@ -951,12 +1075,16 @@
     </div>
   </section>
 
-  <div class="lane-divider" aria-hidden="true"></div>
-
-  <section id="kontakt" class="section">
+  <section id="kontakt" class="section kontakt">
     <div class="container">
       <p class="section-kicker reveal" data-i18n="kontakt-kicker">Book a lesson</p>
       <h2 class="section-title reveal" data-i18n="kontakt-title">Contact</h2>
+      <a class="kontakt-numer reveal" href="tel:+48690360164">690 360 164</a>
+      <div class="contact-cta reveal">
+        <a href="#grafik" class="btn btn-ciemny" data-i18n="hero-cta">See available times</a>
+        <a href="https://wa.me/48690360164" class="btn btn-secondary" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="sms:+48690360164" class="btn btn-secondary">SMS</a>
+      </div>
       <div class="contact-grid reveal">
         <div>
           <p><strong data-i18n="kontakt-instruktor-label">Instructor:</strong> Michael</p>
@@ -985,6 +1113,7 @@
     </nav>
     <p class="footer-area" data-i18n="footer-area">Refresher driving lessons Warsaw · Wawer</p>
   </div>
+  <p class="footer-znak" aria-hidden="true"><span>L</span>ajt<span>EL</span>ka</p>
 </footer>
 
 <!-- Pływające przyciski kontaktu — dwa małe, okrągłe, z samą ikoną.
@@ -1005,22 +1134,24 @@
   </svg>
 </a>
 
-<!-- Lightbox — wspólny dla galerii i opinii -->
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Preview" hidden data-i18n-attr="aria-label:lightbox-label">
-  <button type="button" class="lightbox-btn lightbox-close" id="lightbox-close" aria-label="Close preview" data-i18n-attr="aria-label:lightbox-close-label">&times;</button>
-  <button type="button" class="lightbox-btn lightbox-prev" id="lightbox-prev" aria-label="Previous" data-i18n-attr="aria-label:lightbox-prev-label">&#8249;</button>
-  <button type="button" class="lightbox-btn lightbox-next" id="lightbox-next" aria-label="Next" data-i18n-attr="aria-label:lightbox-next-label">&#8250;</button>
-  <figure class="lightbox-figure">
-    <div class="lightbox-media" id="lightbox-media"></div>
-    <figcaption class="lightbox-caption" id="lightbox-caption"></figcaption>
-  </figure>
-</div>
+<!-- Podgląd zdjęć, filmów i opinii (js/podglad.js) — wspólny dla galerii
+     i opinii. Zdjęcie wyrasta ze swojej miniatury i do niej wraca; na
+     telefonie przesuwa się palcem w bok, a w dół zamyka. -->
+<dialog class="podglad" id="lightbox" aria-label="Preview" data-i18n-attr="aria-label:lightbox-label">
+  <div class="podglad-scena" id="podglad-scena"></div>
+  <p class="podglad-licznik" id="podglad-licznik"></p>
+  <button type="button" class="podglad-btn podglad-zamknij" id="lightbox-close" aria-label="Close preview" data-i18n-attr="aria-label:lightbox-close-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <button type="button" class="podglad-btn podglad-prev" id="lightbox-prev" aria-label="Previous" data-i18n-attr="aria-label:lightbox-prev-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+  <button type="button" class="podglad-btn podglad-next" id="lightbox-next" aria-label="Next" data-i18n-attr="aria-label:lightbox-next-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+</dialog>
 
-<script src="js/i18n-data-index.js?v=20261219f"></script>
-<script src="js/i18n.js?v=20261219f"></script>
-<script src="js/main.js?v=20261219f"></script>
-<script src="js/pasek-auto.js?v=20261219f"></script>
-<script src="js/grafik.js?v=20261219f"></script>
-<script src="js/konto-przycisk.js?v=20261219f"></script>
+<script src="js/i18n-data-index.js?v=20261230a"></script>
+<script src="js/i18n.js?v=20261230a"></script>
+<script src="js/main.js?v=20261230a"></script>
+<script src="js/pasek-auto.js?v=20261230a"></script>
+<script src="js/podglad.js?v=20261230a"></script>
+<script src="js/scena.js?v=20261230a"></script>
+<script src="js/grafik.js?v=20261230a"></script>
+<script src="js/konto-przycisk.js?v=20261230a"></script>
 </body>
 </html>

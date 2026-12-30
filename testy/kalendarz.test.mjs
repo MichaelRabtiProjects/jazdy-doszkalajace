@@ -237,7 +237,8 @@ test('panel: jazda z przeszłą datą nie wysyła maila (jak obiecuje ostrzeżen
 test('jazda 85 min: w mailu "1 h 25 min" i pełne złote, strona kursanta też', () => {
   const r = { data: '2026-10-22', start_min: 600, koniec_min: 685, doplata_h: 0, kwota_zadatku: 80, jezyk: 'pl',
     imie: 'Anna Kowalska', email: 'a@example.com', telefon: '600100200', kod_rezerwacji: 'JD-2210-10', token: 't', miejsce: 'ferio',
-    zadatek_otrzymany_o: '2026-10-20T10:00:00Z', status: 'potwierdzona' };
+    zadatek_otrzymany_o: '2026-10-20T10:00:00Z', status: 'potwierdzona',
+    utworzono_o: '2026-10-19 10:00:00' }; // sprzed podwyżki: 160 zł/h
   const potw = mailPotwierdzonaDoKursanta(r, 'https://lajtelka.pl', {});
   assert.match(potw.tekst, /10:00–11:25 \(1 h 25 min\)/);
   assert.doesNotMatch(potw.tekst + potw.temat, /\.\d{6,}/); // żadnego "1.4166666666666667"

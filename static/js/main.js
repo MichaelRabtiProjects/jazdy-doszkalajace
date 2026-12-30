@@ -1,10 +1,36 @@
-/* LajtELka – Jazdy doszkalające — cała interaktywność strony.
+/* LajtELka – Jazdy doszkalające — interaktywność strony głównej.
+   Osobno: hero (js/scena.js), paski galerii i opinii (js/pasek-auto.js),
+   podgląd zdjęć (js/podglad.js), grafik (js/grafik.js).
    Czysty JavaScript, zero bibliotek. */
 
 (function () {
   'use strict';
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var HAMOWANIE = 'cubic-bezier(.2,.75,.2,1)';
+
+  /** Element rośnie albo maleje płynnie, zamiast przeskakiwać.
+      zmien() przełącza klasy; przy zwijaniu do zera (naKoniec) dopiero po ruchu. */
+  function plynnie(el, zmien, naKoniec) {
+    if (reduceMotion || !el.animate) {
+      zmien();
+      return;
+    }
+    el.getAnimations().forEach(function (a) { a.cancel(); });
+    var od = el.offsetHeight;
+    if (!naKoniec) zmien();
+    var dokad = naKoniec ? 0 : el.offsetHeight;
+    var czas = Math.min(750, 340 + Math.abs(dokad - od) * 0.22);
+    el.style.overflow = 'hidden';
+    var ruch = el.animate(
+      [{ height: od + 'px', maxHeight: 'none' }, { height: dokad + 'px', maxHeight: 'none' }],
+      { duration: czas, easing: HAMOWANIE }
+    );
+    ruch.onfinish = function () {
+      if (naKoniec) zmien();
+      el.style.overflow = '';
+    };
+  }
 
   /* ======================================================================
      FAQ — dalsze pytania pod przyciskiem „Pokaż więcej pytań”
@@ -13,8 +39,10 @@
   var faqWiecej = document.getElementById('faq-wiecej');
 
   if (faqPokaz && faqWiecej) {
-    var pokazFaq = function (otwarte) {
-      faqWiecej.classList.toggle('is-otwarte', otwarte);
+    var pokazFaq = function (otwarte, odRazu) {
+      var przelacz = function () { faqWiecej.classList.toggle('is-otwarte', otwarte); };
+      if (odRazu) przelacz();
+      else plynnie(faqWiecej, przelacz);
       faqPokaz.setAttribute('aria-expanded', String(otwarte));
       // Przygaszone pytania nie łapią fokusu z klawiatury.
       faqWiecej.querySelectorAll('summary').forEach(function (s) {
@@ -22,7 +50,7 @@
         else s.setAttribute('tabindex', '-1');
       });
     };
-    pokazFaq(false);
+    pokazFaq(false, true);
     faqPokaz.addEventListener('click', function () {
       pokazFaq(faqPokaz.getAttribute('aria-expanded') !== 'true');
     });
@@ -32,6 +60,30 @@
     });
   }
 
+  // Pojedyncze pytanie: <details> otwiera się samo, my dokładamy tylko ruch
+  document.querySelectorAll('.faq-item').forEach(function (pytanie) {
+    var naglowek = pytanie.querySelector('summary');
+    var ruch = null;
+    naglowek.addEventListener('click', function (e) {
+      if (reduceMotion || !pytanie.animate) return;
+      e.preventDefault();
+      var zamykamy = pytanie.open && !pytanie.classList.contains('is-zamyka');
+      var od = pytanie.offsetHeight;
+      if (ruch) ruch.cancel();
+      pytanie.open = true;
+      pytanie.classList.toggle('is-zamyka', zamykamy);
+      var dokad = zamykamy ? naglowek.offsetHeight + pytanie.offsetHeight - pytanie.clientHeight : pytanie.offsetHeight;
+      pytanie.style.overflow = 'hidden';
+      ruch = pytanie.animate([{ height: od + 'px' }, { height: dokad + 'px' }], { duration: 380, easing: HAMOWANIE });
+      ruch.onfinish = function () {
+        ruch = null;
+        if (zamykamy) pytanie.open = false;
+        pytanie.classList.remove('is-zamyka');
+        pytanie.style.overflow = '';
+      };
+    });
+  });
+
   /* ======================================================================
      Mapa miejsc spotkań przy cenniku — zwinięta pod przyciskiem.
      Link #miejsca-spotkan (np. z FAQ) od razu ją rozwija.
@@ -40,17 +92,21 @@
   var miejscaZwijane = document.getElementById('miejsca-zwijane');
 
   if (miejscaPokaz && miejscaZwijane) {
-    var pokazMape = function (otwarte) {
-      miejscaZwijane.classList.toggle('is-otwarte', otwarte);
+    var pokazMape = function (otwarte, odRazu) {
+      if (otwarte === miejscaZwijane.classList.contains('is-otwarte')) return;
+      var przelacz = function () { miejscaZwijane.classList.toggle('is-otwarte', otwarte); };
+      if (odRazu) przelacz();
+      else plynnie(miejscaZwijane, przelacz, !otwarte);
       miejscaPokaz.setAttribute('aria-expanded', String(otwarte));
     };
-    pokazMape(location.hash === '#miejsca-spotkan');
+    pokazMape(location.hash === '#miejsca-spotkan', true);
     miejscaPokaz.addEventListener('click', function () {
       pokazMape(miejscaPokaz.getAttribute('aria-expanded') !== 'true');
     });
     document.querySelectorAll('a[href="#miejsca-spotkan"]').forEach(function (a) {
       a.addEventListener('click', function () {
-        pokazMape(true);
+        // Od razu, bez rozwijania: przeglądarka liczy już, dokąd przewinąć
+        pokazMape(true, true);
       });
     });
   }
@@ -62,8 +118,10 @@
   var omnieWiecej = document.getElementById('omnie-wiecej');
 
   if (omniePokaz && omnieWiecej) {
-    var pokazOmnie = function (otwarte) {
-      omnieWiecej.classList.toggle('is-otwarte', otwarte);
+    var pokazOmnie = function (otwarte, odRazu) {
+      var przelacz = function () { omnieWiecej.classList.toggle('is-otwarte', otwarte); };
+      if (odRazu) przelacz();
+      else plynnie(omnieWiecej, przelacz);
       omniePokaz.setAttribute('aria-expanded', String(otwarte));
       // Linki w przygaszonym tekście nie łapią fokusu z klawiatury.
       omnieWiecej.querySelectorAll('a').forEach(function (a) {
@@ -71,7 +129,7 @@
         else a.setAttribute('tabindex', '-1');
       });
     };
-    pokazOmnie(false);
+    pokazOmnie(false, true);
     omniePokaz.addEventListener('click', function () {
       var otworz = omniePokaz.getAttribute('aria-expanded') !== 'true';
       pokazOmnie(otworz);
@@ -96,19 +154,30 @@
   var mainNav = document.getElementById('main-nav');
 
   if (navToggle && mainNav) {
+    var podMenu = document.querySelectorAll('main, .site-footer, .js-fab');
+    var ustawMenu = function (otwarte) {
+      if (otwarte === mainNav.classList.contains('is-open')) return;
+      mainNav.classList.toggle('is-open', otwarte);
+      navToggle.setAttribute('aria-expanded', String(otwarte));
+      document.documentElement.classList.toggle('menu-otwarte', otwarte);
+      // Pod otwartym menu nic nie łapie fokusu ani dotyku
+      podMenu.forEach(function (el) { el.inert = otwarte; });
+    };
     navToggle.addEventListener('click', function () {
-      var isOpen = mainNav.classList.toggle('is-open');
-      navToggle.setAttribute('aria-expanded', String(isOpen));
+      ustawMenu(!mainNav.classList.contains('is-open'));
     });
 
-    // Po kliknięciu w link menu na telefonie chowamy je, żeby nie zasłaniało
-    // sekcji, do której użytkownik właśnie przeszedł.
+    // Po kliknięciu w link menu chowa się, zanim strona ruszy do sekcji
     mainNav.querySelectorAll('a').forEach(function (link) {
-      link.addEventListener('click', function () {
-        mainNav.classList.remove('is-open');
-        navToggle.setAttribute('aria-expanded', 'false');
-      });
+      link.addEventListener('click', function () { ustawMenu(false); });
     });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || !mainNav.classList.contains('is-open')) return;
+      ustawMenu(false);
+      navToggle.focus();
+    });
+    var szeroko = window.matchMedia('(min-width: 961px)');
+    if (szeroko.addEventListener) szeroko.addEventListener('change', function () { ustawMenu(false); });
   }
 
   /* ======================================================================
@@ -116,14 +185,8 @@
      Każdy element animuje się tylko raz. Przy włączonej w systemie opcji
      ograniczenia animacji pokazujemy wszystko od razu.
      ====================================================================== */
-  // Karty cennika i galerii też wjeżdżają — dopisujemy klasę tutaj,
-  // żeby nie powtarzać jej w HTML przy każdej z kilkudziesięciu kart.
-  document.querySelectorAll('.price-grid > *, .gallery-grid > *').forEach(function (el) {
-    el.classList.add('reveal');
-  });
-
   var revealEls = document.querySelectorAll('.reveal');
-  var STAGGER_MS = 70;
+  var STAGGER_MS = 80;
   var STAGGER_MAX = 5;
 
   if (reduceMotion || !('IntersectionObserver' in window)) {
@@ -134,7 +197,7 @@
     var revealObserver = new IntersectionObserver(
       function (entries) {
         // Elementy, które weszły na ekran w tej samej chwili (np. rząd
-        // kart), pojawiają się po kolei co 70 ms — stąd licznik partii.
+        // kart), pojawiają się po kolei co 80 ms — stąd licznik partii.
         var wPartii = 0;
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
@@ -148,7 +211,7 @@
             setTimeout(function () {
               el.classList.remove('reveal', 'is-visible');
               el.style.transitionDelay = '';
-            }, 400 + krok * STAGGER_MS + 50);
+            }, 950 + krok * STAGGER_MS);
             revealObserver.unobserve(entry.target);
           }
         });
@@ -182,15 +245,20 @@
     );
 
     navLinks.forEach(function (link) {
-      var target = document.querySelector(link.getAttribute('href'));
+      var cel = link.getAttribute('href');
+      var target = cel.charAt(0) === '#' && document.querySelector(cel);
       if (target) sectionObserver.observe(target);
     });
+    // Na samej górze (hero) nic nie jest podświetlone
+    var gora = document.getElementById('hero');
+    if (gora) sectionObserver.observe(gora);
   }
 
   /* ======================================================================
      Pływające przyciski kontaktu (Zadzwoń, WhatsApp — .js-fab)
-     Pokazują się po przewinięciu poza Hero i chowają nad stopką, żeby
-     jej nie zasłaniać. Wspólna logika dla wszystkich .js-fab na stronie.
+     Pokazują się po przewinięciu poza Hero i chowają przy sekcji Kontakt
+     (ma te same przyciski) i nad stopką, żeby niczego nie zasłaniać.
+     Wspólna logika dla wszystkich .js-fab na stronie.
      ====================================================================== */
   var fabs = Array.prototype.slice.call(document.querySelectorAll('.js-fab'));
   var hero = document.getElementById('hero');
@@ -199,30 +267,31 @@
   if (fabs.length && hero && 'IntersectionObserver' in window) {
     var heroVisible = true;
     var footerVisible = false;
-    var grafikVisible = false;
-    // Gdy karta grafiku sięga prawie do prawej krawędzi ekranu, przyciski
-    // wchodziłyby na godziny i na przyklejony pasek z przyciskiem "Dalej" —
-    // wtedy je chowamy. Dopiero na szerokim ekranie (kontener 1100 px
-    // wyśrodkowany) jest dość miejsca po prawej.
-    var waskiEkran = window.matchMedia('(max-width: 1180px)');
+    var podPrzyciskami = { '#grafik-widget': false, '[data-mapa-miejsc]': false };
+    // Gdy karta grafiku albo mapa sięga prawie do prawej krawędzi ekranu,
+    // przyciski wchodziłyby na godziny, na pasek z przyciskiem "Dalej" i na
+    // pinezki — wtedy je chowamy. Dopiero na szerokim ekranie (kontener
+    // 1240 px wyśrodkowany) jest dość miejsca po prawej.
+    var waskiEkran = window.matchMedia('(max-width: 1360px)');
 
     var updateFabs = function () {
-      var zaslania = grafikVisible && waskiEkran.matches;
+      var zaslania = waskiEkran.matches && Object.keys(podPrzyciskami).some(function (s) { return podPrzyciskami[s]; });
       fabs.forEach(function (fab) {
         fab.classList.toggle('is-visible', !heroVisible && !footerVisible && !zaslania);
       });
     };
 
-    var grafikWidget = document.getElementById('grafik-widget');
-    if (grafikWidget) {
+    Object.keys(podPrzyciskami).forEach(function (selektor) {
+      var el = document.querySelector(selektor);
+      if (!el) return;
       new IntersectionObserver(
         function (entries) {
-          grafikVisible = entries[0].isIntersecting;
+          podPrzyciskami[selektor] = entries[0].isIntersecting;
           updateFabs();
         },
         { threshold: 0 }
-      ).observe(grafikWidget);
-    }
+      ).observe(el);
+    });
     if (waskiEkran.addEventListener) {
       waskiEkran.addEventListener('change', updateFabs);
     }
@@ -235,15 +304,20 @@
       { threshold: 0.15 }
     ).observe(hero);
 
-    if (footer) {
+    // Kontakt i stopka: chowamy, gdy zajmą dolną część ekranu
+    var dol = { kontakt: document.getElementById('kontakt'), footer: footer };
+    var dolWidac = {};
+    Object.keys(dol).forEach(function (nazwa) {
+      if (!dol[nazwa]) return;
       new IntersectionObserver(
         function (entries) {
-          footerVisible = entries[0].isIntersecting;
+          dolWidac[nazwa] = entries[0].isIntersecting;
+          footerVisible = !!(dolWidac.kontakt || dolWidac.footer);
           updateFabs();
         },
-        { threshold: 0.05 }
-      ).observe(footer);
-    }
+        { rootMargin: '0px 0px -90px 0px' }
+      ).observe(dol[nazwa]);
+    });
   } else {
     fabs.forEach(function (fab) {
       fab.classList.add('is-visible');
@@ -259,157 +333,181 @@
     ? Array.prototype.slice.call(reviewsGrid.querySelectorAll('.review-item'))
     : [];
 
-  // Opinie są w jednym płynącym pasku (pasek-auto.js) — filtr tylko
-  // chowa te, które nie pasują; wszystkie pasujące są od razu w pasku.
-  var reviewsState = { filter: 'all' };
-
-  function renderReviews() {
-    reviewItems.forEach(function (item) {
-      item.hidden = reviewsState.filter !== 'all' && item.dataset.source !== reviewsState.filter;
-    });
-    // Pasek wraca na początek i przelicza swoją długość
-    reviewsGrid.dispatchEvent(new CustomEvent('jd:pasek-zmiana'));
-  }
-
+  // Wszystkie opinie są w jednym pasku (js/pasek-auto.js). Filtr chowa te,
+  // które nie pasują: pasek gaśnie na chwilę i wraca ułożony od nowa.
   if (reviewItems.length) {
     filterBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        reviewsState.filter = btn.dataset.filter;
+        if (btn.classList.contains('is-active')) return;
         filterBtns.forEach(function (b) {
           b.classList.toggle('is-active', b === btn);
+          b.setAttribute('aria-pressed', String(b === btn));
         });
-        renderReviews();
+        reviewsGrid.classList.add('is-zanika');
+        setTimeout(function () {
+          reviewItems.forEach(function (item) {
+            item.hidden = btn.dataset.filter !== 'all' && item.dataset.source !== btn.dataset.filter;
+          });
+          reviewsGrid.dispatchEvent(new CustomEvent('jd:pasek-zmiana'));
+          reviewsGrid.classList.remove('is-zanika');
+        }, reduceMotion ? 0 : 220);
       });
     });
   }
 
   /* ======================================================================
-     Lightbox — wspólny dla galerii (zdjęcia + filmy) i opinii
-     Film jest tworzony dopiero w momencie otwarcia, więc wejście na stronę
-     nie pobiera ani bajta wideo.
+     Ruch związany z przewijaniem: elka na trasie w nagłówku, telefon
+     w „LajtELka Egzaminy” i konwój pojazdów w „O mnie”.
      ====================================================================== */
-  var lightbox = document.getElementById('lightbox');
-  var lbMedia = document.getElementById('lightbox-media');
-  var lbCaption = document.getElementById('lightbox-caption');
-  var lbClose = document.getElementById('lightbox-close');
-  var lbPrev = document.getElementById('lightbox-prev');
-  var lbNext = document.getElementById('lightbox-next');
+  var trasaSlad = document.querySelector('.trasa-slad');
+  var trasaAuto = document.querySelector('.trasa-auto');
+  var telefon = document.querySelector('[data-telefon]');
+  var konwoj = document.querySelector('[data-konwoj]');
+  var konwojTor = konwoj && konwoj.querySelector('.konwoj-tor');
+  var naEkranie = { telefon: false, konwoj: false };
 
-  var lb = { items: [], index: 0, opener: null, pokazPodpis: true };
+  /** Koła z promieniem w pikselach — obrót liczymy z przejechanej drogi. */
+  function kolaW(svg) {
+    if (!svg) return [];
+    var skala = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width || 1;
+    return Array.prototype.map.call(svg.querySelectorAll('.kolo'), function (g) {
+      return { g: g, r: Math.max((g.getBBox().width / 2) * skala, 2) };
+    });
+  }
+  function krec(lista, droga) {
+    lista.forEach(function (k) {
+      k.g.style.transform = 'rotate(' + (((droga / k.r) * 57.3) % 360).toFixed(1) + 'deg)';
+    });
+  }
+  var kolaElki = trasaAuto ? kolaW(trasaAuto.querySelector('svg')) : [];
+  var kolaKonwoju = [];
+  var konwojDroga = 0;
 
-  function itemFromEl(el) {
-    return {
-      type: el.dataset.type === 'video' ? 'video' : 'image',
-      src: el.dataset.full,
-      poster: el.dataset.poster || '',
-      caption: el.dataset.caption || ''
-    };
+  function wymiaryKonwoju() {
+    if (!konwojTor) return;
+    kolaKonwoju = [];
+    konwojTor.querySelectorAll('svg').forEach(function (svg) { kolaKonwoju = kolaKonwoju.concat(kolaW(svg)); });
+    konwojDroga = Math.max(konwojTor.scrollWidth - konwoj.clientWidth, 0);
   }
 
-  function groupItems(groupEl) {
-    var els = Array.prototype.slice.call(groupEl.querySelectorAll('[data-full]'));
-    // W opiniach przechodzimy tylko po tych, które pasują do wybranego filtra
-    if (groupEl === reviewsGrid) {
-      els = els.filter(function (el) {
-        return reviewsState.filter === 'all' || el.dataset.source === reviewsState.filter;
-      });
+  /** 0 = element dopiero wjeżdża od dołu, 1 = właśnie znika górą. */
+  function postep(el) {
+    var r = el.getBoundingClientRect();
+    return Math.min(Math.max((window.innerHeight - r.top) / (window.innerHeight + r.height), 0), 1);
+  }
+
+  var czekaNaKlatke = false;
+  function przewiniecie() {
+    czekaNaKlatke = false;
+    if (trasaSlad) {
+      var calosc = document.documentElement.scrollHeight - window.innerHeight;
+      var p = calosc > 0 ? Math.min(Math.max(window.scrollY / calosc, 0), 1) : 0;
+      var droga = p * (trasaAuto.parentNode.clientWidth - trasaAuto.offsetWidth - 8) + 4;
+      trasaSlad.style.transform = 'scaleX(' + ((droga + 6) / trasaAuto.parentNode.clientWidth).toFixed(5) + ')';
+      trasaAuto.style.transform = 'translate3d(' + droga.toFixed(1) + 'px,0,0)';
+      if (!reduceMotion) krec(kolaElki, droga);
     }
-    return els;
-  }
-
-  function renderLightbox() {
-    var item = lb.items[lb.index];
-    if (!item) return;
-
-    lbMedia.innerHTML = '';
-
-    if (item.type === 'video') {
-      var video = document.createElement('video');
-      video.src = item.src;
-      video.controls = true;
-      video.autoplay = true;
-      video.playsInline = true;
-      video.setAttribute('playsinline', '');
-      if (item.poster) video.poster = item.poster;
-      lbMedia.appendChild(video);
-    } else {
-      var img = document.createElement('img');
-      img.src = item.src;
-      img.alt = item.caption;
-      lbMedia.appendChild(img);
+    if (reduceMotion) return;
+    if (telefon && naEkranie.telefon) {
+      var t = postep(telefon);
+      var zrzut = telefon.querySelector('img');
+      // Najpierw widać górę ekranu; dół serwisu wjeżdża, gdy sekcja jest na środku
+      var u = Math.min(Math.max((t - 0.3) / 0.5, 0), 1);
+      zrzut.style.transform = 'translate3d(0,' + (-u * Math.max(zrzut.offsetHeight - telefon.clientHeight, 0)).toFixed(1) + 'px,0)';
+      telefon.style.setProperty('--ty', (-16 + t * 14).toFixed(2) + 'deg');
+      telefon.style.setProperty('--tx', (6 - t * 7).toFixed(2) + 'deg');
     }
-
-    // W galerii podpis pod zdjęciem jest zbędny (i psuje kompozycję) —
-    // treść zdjęcia mówi sama za siebie. W opiniach zostaje: to zrzuty
-    // z Google/Messengera i podpis pomaga zorientować się w treści.
-    lbCaption.hidden = !lb.pokazPodpis;
-    lbCaption.textContent = lb.pokazPodpis ? item.caption : '';
-
-    var multiple = lb.items.length > 1;
-    lbPrev.hidden = !multiple;
-    lbNext.hidden = !multiple;
+    if (konwoj && naEkranie.konwoj && konwojDroga) {
+      var k = postep(konwoj);
+      // Konwój jedzie w prawo: na początku widać czoło, na końcu ogon
+      var x = -konwojDroga * (1 - Math.min(Math.max((k - 0.06) / 0.88, 0), 1));
+      konwojTor.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+      krec(kolaKonwoju, x);
+    }
+  }
+  function zaplanuj() {
+    if (czekaNaKlatke) return;
+    czekaNaKlatke = true;
+    requestAnimationFrame(przewiniecie);
   }
 
-  function openLightbox(els, startEl, pokazPodpis) {
-    lb.items = els.map(itemFromEl);
-    lb.index = Math.max(els.indexOf(startEl), 0);
-    lb.opener = startEl;
-    lb.pokazPodpis = pokazPodpis;
+  if (konwoj && konwojTor && !reduceMotion && 'IntersectionObserver' in window) {
+    konwoj.classList.add('is-ruch');
+    wymiaryKonwoju();
+  }
+  if ('IntersectionObserver' in window) {
+    [['telefon', telefon], ['konwoj', konwoj]].forEach(function (para) {
+      if (!para[1]) return;
+      new IntersectionObserver(function (w) {
+        naEkranie[para[0]] = w[0].isIntersecting;
+        zaplanuj();
+      }, { rootMargin: '80px 0px' }).observe(para[1]);
+    });
+  }
+  window.addEventListener('scroll', zaplanuj, { passive: true });
+  window.addEventListener('resize', function () {
+    wymiaryKonwoju();
+    zaplanuj();
+  });
+  zaplanuj();
 
-    lightbox.hidden = false;
-    document.body.classList.add('lightbox-open');
-    renderLightbox();
-    lbClose.focus();
+  /* ======================================================================
+     Licznik — cyfry w cenniku i ocenie przeskakują jak w liczniku
+     kilometrów. Prawdziwy tekst zostaje na swoim miejscu (niewidoczny na
+     czas ruchu), cyfry leżą dokładnie na nim, a na końcu znikają.
+     ====================================================================== */
+  function krecLicznik(el) {
+    var tekst = el.firstChild;
+    if (!tekst || tekst.nodeType !== 3) return;
+    var ramka = el.getBoundingClientRect();
+    var zakres = document.createRange();
+    var warstwa = document.createElement('span');
+    warstwa.className = 'licznik';
+    warstwa.setAttribute('aria-hidden', 'true');
+    var nr = 0;
+    var najdluzej = 0;
+    tekst.data.split('').forEach(function (znak, i) {
+      if (!znak.trim()) return;
+      zakres.setStart(tekst, i);
+      zakres.setEnd(tekst, i + 1);
+      var r = zakres.getBoundingClientRect();
+      if (!r.width) return;
+      var kol = document.createElement('span');
+      kol.style.cssText = 'left:' + (r.left - ramka.left) + 'px;top:' + (r.top - ramka.top) + 'px;width:' + r.width +
+        'px;height:' + r.height + 'px;line-height:' + r.height + 'px';
+      if (/\d/.test(znak)) {
+        var czas = 1000 + nr * 180;
+        kol.className = 'licznik-kol';
+        kol.style.setProperty('--cyfra', znak);
+        kol.style.setProperty('--czas', czas + 'ms');
+        najdluzej = Math.max(najdluzej, czas);
+        nr++;
+      } else {
+        kol.textContent = znak;
+      }
+      warstwa.appendChild(kol);
+    });
+    el.classList.add('is-liczy');
+    el.appendChild(warstwa);
+    void warstwa.offsetHeight; // start od zera
+    warstwa.classList.add('is-krecony');
+    setTimeout(function () {
+      warstwa.remove();
+      el.classList.remove('is-liczy');
+    }, najdluzej + 80);
   }
 
-  function closeLightbox() {
-    lightbox.hidden = true;
-    document.body.classList.remove('lightbox-open');
-    lbMedia.innerHTML = ''; // zatrzymuje i zwalnia odtwarzany film
-    if (lb.opener && typeof lb.opener.focus === 'function') lb.opener.focus();
-    lb.opener = null;
-  }
-
-  function step(delta) {
-    if (!lb.items.length) return;
-    lb.index = (lb.index + delta + lb.items.length) % lb.items.length;
-    renderLightbox();
-  }
-
-  if (lightbox && lbMedia) {
-    document.querySelectorAll('[data-lightbox-group]').forEach(function (group) {
-      group.addEventListener('click', function (event) {
-        var trigger = event.target.closest('[data-full]');
-        if (!trigger || !group.contains(trigger)) return;
-        openLightbox(groupItems(group), trigger, group.dataset.lightboxGroup !== 'galeria');
+  var liczniki = document.querySelectorAll('.price-value, .rating-value');
+  if (liczniki.length && !reduceMotion && 'IntersectionObserver' in window) {
+    var licznikObserver = new IntersectionObserver(function (wpisy) {
+      wpisy.forEach(function (w) {
+        if (!w.isIntersecting) return;
+        licznikObserver.unobserve(w.target);
+        // Karta najpierw podjeżdża, potem cyfry ruszają
+        setTimeout(function () { krecLicznik(w.target); }, 380);
       });
-    });
-
-    lbClose.addEventListener('click', closeLightbox);
-    lbPrev.addEventListener('click', function () {
-      step(-1);
-    });
-    lbNext.addEventListener('click', function () {
-      step(1);
-    });
-
-    // Klik w tło (poza zdjęciem/filmem i poza przyciskami) zamyka podgląd
-    lightbox.addEventListener('click', function (event) {
-      if (event.target === lightbox || event.target.classList.contains('lightbox-figure')) {
-        closeLightbox();
-      }
-    });
-
-    document.addEventListener('keydown', function (event) {
-      if (lightbox.hidden) return;
-      if (event.key === 'Escape') {
-        closeLightbox();
-      } else if (event.key === 'ArrowLeft') {
-        step(-1);
-      } else if (event.key === 'ArrowRight') {
-        step(1);
-      }
-    });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.6 });
+    liczniki.forEach(function (el) { licznikObserver.observe(el); });
   }
 
   /* ======================================================================

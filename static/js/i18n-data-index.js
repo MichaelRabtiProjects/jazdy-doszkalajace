@@ -25,10 +25,11 @@ window.I18N = {
   'nav-galeria': 'Gallery',
   'nav-kontakt': 'Contact',
   'nav-toggle-label': 'Open menu',
+  'nav-cta': 'Book a lesson',
 
   /* --- Hero --- */
   'hero-kicker': 'Warsaw · Wawer, Mokotów and the surrounding area',
-  'hero-h1': 'Get back behind the wheel with confidence — refresher driving lessons for licensed drivers',
+  'hero-h1': '<span class="h1-glowne">Get back behind the wheel with confidence</span> <span class="h1-dopisek">Refresher driving lessons for licensed drivers</span>',
   'hero-lead':
     'Brush up your skills after a break, prepare for your exam on the exact WORD routes, or book ' +
     'an individual lesson built around what you need.',
@@ -238,6 +239,7 @@ window.I18N = {
   'pasek-opinie-next': 'Next reviews',
   'pasek-galeria-prev': 'Previous photos and videos',
   'pasek-galeria-next': 'Next photos and videos',
+  'pasek-stop': 'Stop the slideshow',
   'galeria-title': 'Gallery',
   'galeria-lead': 'Students who agreed to have their photo published, plus footage from the manoeuvring yard.',
 
@@ -428,6 +430,17 @@ window.I18N = {
   'whatsapp-fab-label': 'Message on WhatsApp',
 
   /* --- Lightbox --- */
+  'konwoj-tytul': 'I\'ve driven all of these',
+  'konwoj-motocykl': 'Motorcycle',
+  'konwoj-taxi': 'Taxi',
+  'konwoj-bus': 'Box van',
+  'konwoj-zamiatarka': 'Street sweeper',
+  'konwoj-koparka': 'Backhoe loader',
+  'konwoj-smieciarka': 'Refuse truck',
+  'konwoj-plug': 'Snowplough and gritter',
+  'konwoj-solowka': 'Rigid truck with trailer',
+  'konwoj-zestaw': 'Articulated lorry',
+  'konwoj-elka': 'Learner car',
   'lightbox-label': 'Preview',
   'lightbox-close-label': 'Close preview',
   'lightbox-prev-label': 'Previous',
