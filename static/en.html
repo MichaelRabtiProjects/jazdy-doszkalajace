@@ -90,9 +90,9 @@
 }
 </script>
 
-<link rel="stylesheet" href="css/style.css?v=20261231m">
+<link rel="stylesheet" href="css/style.css?v=20261231n">
 
-<link rel="stylesheet" href="css/glowna.css?v=20261231m">
+<link rel="stylesheet" href="css/glowna.css?v=20261231n">
 
 <!--
   Na telefonie i tablecie pierwsze zdjęcie w tle nagłówka (hero) widać od razu
@@ -111,7 +111,14 @@
   na zawsze. Skrypt jest tutaj (a nie w main.js na końcu strony), żeby klasa
   była ustawiona przed pierwszym malowaniem — inaczej treść mignęłaby.
 -->
-<script>document.documentElement.classList.add('js-reveal');</script>
+<script>
+document.documentElement.classList.add('js-reveal');
+// Po odświeżeniu strony karta grafiku od razu ma wysokość z poprzedniego razu (js/grafik.js)
+try {
+  var gkWys = sessionStorage.getItem('jd_grafik_wys').split('/');
+  if (+gkWys[0] === innerWidth) document.documentElement.style.setProperty('--gk-wys', gkWys[1] + 'px');
+} catch (e) {}
+</script>
 </head>
 <body>
 
@@ -1163,13 +1170,13 @@ M1111.3 240v-111h6.3v2.8h11.1v108.2z"/><path d="M0 240v-8h20c.5 0 1.8-2.7 3.6-2.
   <button type="button" class="podglad-btn podglad-next" id="lightbox-next" aria-label="Next" data-i18n-attr="aria-label:lightbox-next-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
 </dialog>
 
-<script src="js/i18n-data-index.js?v=20261231m"></script>
-<script src="js/i18n.js?v=20261231m"></script>
-<script src="js/main.js?v=20261231m"></script>
-<script src="js/pasek-auto.js?v=20261231m"></script>
-<script src="js/podglad.js?v=20261231m"></script>
-<script src="js/scena.js?v=20261231m"></script>
-<script src="js/grafik.js?v=20261231m"></script>
-<script src="js/konto-przycisk.js?v=20261231m"></script>
+<script src="js/i18n-data-index.js?v=20261231n"></script>
+<script src="js/i18n.js?v=20261231n"></script>
+<script src="js/main.js?v=20261231n"></script>
+<script src="js/pasek-auto.js?v=20261231n"></script>
+<script src="js/podglad.js?v=20261231n"></script>
+<script src="js/scena.js?v=20261231n"></script>
+<script src="js/grafik.js?v=20261231n"></script>
+<script src="js/konto-przycisk.js?v=20261231n"></script>
 </body>
 </html>

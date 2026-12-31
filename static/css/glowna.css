@@ -1714,6 +1714,19 @@ html:not(.js-reveal) .pasek-stery {
   display: none;
 }
 
+/* Zanim ruszy skrypt, pasek ma już wysokość, którą on policzy: najwyższa karta
+   po dopasowaniu szerokości i miejsce na cień. Strona pod nim nie przeskakuje. */
+.js-reveal .reviews-grid:not(.is-silnik) {
+  height: calc(89.5vw + 8px);
+  overflow-y: hidden;
+}
+
+@media (min-width: 720px) {
+  .js-reveal .reviews-grid:not(.is-silnik) {
+    height: 450px;
+  }
+}
+
 /* Szerokość karty zależy od proporcji zrzutu: niskie są szersze, wysokie
    węższe, więc wszystkie zajmują podobnie dużo miejsca (js/pasek-auto.js) */
 .reviews-grid.is-silnik {

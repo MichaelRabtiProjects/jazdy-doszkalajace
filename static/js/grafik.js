@@ -302,15 +302,6 @@
   var widget = document.getElementById('grafik-widget');
   if (!widget) return;
 
-  // Karta rysowana od nowa przy każdej zmianie + stały (nieprzerysowywany)
-  // komunikat dla czytników ekranu — nowo wstawione regiony aria-live
-  // często nie są odczytywane, więc ten musi trwać.
-  widget.innerHTML =
-    '<div id="gk-karta"><p class="gk-komunikat">' + TXT.wczytywanie[jezyk()] + '</p></div>' +
-    '<p class="visually-hidden" id="gk-ogloszenie" aria-live="polite"></p>';
-  var karta = document.getElementById('gk-karta');
-  var ogloszenie = document.getElementById('gk-ogloszenie');
-
   var stan = {
     // 'ladowanie' | 'gosc' (konta włączone, niezalogowany) | 'profil'
     // (zalogowany, brak danych) | 'grafik' | 'blad'
@@ -333,6 +324,17 @@
     emailRezerwacji: '',
     zadatek: '', // '' | 'wysylanie' | 'wyslany' | 'blad'
   };
+
+  // Karta rysowana od nowa przy każdej zmianie + stały (nieprzerysowywany)
+  // komunikat dla czytników ekranu — nowo wstawione regiony aria-live
+  // często nie są odczytywane, więc ten musi trwać.
+  bezSkoku(function () {
+    widget.innerHTML =
+      '<div id="gk-karta">' + zaslonaHtml() + '</div>' +
+      '<p class="visually-hidden" id="gk-ogloszenie" aria-live="polite"></p>';
+  });
+  var karta = document.getElementById('gk-karta');
+  var ogloszenie = document.getElementById('gk-ogloszenie');
 
   /* ------------------------------------------------------------------ */
   /* Pomocnicze                                                          */
@@ -560,7 +562,7 @@
   function pokazDostep(dostep, konto) {
     stan.dostep = dostep;
     stan.konto = konto;
-    rysuj();
+    rysujPoOdpowiedzi();
   }
 
   function wczytaj() {
@@ -584,7 +586,7 @@
         }
         sprawdzWybor();
         if (stan.dostep !== 'grafik') stan.dostep = 'grafik';
-        rysuj();
+        rysujPoOdpowiedzi();
       })
       .catch(function () {
         if (nr !== stan.nrZapytania) return;
@@ -592,7 +594,7 @@
         // działać i kierować do kontaktu telefonicznego.
         stan.wczytywanie = false;
         stan.dostep = 'blad';
-        rysuj();
+        rysujPoOdpowiedzi();
       });
   }
 
@@ -620,19 +622,75 @@
   /* Rysowanie                                                           */
   /* ------------------------------------------------------------------ */
 
+  /** Zmiana wysokości karty nie rusza tego, co gość czyta. Przeglądarki robią
+      to każda inaczej (Safari wcale), więc na ten czas decydujemy sami. */
+  function bezSkoku(zmien) {
+    var korzen = document.documentElement;
+    var sekcja = widget.closest('section') || widget;
+    var przed = widget.getBoundingClientRect();
+    var koniecSekcji = sekcja.getBoundingClientRect().bottom;
+    korzen.style.overflowAnchor = 'none';
+    zmien();
+    var roznica = sekcja.getBoundingClientRect().bottom - koniecSekcji;
+    // Karta jest nad ekranem albo zajmuje mniej niż jego górną trzecią część:
+    // gość czyta to, co pod nią, i to stoi w miejscu. Inaczej stoi góra karty.
+    // 70 px — tyle zasłania przyklejony nagłówek strony.
+    var dol = Math.min(przed.bottom, widget.getBoundingClientRect().bottom);
+    var czytaNizej = przed.top < 70 && dol < window.innerHeight / 3;
+    if (czytaNizej && Math.abs(roznica) >= 1) window.scrollBy({ top: roznica, behavior: 'instant' });
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        korzen.style.overflowAnchor = '';
+      });
+    });
+  }
+
+  var nrRysowania = 0;
+  var ruchGoscia = 0; // ostatni klik albo klawisz — strona może po nim zaraz ruszyć
+  ['pointerdown', 'keydown', 'click'].forEach(function (zdarzenie) {
+    window.addEventListener(zdarzenie, function () {
+      ruchGoscia = performance.now();
+    }, { passive: true, capture: true });
+  });
+
+  /** Rysowanie po odpowiedzi z serwera: czeka, aż strona stanie (kilka klatek
+      bez ruchu i klikania), bo inaczej płynne przewijanie z menu trafiłoby obok
+      swojej sekcji, a przewijanie palcem by szarpnęło. */
+  function rysujPoOdpowiedzi() {
+    var nr = ++nrRysowania;
+    var miejsce = window.scrollY;
+    var stoiOd = performance.now();
+    var klatki = 0;
+    window.requestAnimationFrame(function sprawdz() {
+      if (nr !== nrRysowania) return; // przyszła już nowsza odpowiedź
+      if (window.scrollY !== miejsce) {
+        miejsce = window.scrollY;
+        stoiOd = performance.now();
+        klatki = 0;
+      }
+      if (++klatki <= 6 || performance.now() - Math.max(stoiOd, ruchGoscia) <= 120) {
+        window.requestAnimationFrame(sprawdz);
+        return;
+      }
+      try {
+        bezSkoku(rysuj);
+      } catch (e) {
+        // Danych nie da się narysować — numer telefonu zamiast wiecznego „Wczytywanie…”
+        stan.dostep = 'blad';
+        bezSkoku(rysuj);
+      }
+    });
+  }
+
   function rysuj() {
     var fokus = kluczFokusu(document.activeElement);
     zapamietajFormularz();
 
     var html;
-    if (stan.dostep === 'ladowanie') {
-      html = '<p class="gk-komunikat">' + t('wczytywanie') + '</p>';
-    } else if (stan.dostep === 'gosc' || stan.dostep === 'profil') {
-      html = zaslonaHtml();
-    } else if (stan.dostep === 'blad') {
+    if (stan.dostep === 'blad') {
       html = bladHtml();
-    } else if (!stan.dane) {
-      html = '<p class="gk-komunikat">' + t('wczytywanie') + '</p>';
+    } else if (stan.dostep !== 'grafik' || !stan.dane) {
+      html = zaslonaHtml();
     } else if (stan.krok === 5) {
       html = '<div class="gk-tresc gk-sukces">' + sukcesHtml() + '</div>';
     } else {
@@ -642,6 +700,8 @@
     }
     karta.innerHTML = html;
     przywrocFormularz();
+    // Jest już właściwa treść: miejsce zajęte na nią w <head> strony niepotrzebne
+    if (!karta.querySelector('.is-czeka')) document.documentElement.style.removeProperty('--gk-wys');
 
     // Ten sam element co przed przerysowaniem (np. kliknięty dzień) dostaje
     // fokus z powrotem — inaczej klawiatura wracałaby na początek strony.
@@ -1312,7 +1372,7 @@
       });
   }
 
-  /* ---- Gość / niepełny profil: rozmyty grafik ------------------------ */
+  /* ---- Wczytywanie / gość / niepełny profil: rozmyty grafik ---------- */
 
   /** Atrapa grafiku — sam obrazek, bez żadnych prawdziwych danych. */
   function atrapaHtml() {
@@ -1336,12 +1396,17 @@
     );
   }
 
+  /** Do czasu odpowiedzi serwera zaproszenie leży na karcie niewidoczne, pod
+      napisem „Wczytywanie…” — karta ma więc od razu wysokość, jaką zobaczy
+      gość, i strona pod grafikiem nie przeskakuje. */
   function zaslonaHtml() {
-    var gosc = stan.dostep === 'gosc';
+    var gosc = stan.dostep !== 'profil';
+    var czeka = gosc && stan.dostep !== 'gosc';
     return (
-      '<div class="gk-zaslona">' +
+      '<div class="gk-zaslona' + (czeka ? ' is-czeka' : '') + '">' +
       atrapaHtml() +
       '<div class="gk-zaslona-karta">' +
+      (czeka ? '<p class="gk-komunikat">' + t('wczytywanie') + '</p>' : '') +
       '<h3 class="gk-tytul" id="gk-tytul" tabindex="-1">' + (gosc ? t('goscTytul') : t('profilTytul')) + '</h3>' +
       '<p>' + (gosc ? t('goscTekst') : t('profilTekst')) + '</p>' +
       '<a class="btn btn-primary" href="' + KONTO_URL + '">' + (gosc ? t('goscPrzycisk') : t('profilPrzycisk')) + '</a>' +
@@ -1511,8 +1576,20 @@
   // Przy zmianie języka przerysowujemy kartę — to treść generowana w JS,
   // poza zasięgiem generycznego i18n.js. Wpisane dane formularza zostają.
   document.addEventListener('jd:jezyk', function () {
-    if (stan.dostep !== 'ladowanie') rysuj();
+    if (stan.dostep !== 'ladowanie') bezSkoku(rysuj);
   });
+
+  // Po odświeżeniu przeglądarka wraca na to samo miejsce, licząc od góry strony.
+  // Dlatego karta od razu dostaje wysokość, którą miała teraz (skrypt w <head>).
+  function zapamietajWysokosc() {
+    try {
+      window.sessionStorage.setItem('jd_grafik_wys', window.innerWidth + '/' + widget.offsetHeight);
+    } catch (e) {
+      // Zablokowana pamięć przeglądarki — strona stanie po prostu trochę niżej
+    }
+  }
+  window.addEventListener('pagehide', zapamietajWysokosc);
+  document.addEventListener('visibilitychange', zapamietajWysokosc);
 
   start();
 })();
