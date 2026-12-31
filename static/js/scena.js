@@ -49,9 +49,10 @@
   var niebo = null; // gradienty zależne od rozmiaru
   var jezdnia = null;
   var linia = null;
-  var gasnieOd = 0; // od tej wysokości do gasnie obraz wyłania się z przezroczystości
-  var gasnie = 0;
+  var gasnie = 0; // telefon: na tylu pikselach od góry obraz przechodzi w przezroczysty
   var zanik = null;
+  var lampyOd = 0; // komputer: lampa zapalona powyżej tej wysokości jest już niewidoczna…
+  var lampyDo = 0; // …a od tej w dół widać ją całą
 
   var droga = 40; // przejechane metry
   var predkosc = KM50;
@@ -162,16 +163,13 @@
     linia.addColorStop(0.3, 'rgba(255,232,200,.42)');
     linia.addColorStop(0.75, 'rgba(255,232,200,.2)');
 
-    // Góra obrazu gaśnie: na telefonie przy krawędzi płótna (piksele), na
-    // komputerze tam, gdzie są twarze (ułamek wysokości horyzontu)
+    // Telefon: obraz gaśnie przy górnej krawędzi płótna. Komputer: latarnia
+    // znika, zanim jej lampa wejdzie na twarze (ułamki wysokości horyzontu).
     var styl = getComputedStyle(plotno);
     gasnie = parseFloat(styl.getPropertyValue('--gasnie')) || 0;
-    gasnieOd = parseFloat(styl.getPropertyValue('--gasnie-od')) || 0;
-    if (gasnie < 1) {
-      gasnie *= vy;
-      gasnieOd *= vy;
-    }
-    zanik = ctx.createLinearGradient(0, gasnieOd, 0, gasnie || 1);
+    lampyOd = (parseFloat(styl.getPropertyValue('--lampy-od')) || 0) * vy;
+    lampyDo = (parseFloat(styl.getPropertyValue('--lampy-do')) || 0) * vy;
+    zanik = ctx.createLinearGradient(0, 0, 0, gasnie || 1);
     zanik.addColorStop(0, 'rgba(0,0,0,0)');
     zanik.addColorStop(1, '#000');
   }
@@ -269,11 +267,10 @@
     }
     ctx.globalAlpha = 1;
     if (gasnie) {
-      ctx.clearRect(0, 0, W, gasnieOd);
       ctx.globalCompositeOperation = 'destination-in';
       ctx.fillStyle = zanik;
       ctx.beginPath();
-      ctx.rect(0, gasnieOd, W, gasnie - gasnieOd);
+      ctx.rect(0, 0, W, gasnie);
       ctx.save();
       ctx.clip();
       ctx.fill();
@@ -290,6 +287,8 @@
     var yLampa = ekranY(LAMPA, z);
     var grub = Math.max(0.7, (f * 0.13) / z);
     var widac = Math.min(1, 130 / z) * Math.min(1, (z - 2.4) / 5);
+    if (lampyDo) widac *= Math.min(1, (yLampa - lampyOd) / (lampyDo - lampyOd));
+    if (widac < 0.01) return;
     ctx.globalAlpha = widac;
     ctx.strokeStyle = '#0b0c0f';
     ctx.lineWidth = grub;

@@ -140,7 +140,11 @@ Czysty HTML, CSS i JavaScript, bez bibliotek:
 W `style` podaj ramkę, w której mieszczą się obie twarze (ułamki szerokości i wysokości zdjęcia):
 `--x0` lewa krawędź, `--x1` prawa, `--y0` czubek głowy, `--y1` broda. Strona sama dobiera powiększenie,
 więc na każdym ekranie twarze są całe i nie leżą pod tekstem. Dodatkowo: `--j` rozjaśnia ciemne zdjęcie
-(1 = bez zmian), `--a` to wysokość podzielona przez szerokość (domyślnie 1.3334, czyli pionowe 3:4).
+(1 = bez zmian), `--a` to wysokość podzielona przez szerokość (domyślnie 1.3334, czyli pionowe 3:4),
+a `--pc` powiększa zdjęcie na komputerze (np. 1.05, gdy twarze zajmują mało miejsca na szerokość).
+
+Na komputerze (od 900 px) zdjęcie wypełnia nagłówek od tekstu do prawej krawędzi. Rozmiary liczą się
+z wysokości nagłówka (`--wys-hero` w `glowna.css`), a na dużym monitorze nagłówek i tekst też rosną.
 
 **Licznik cen** czyta kwoty z cennika i schodzi do nich w dwóch krokach: co 10 zł, a od 1000 zł (pakiet) co 100 zł.
 

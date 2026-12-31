@@ -185,8 +185,6 @@ html:not(.js-reveal) .trasa-auto {
   overflow: visible;
 }
 
-.pan-dal { fill: #58402f; }
-.pan-blisko { fill: #17181c; }
 .pan-okna { fill: #ffc861; }
 .pan-lampki { fill: #ff4d3d; }
 
@@ -427,7 +425,8 @@ html:not(.js-reveal) .trasa-auto {
 .hero-foto img {
   --a: 1.3334; /* wysokość : szerokość; poziome mają swoją w index.html */
   --prawa: var(--x1);
-  --h: min(var(--wys) / (var(--y1) - var(--y0)), var(--szer) * var(--a) / (var(--prawa) - var(--x0)));
+  --ile: 1;
+  --h: min(var(--wys) * var(--ile) / (var(--y1) - var(--y0)), var(--szer) * var(--a) / (var(--prawa) - var(--x0)));
   --w: calc(var(--h) / var(--a));
   /* Lewy brzeg rozpływa się od --s do --e (łagodnie na obu końcach) */
   --s: max(0, var(--x0) - 0.22);
@@ -437,7 +436,8 @@ html:not(.js-reveal) .trasa-auto {
   /* Pod brodą szybko ciemniej: tam zaczyna się tekst */
   --z-dolu: linear-gradient(180deg, #000 calc(var(--y1) * 100%), rgba(0, 0, 0, 0.38) calc(var(--y1) * 100% + 16px), transparent 100%);
   position: absolute;
-  top: min(0px, var(--od-gory) + (var(--wys) - (var(--y0) + var(--y1)) * var(--h)) / 2);
+  /* Ramka na środku swojego miejsca, a większa od niego wystaje dołem */
+  top: min(0px, var(--od-gory) + max(-1 * var(--y0) * var(--h), (var(--wys) - (var(--y0) + var(--y1)) * var(--h)) / 2));
   /* Węższe od ekranu stoi przy prawej krawędzi, szersze: twarze na środku */
   right: min(0px, max(100% - var(--w), (100% - (2 - var(--x0) - var(--x1)) * var(--w)) / 2));
   width: var(--w);
@@ -531,32 +531,32 @@ html:not(.js-reveal) .trasa-auto {
 @media (min-width: 900px) {
   .hero {
     --hx: 66.67%;
-    --hy: 60%;
-    --kier: clamp(320px, calc(72vh - 184px), 480px);
-    --kier: clamp(320px, calc(72svh - 184px), 480px);
+    --hy: 71%;
+    /* Na dużym monitorze nagłówek rośnie razem z oknem, a z nim zdjęcie i cała
+       scena. Wszystko poniżej liczy się z tej wysokości. */
+    --wys-hero: clamp(640px, var(--ekran) - var(--naglowek), max(860px, min(1240px, 48vw)));
+    --kier: clamp(300px, var(--wys-hero) * 0.46, 520px);
     display: grid; /* tekst większy niż zwykle rozpycha scenę, zamiast się nakładać */
-    background: linear-gradient(180deg, #0c0f15 0%, #101622 26%, #1b2230 44%, #3a3134 54%, #5a3f30 60%, #15171b 61%);
-    --wys-hero: clamp(640px, var(--ekran) - var(--naglowek), 860px);
+    background: linear-gradient(180deg, #0c0f15 0%, #101622 31%, #1b2230 52%, #3a3134 64%, #5a3f30 71%, #15171b 72%);
     min-height: var(--wys-hero);
   }
 
-  /* Latarnie gasną, zanim wejdą na twarze: liczby poniżej 1 to ułamek
-     wysokości, na której jest horyzont (js/scena.js) */
+  /* Latarnia znika, zanim jej lampa wejdzie na twarze: ułamki wysokości,
+     na której jest horyzont (js/scena.js) */
   .hero-droga {
-    --gasnie-od: 0.7;
-    --gasnie: 0.94;
+    --lampy-od: 0.8;
+    --lampy-do: 0.88;
   }
 
   .hero-panorama {
-    width: 1180px;
+    width: calc(var(--wys-hero) * 1.04);
   }
 
-  /* Łuna rośnie razem z nagłówkiem, więc na niskim laptopie też kończy się pod twarzami */
   .hero-luna {
-    left: -900px;
-    top: calc(var(--wys-hero) * -0.395);
-    width: 1800px;
-    height: calc(var(--wys-hero) * 0.79);
+    left: calc(var(--wys-hero) * -1.05);
+    top: calc(var(--wys-hero) * -0.33);
+    width: calc(var(--wys-hero) * 2.1);
+    height: calc(var(--wys-hero) * 0.66);
   }
 
   /* Lewa strona ciemniejsza: tam stoi tekst */
@@ -567,7 +567,7 @@ html:not(.js-reveal) .trasa-auto {
   .hero-deska {
     left: 0;
     width: 100%;
-    height: 146px;
+    height: clamp(128px, var(--wys-hero) * 0.14, 172px);
   }
 
   .hero-kierownica {
@@ -625,19 +625,27 @@ html:not(.js-reveal) .trasa-auto {
     font-size: 0.98rem;
   }
 
-  /* Komputer: twarze nad miastem, obok tekstu. Pod nimi zdjęcie rozpływa się
-     w łunie zachodu (dół tego pudełka, czyli 60% nagłówka, to horyzont). */
+  /* Komputer: zdjęcie wypełnia nagłówek od tekstu do prawej krawędzi okna
+     i od góry aż po horyzont. Twarze są nad miastem, a pod nimi zdjęcie
+     rozpływa się w łunie zachodu. --szer zostawia miejsce na tekst. */
   .hero-foto {
-    --od-gory: calc(var(--wys-hero) * 0.018);
-    --wys: calc(var(--wys-hero) * 0.39);
-    --szer: 43vw;
-    --zanik: linear-gradient(180deg, #000 68%, transparent 100%);
-    height: 60%;
+    --od-gory: calc(var(--wys-hero) * 0.01);
+    --wys: calc(var(--wys-hero) * 0.56);
+    --szer: max(41.5vw, min(100vw - 585px, 50vw - 10px));
+    --zanik: linear-gradient(180deg, #000 80%, transparent 100%);
+    width: 100%;
+    height: var(--hy);
     -webkit-mask-image: var(--zanik);
     mask-image: var(--zanik);
   }
 
+  /* Angielski nagłówek jest szerszy */
+  .hero:lang(en) .hero-foto {
+    --szer: max(41.5vw, min(100vw - 585px, 50vw - 100px));
+  }
+
   .hero-foto img {
+    --ile: var(--pc, 1);
     --s: max(0, var(--x0) - 0.22);
   }
 }
@@ -651,22 +659,57 @@ html:not(.js-reveal) .trasa-auto {
   }
 }
 
-@media (min-width: 1180px) {
-  .hero-foto {
-    --szer: min(49vw, 940px);
+/* Duży monitor: tekst rośnie razem ze zdjęciem */
+@media (min-width: 1921px) and (min-height: 1000px) {
+  .hero-tekst {
+    width: 66%;
   }
 
-  /* Angielski nagłówek jest szerszy */
+  .hero-kicker {
+    font-size: 1.12rem;
+  }
+
+  .h1-glowne {
+    font-size: 8.4rem;
+  }
+
+  .h1-dopisek {
+    font-size: 2.5rem;
+  }
+
+  .hero-lead {
+    max-width: 600px;
+    font-size: 1.3rem;
+  }
+
+  .hero-akcje .btn {
+    padding: 0.95em 1.75em;
+    font-size: 1.14rem;
+  }
+
+  .hero-trust {
+    font-size: 1.08rem;
+  }
+
+  .hero-foto {
+    --szer: calc(50vw - 108px);
+  }
+
   .hero:lang(en) .hero-foto {
-    --szer: min(43vw, 825px);
+    --szer: calc(50vw - 212px);
   }
 }
 
 /* Bardzo szeroki ekran: zdjęcie zostaje przy drodze i gaśnie też z prawej */
-@media (min-width: 1921px) {
+@media (min-width: 2881px) {
   .hero-foto {
-    right: calc((100vw - 1920px) / 2);
-    width: 1152px;
+    --szer: 1332px;
+    right: calc((100vw - 2880px) / 2);
+    width: 2160px;
+  }
+
+  .hero:lang(en) .hero-foto {
+    --szer: 1228px;
   }
 
   .hero-foto img {

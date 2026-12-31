@@ -696,7 +696,22 @@ body.admin.kal-szeroki .admin-main {
   }
 }
 
-@media (max-width: 345px) {
+/* 360 px: „Poniedziałek” nie dotyka godziny */
+@media (max-width: 374px) {
+  .admin .sz-dzien {
+    gap: 4px;
+  }
+
+  .admin label.sz-pracuje {
+    font-size: 0.82rem;
+  }
+
+  .admin .sz-dzien select {
+    padding-left: 4px;
+  }
+}
+
+@media (max-width: 352px) {
   .admin .sz-dzien {
     grid-template-columns: auto auto 1fr;
   }
