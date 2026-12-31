@@ -1,0 +1,879 @@
+/* ==========================================================================
+   Konto kursanta (konto.html, js/konto.js) i strona rezerwacji z maila
+   (potwierdzenie.html, js/potwierdzenie.js). Ładuje się po style.css.
+
+   Ten sam motyw co na stronie głównej: u góry zachód słońca, pod nim droga
+   i elka. Im bliżej jazdy, tym bliżej elka jest celu.
+   ========================================================================== */
+
+/* Krótka strona (logowanie): stopka i tak na dole okna */
+body:has(> .strona-konta) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.strona-konta {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+/* ---- Góra strony --------------------------------------------------------- */
+.gora {
+  --hx: 58%; /* gdzie stoi słońce */
+  --pan: clamp(520px, 62vw, 1320px); /* szerokość miasta */
+  --ziemia: 56px; /* droga: od dołu do horyzontu */
+  --auto: clamp(86px, 8.6vw, 124px); /* długość elki */
+  --tytul: clamp(min(2.8rem, 17vw), 5.6vw, 4.5rem);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 30px 0 calc(var(--ziemia) + var(--pan) * 0.155);
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+  background: #0b0f1a;
+  color: var(--white);
+}
+
+.gora-tlo,
+.gora-cien {
+  position: absolute;
+  inset: 0;
+}
+
+.gora-tlo {
+  z-index: -1;
+}
+
+/* Rysunek ma 6 szerokości miasta, horyzont 6 jednostek nad dolną krawędzią */
+.gora-miasto {
+  position: absolute;
+  left: calc(var(--hx) - var(--pan) * 3);
+  bottom: calc(var(--ziemia) - var(--pan) * 0.00375);
+  width: calc(var(--pan) * 6);
+  max-width: none;
+}
+
+.gora-cien {
+  background: linear-gradient(180deg, rgba(9, 12, 20, 0.5) 0, rgba(9, 12, 20, 0.4) calc(100% - var(--ziemia) - var(--pan) * 0.2), transparent calc(100% - var(--ziemia) - var(--pan) * 0.1));
+}
+
+/* Nie niższa niż sam tytuł: po zalogowaniu góra strony tylko rośnie */
+.gora-tekst {
+  min-height: calc(var(--tytul) * 0.98);
+}
+
+.gora-tytul {
+  margin: 0;
+  font-size: var(--tytul);
+  line-height: 0.98;
+  letter-spacing: -0.006em;
+}
+
+/* Droga i elka */
+.gora-droga {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--ziemia);
+  background: linear-gradient(180deg, #1a1817, #0d0f12);
+}
+
+.gora-droga::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 19px;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.3) 0 26px, transparent 26px 46px);
+}
+
+/* Pole ma szerokość całej trasy, a przesuwa się o --p (0 = start, 1 = u celu).
+   Elka jest przyczepiona przed jego lewym brzegiem, więc na starcie jej nie widać. */
+.gora-jazda {
+  --p: 0;
+  position: absolute;
+  left: 0;
+  right: calc(max(20px, 50vw - 588px) + 74px);
+  bottom: 19px;
+  height: 3px;
+  transform: translate3d(calc(var(--p) * 100%), 0, 0);
+  transition: transform 2.8s var(--hamowanie);
+}
+
+.gora-jazda::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: calc(100% + var(--auto) * 0.8);
+  width: 100vw;
+  height: 100%;
+  background: var(--amber);
+}
+
+.gora-elka {
+  position: absolute;
+  right: 100%;
+  bottom: 1px;
+  width: var(--auto);
+}
+
+.gora-elka img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gora-elka .gora-kolo {
+  position: absolute;
+  left: 10.61%;
+  bottom: 0;
+  width: 15.37%;
+  transform: rotate(calc(var(--p) * 2600deg));
+  transition: transform 2.8s var(--hamowanie);
+}
+
+.gora-elka .gora-kolo:last-child {
+  left: 70.37%;
+}
+
+/* Cel: dzień najbliższej jazdy */
+.gora-cel {
+  position: absolute;
+  right: max(20px, 50vw - 588px);
+  bottom: 22px;
+  padding: 4px 9px 5px;
+  border-radius: 9px 9px 9px 0;
+  background: var(--amber);
+  color: var(--asphalt);
+  font: 700 1.12rem/1.1 var(--font-head);
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-13px);
+}
+
+.gora-cel::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 3px;
+  height: 14px;
+  background: var(--amber);
+}
+
+/* Powitanie po zalogowaniu: „Moje konto” maleje do podpisu nad imieniem,
+   a góra strony rozsuwa się płynnie, zamiast podskoczyć */
+.gora[data-widok="ladowanie"] .gora-tytul {
+  opacity: 0;
+}
+
+.gora[data-widok="panel"] .gora-tytul {
+  margin-bottom: 10px;
+  color: var(--amber);
+  font: 600 0.98rem/1.6 var(--font-body);
+  letter-spacing: 0;
+}
+
+.gora-witaj {
+  display: grid;
+  grid-template-rows: 0fr;
+  max-width: 700px;
+  transition: grid-template-rows 0.8s var(--hamowanie);
+}
+
+.gora[data-widok="panel"] .gora-witaj {
+  grid-template-rows: 1fr;
+}
+
+.gora-witaj > div {
+  min-height: 0;
+}
+
+.gora-imie {
+  margin: 0;
+  font: 700 var(--tytul)/0.98 var(--font-head);
+  letter-spacing: -0.006em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.gora-email {
+  margin: 8px 0 0;
+  color: var(--na-ciemnym);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.gora-najblizsza {
+  margin: 18px 0 0;
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.gora-najblizsza strong {
+  color: var(--amber-jasny);
+}
+
+.gora-witaj .btn {
+  margin-top: 20px;
+}
+
+@media (min-width: 760px) {
+  .gora {
+    --hx: 74%;
+    --ziemia: 64px;
+    padding: clamp(40px, 5vw, 64px) 0 calc(var(--ziemia) + 62px);
+  }
+
+  .gora-cien {
+    background: linear-gradient(90deg, rgba(9, 12, 20, 0.55) 0, rgba(9, 12, 20, 0.45) 40%, transparent 62%);
+  }
+
+  .gora-cel {
+    font-size: 1.25rem;
+  }
+}
+
+/* ---- Treść pod spodem ---------------------------------------------------- */
+.konto {
+  padding-block: clamp(30px, 4vw, 52px) clamp(56px, 7vw, 96px);
+}
+
+.konto-karta {
+  max-width: 600px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-karta);
+  background: var(--white);
+  box-shadow: var(--cien-karta);
+}
+
+.konto-karta > p:first-child {
+  margin-top: 0;
+}
+
+.konto-karta p:last-child {
+  margin-bottom: 0;
+}
+
+.konto-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.konto-form label {
+  margin-top: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.konto-form input[type='text'],
+.konto-form input[type='tel'],
+.konto-form input[type='email'],
+.konto-form select {
+  min-height: 50px;
+  padding: 12px 14px;
+  border: 1px solid #cfccc0;
+  border-radius: 12px;
+  background-color: var(--white);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  transition: border-color var(--ruch);
+}
+
+.konto-form input:not([type='checkbox']):focus-visible,
+.konto-form select:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 1px;
+  border-color: var(--amber-dark);
+  border-radius: 12px;
+}
+
+.konto-form .btn {
+  margin-top: 14px;
+}
+
+.konto-form .konto-kod {
+  font-size: 1.6rem;
+  letter-spacing: 0.35em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.konto-form .konto-zgoda {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.konto-zgoda input {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--amber-dark);
+}
+
+.konto-drobne {
+  margin: 2px 0 6px;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.konto-blad,
+.konto-info {
+  margin: 0 0 20px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: #fbe9e7;
+  color: #8c1d18;
+  font-weight: 600;
+}
+
+.konto-info {
+  background: #e7f4ea;
+  color: #1e5b2c;
+}
+
+.konto-linki {
+  margin: 14px 0 0;
+  font-size: 0.94rem;
+}
+
+.konto-link {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--amber-tekst);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Zanim odpowie serwer */
+.konto-laduje {
+  height: 150px;
+  margin: 0;
+  border-radius: var(--radius-karta);
+  background: var(--paper-alt);
+  opacity: 0; /* przy szybkim internecie w ogóle się nie pokaże */
+  animation: konto-laduje 1.2s 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes konto-laduje {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+.konto-pusto {
+  margin: 0 0 22px;
+  padding: 26px 22px;
+  border: 2px dashed #cfccc0;
+  border-radius: var(--radius-karta);
+  color: var(--ink-soft);
+}
+
+.konto-naglowek {
+  margin: 0 0 16px;
+  font-size: 2rem;
+}
+
+/* ---- Karta jazdy: z lewej kartka z kalendarza ---------------------------- */
+.konto-rez {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 16px;
+  margin-bottom: 14px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-karta);
+  background: var(--white);
+  box-shadow: var(--cien-karta);
+  transition: transform 0.5s var(--hamowanie), box-shadow 0.5s var(--hamowanie);
+}
+
+.konto-dzien {
+  display: grid;
+  align-self: start;
+  width: 66px;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--paper-alt);
+  color: var(--ink);
+  font: 700 2.3rem/1 var(--font-head);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.konto-dzien small {
+  order: -1;
+  padding: 4px 0 5px;
+  background: var(--asphalt);
+  color: var(--white);
+  font: 600 0.95rem/1.1 var(--font-head);
+  letter-spacing: 0.03em;
+}
+
+.konto-dzien span {
+  padding: 7px 0 10px;
+}
+
+.konto-rez-opis {
+  align-self: center;
+}
+
+.konto-rez-stan {
+  grid-column: 1 / -1;
+}
+
+.konto-rez-glowa {
+  margin: 0 0 3px;
+  font-size: 1.62rem;
+}
+
+.konto-rez-glowa .gk-nowrap,
+.gora-najblizsza span {
+  display: inline-block;
+  white-space: normal;
+}
+
+.konto-rez-glowa small {
+  color: var(--ink-soft);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.konto-miejsce {
+  margin: 0;
+}
+
+.konto-rez .konto-drobne {
+  margin: 4px 0 0;
+}
+
+.konto-znaczek {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0 3px;
+  padding: 4px 12px 4px 10px;
+  border-radius: 999px;
+  background: var(--paper-alt);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.konto-znaczek::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8b8f96;
+}
+
+.konto-znaczek-wstepna {
+  background: rgba(245, 163, 0, 0.18);
+}
+
+.konto-znaczek-wstepna::before {
+  background: var(--amber-dark);
+  animation: konto-czeka 1.8s ease-in-out infinite;
+}
+
+@keyframes konto-czeka {
+  50% { opacity: 0.35; transform: scale(0.72); }
+}
+
+.konto-znaczek-potwierdzona,
+.konto-znaczek-oplacone {
+  background: #e2f3e6;
+  color: #1e5b2c;
+}
+
+.konto-znaczek-potwierdzona::before,
+.konto-znaczek-oplacone::before {
+  background: #2f9e4f;
+}
+
+.konto-akcje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.konto-akcje .btn {
+  min-height: 46px;
+  padding: 9px 17px;
+  font-size: 0.94rem;
+}
+
+/* Najbliższa jazda: ciemna karta z pasem ruchu, jak stawka w cenniku */
+.konto-rez.is-najblizsza {
+  position: relative;
+  overflow: hidden;
+  border-color: transparent;
+  background: var(--asphalt);
+  color: var(--white);
+}
+
+.is-najblizsza .konto-dzien {
+  background: var(--white);
+}
+
+.is-najblizsza .konto-dzien small {
+  background: var(--amber);
+  color: var(--asphalt);
+}
+
+.is-najblizsza .konto-znaczek-wstepna {
+  color: var(--amber-jasny);
+}
+
+.is-najblizsza .konto-znaczek-wstepna::before {
+  background: var(--amber);
+}
+
+/* Telefon: pas ruchu biegnie między opisem a ceną */
+.is-najblizsza .konto-rez-stan::before {
+  content: "";
+  display: block;
+  height: 4px;
+  margin: 8px -18px 12px;
+  background: repeating-linear-gradient(90deg, var(--amber) 0 26px, transparent 26px 46px);
+}
+
+/* Tablet i komputer: wszystko obok kartki z kalendarza */
+@media (min-width: 600px) {
+  .konto-rez {
+    padding: 22px 24px;
+    gap: 0 22px;
+  }
+
+  .konto-dzien {
+    grid-row: 1 / span 2;
+    width: 78px;
+    font-size: 2.8rem;
+  }
+
+  .konto-rez-stan {
+    grid-column: 2;
+  }
+
+  /* …a tu z boku, na ukos */
+  .is-najblizsza .konto-rez-stan::before {
+    position: absolute;
+    top: -10%;
+    right: 34px;
+    width: 8px;
+    height: 120%;
+    margin: 0;
+    background: repeating-linear-gradient(180deg, var(--amber) 0 40px, transparent 40px 70px);
+    transform: skewX(-14deg);
+  }
+
+  .is-najblizsza .konto-rez-stan,
+  .is-najblizsza .konto-rez-opis {
+    padding-right: 58px;
+  }
+}
+
+.is-najblizsza .konto-rez-glowa small,
+.is-najblizsza .konto-drobne {
+  color: var(--na-ciemnym);
+}
+
+.is-najblizsza :focus-visible {
+  outline-color: var(--amber);
+}
+
+.is-najblizsza .btn-secondary {
+  border-color: rgba(255, 255, 255, 0.34);
+  color: var(--white);
+}
+
+/* Odwołane i minione jazdy: mniejsze i spokojniejsze */
+.konto-historia .konto-rez {
+  padding: 14px;
+  box-shadow: none;
+}
+
+.konto-historia .konto-dzien {
+  width: 54px;
+  font-size: 1.7rem;
+}
+
+.konto-historia .konto-dzien small {
+  background: #6a6f78;
+  font-size: 0.85rem;
+}
+
+.konto-historia .konto-rez-glowa {
+  font-size: 1.32rem;
+}
+
+@media (hover: hover) {
+  .konto-rez:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--cien-karta-hover);
+  }
+
+  .konto-historia .konto-rez:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .is-najblizsza .btn-secondary:hover {
+    border-color: var(--white);
+    background: var(--white);
+    color: var(--asphalt);
+  }
+}
+
+/* ---- Historia i dane: rozwijane jak pytania na stronie głównej ----------- */
+.konto-historia {
+  border-top: 1px solid var(--line);
+}
+
+.konto-historia summary {
+  position: relative;
+  padding: 19px 44px 19px 0;
+  font: 600 1.45rem/1.15 var(--font-head);
+  list-style: none;
+  cursor: pointer;
+}
+
+.konto-historia summary::-webkit-details-marker {
+  display: none;
+}
+
+.konto-historia summary::before,
+.konto-historia summary::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  width: 20px;
+  height: 3px;
+  margin-top: -1.5px;
+  background: var(--amber-dark);
+  transition: transform 0.45s var(--hamowanie);
+}
+
+.konto-historia summary::after {
+  transform: rotate(90deg);
+}
+
+.konto-historia[open] > summary::before,
+.konto-historia[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+.konto-historia > .konto-karta,
+.konto-historia > .konto-rez:last-child {
+  margin-bottom: 22px;
+}
+
+.konto-stopka {
+  align-items: center;
+  gap: 8px 22px;
+  margin: 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.konto-ostrozny {
+  color: #b3261e;
+}
+
+.btn-primary.konto-ostrozny {
+  background: #b3261e;
+  color: var(--white);
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .btn-primary.konto-ostrozny:hover {
+    background: #8c1d18;
+  }
+}
+
+@media (forced-colors: active) {
+  .konto-historia summary::before,
+  .konto-historia summary::after {
+    background: CanvasText;
+  }
+}
+
+/* Komputer: jazdy z lewej, historia i dane obok */
+@media (min-width: 960px) {
+  .konto-uklad {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 0 clamp(36px, 5vw, 76px);
+  }
+}
+
+/* ---- Wejście: tylko przy pierwszym pokazaniu, nie po każdym kliknięciu --- */
+.konto-wjazd .konto-karta,
+.konto-wjazd .konto-naglowek,
+.konto-wjazd .konto-rez,
+.konto-wjazd .konto-bok > *,
+.gora-wjazd > * {
+  animation: konto-wjazd 0.7s var(--hamowanie) calc(var(--i, 0) * 0.08s) both;
+}
+
+@keyframes konto-wjazd {
+  from { opacity: 0; transform: translateY(24px); }
+}
+
+/* ---- Strona rezerwacji z maila ------------------------------------------- */
+.grafik-komunikat {
+  margin: 0 0 20px;
+  color: var(--ink-soft);
+}
+
+.grafik-komunikat-blad {
+  max-width: 600px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: #fbe9e7;
+  color: #8c1d18;
+  font-weight: 600;
+}
+
+.potwierdzenie-karta {
+  max-width: 680px;
+  padding: clamp(20px, 3vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-karta);
+  background: var(--white);
+  box-shadow: var(--cien-karta);
+}
+
+.potwierdzenie-dane {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  margin: 0;
+}
+
+.potwierdzenie-dane dt,
+.potwierdzenie-dane dd {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.potwierdzenie-dane dt {
+  padding-right: 24px;
+  color: var(--ink-soft);
+}
+
+.potwierdzenie-dane dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Telefon: nazwa nad wartością, bo obok zostawała wąska kolumna */
+@media (max-width: 480px) {
+  .potwierdzenie-dane {
+    grid-template-columns: 1fr;
+  }
+
+  .potwierdzenie-dane dt {
+    padding: 10px 0 0;
+    border: 0;
+    font-size: 0.92rem;
+  }
+
+  .potwierdzenie-dane dd {
+    padding: 0 0 10px;
+  }
+}
+
+.potwierdzenie-powrot {
+  margin: 24px 0 0;
+}
+
+.potwierdzenie-powrot a {
+  color: var(--amber-tekst);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.termin-drobne {
+  margin: 18px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+}
+
+.termin-akcje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.termin-akcje .btn {
+  flex: 1 1 160px;
+}
+
+.termin-blad {
+  margin: 12px 0 0;
+  color: #b3261e;
+  font-weight: 600;
+}
+
+.termin-kod {
+  font-family: var(--font-head);
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+}
+
+.termin-sukces {
+  margin: 18px 0 0;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: #e7f4ea;
+  color: #1e5b2c;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gora-jazda,
+  .gora-elka .gora-kolo,
+  .gora-witaj,
+  .konto-rez,
+  .konto-historia summary::before,
+  .konto-historia summary::after {
+    transition: none;
+  }
+
+  .konto-znaczek::before,
+  .konto-laduje,
+  .konto-wjazd .konto-karta,
+  .konto-wjazd .konto-naglowek,
+  .konto-wjazd .konto-rez,
+  .konto-wjazd .konto-bok > *,
+  .gora-wjazd > * {
+    animation: none;
+  }
+
+  .konto-laduje {
+    opacity: 1;
+  }
+
+  .konto-rez:hover {
+    transform: none;
+  }
+}

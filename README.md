@@ -131,6 +131,7 @@ nowe kolumny i bez migracji panel przestałby działać.
 Czysty HTML, CSS i JavaScript, bez bibliotek:
 
 - `static/css/glowna.css` — strona główna, `static/css/style.css` — część wspólna wszystkich stron.
+- `static/css/konto.css` — konto kursanta (`/konto`) i strona rezerwacji (`/potwierdzenie`). U góry ten sam zachód słońca, a elka jest tym bliżej celu, im bliżej jazdy.
 - `static/js/scena.js` — nagłówek: droga zza kierownicy o zachodzie słońca, a na telefonie i tablecie także zdjęcia, które przechodzą jedno w drugie.
 - `static/js/pasek-auto.js` — przesuwane paski: galeria płynie, a w opiniach co chwilę podjeżdża następna karta (jak często, mówi `--postoj` przy `#opinie` w `glowna.css`).
 - `static/js/podglad.js` — podgląd zdjęć i filmów na cały ekran; film rusza bez dźwięku.

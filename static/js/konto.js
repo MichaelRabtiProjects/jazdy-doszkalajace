@@ -10,6 +10,8 @@
   'use strict';
 
   var tresc = document.getElementById('konto-tresc');
+  var gora = document.getElementById('gora'); // zachód słońca, powitanie i elka
+  var narysowany = ''; // ostatnio pokazany widok: karty wjeżdżają tylko za pierwszym razem
   // Wejście z grafiku ("Zaloguj się, żeby zobaczyć wolne terminy",
   // js/grafik.js) — po zalogowaniu z kompletem danych wracamy do grafiku.
   var POWROT_GRAFIK = /[?&]powrot=grafik(&|$)/.test(window.location.search);
@@ -66,6 +68,11 @@
       blad: 'Coś poszło nie tak. Spróbuj ponownie albo zadzwoń: 690\u00a0360\u00a0164.',
       wylaczone: 'Konta kursantów jeszcze nie działają. Zarezerwuj jazdę w grafiku albo zadzwoń: 690\u00a0360\u00a0164.',
       dni: ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'],
+      miesiace: ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'],
+      najblizsza: function (dni, o, dzien) {
+        return 'Najbliższa jazda <strong>' + (dni === 0 ? 'dziś o ' + o : dni === 1 ? 'jutro o ' + o : 'za ' + dni + ' dni') + '</strong>' +
+          (dni > 1 ? ': <span>' + dzien + ', ' + o + '</span>' : '');
+      },
       doUstalenia: 'miejsce do ustalenia',
     },
     en: {
@@ -113,6 +120,11 @@
       blad: 'Something went wrong. Please try again or call +48\u00a0690\u00a0360\u00a0164.',
       wylaczone: 'Student accounts are not available yet. Book a lesson in the schedule or call +48\u00a0690\u00a0360\u00a0164.',
       dni: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      miesiace: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      najblizsza: function (dni, o, dzien) {
+        return 'Your next lesson is <strong>' + (dni === 0 ? 'today at ' + o : dni === 1 ? 'tomorrow at ' + o : 'in ' + dni + ' days') + '</strong>' +
+          (dni > 1 ? ': <span>' + dzien + ', ' + o + '</span>' : '');
+      },
       doUstalenia: 'meeting point to be agreed',
     },
   };
@@ -136,10 +148,23 @@
   function godz(m) {
     return dwie(Math.floor(m / 60)) + ':' + dwie(m % 60);
   }
+  function dzienTygodnia(data) {
+    return t('dni')[new Date(data + 'T00:00:00Z').getUTCDay()];
+  }
   function opisDaty(data) {
     var c = data.split('-');
-    var dt = new Date(Date.UTC(+c[0], +c[1] - 1, +c[2])).getUTCDay();
-    return t('dni')[dt] + ' ' + c[2] + '.' + c[1] + '.' + c[0];
+    return dzienTygodnia(data) + ' ' + c[2] + '.' + c[1] + '.' + c[0];
+  }
+  /** Dzisiejsza data i minuta dnia w Warszawie */
+  function teraz() {
+    var c = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    }).format(new Date()).split(' ');
+    var g = c[1].split(':');
+    return { data: c[0], minuta: g[0] * 60 + +g[1] };
+  }
+  function zaIleDni(data, dzis) {
+    return Math.round((Date.parse(data) - Date.parse(dzis)) / 864e5);
   }
 
   function api(sciezka, dane) {
@@ -178,6 +203,12 @@
   /* Rysowanie                                                           */
   /* ------------------------------------------------------------------ */
 
+  /** Rozwinięta część zostaje rozwinięta po przerysowaniu (np. po zmianie języka) */
+  function otwarte(czesc) {
+    var d = tresc.querySelector('details[data-czesc="' + czesc + '"]');
+    return Boolean(d && d.open);
+  }
+
   function komunikaty() {
     return (stan.blad ? '<p class="konto-blad" role="alert">' + esc(stan.blad) + '</p>' : '') +
       (stan.info ? '<p class="konto-info" role="status">' + esc(stan.info) + '</p>' : '');
@@ -201,33 +232,60 @@
     );
   }
 
-  function kartaRezerwacji(r) {
+  function kartaRezerwacji(r, nr, najblizsza) {
+    var c = r.data.split('-');
     var miejsce = r.miejsce ? (jezyk() === 'en' ? r.miejsce.nazwa_en : r.miejsce.nazwa) : t('doUstalenia');
     var zywa = ['wstepna', 'potwierdzona', 'oplacone'].indexOf(r.status) !== -1;
     var zadatek = r.zadatek_otrzymany ? t('zadatekOk') : r.zadatek_zgloszony ? t('zadatekZgl') : t('zadatekBrak');
+    var bezZadatku = r.status === 'wstepna' && !r.zadatek_otrzymany && !r.zadatek_zgloszony;
     var osoba = stan.konto && r.imie && r.imie !== stan.konto.imie ? '<p class="konto-drobne">' + t('osoba') + ': ' + esc(r.imie) + '</p>' : '';
     return (
-      '<article class="konto-rez konto-rez-' + esc(r.status) + '">' +
-      '<div class="konto-rez-glowa"><strong>' + esc(opisDaty(r.data)) + '</strong> ' + godz(r.start) + '–' + godz(r.koniec) +
-      ' <span class="konto-drobne">(' + esc(r.dlugosc_opis || r.dlugosc + ' h') + ')</span></div>' +
-      '<div>' + esc(miejsce) + '</div>' + osoba +
+      '<article class="konto-rez' + (najblizsza ? ' is-najblizsza' : '') + '" style="--i:' + (nr + 1) + '">' +
+      '<p class="konto-dzien" aria-hidden="true"><span>' + Number(c[2]) + '</span><small>' + t('miesiace')[c[1] - 1] + '</small></p>' +
+      '<div class="konto-rez-opis">' +
+      '<h3 class="konto-rez-glowa">' + esc(dzienTygodnia(r.data)) + '<span class="visually-hidden"> ' + esc(c[2] + '.' + c[1] + '.' + c[0]) + ',</span> ' +
+      '<span class="gk-nowrap">' + godz(r.start) + '–' + godz(r.koniec) + '</span> <small class="gk-nowrap">' + esc(r.dlugosc_opis || r.dlugosc + ' h') + '</small></h3>' +
+      '<p class="konto-miejsce">' + esc(miejsce) + '</p>' + osoba + '</div><div class="konto-rez-stan">' +
       '<span class="konto-znaczek konto-znaczek-' + esc(r.status) + '">' + esc(t('status')[r.status] || r.status) + '</span>' +
       (zywa
         ? '<p class="konto-drobne">' + t('doZaplaty') + ': <strong>' + esc(r.do_zaplaty_na_miejscu) + ' zł</strong> · ' + zadatek + '</p>' +
           '<div class="konto-akcje">' +
-          (r.token ? '<a class="btn btn-secondary" href="potwierdzenie.html?t=' + encodeURIComponent(r.token) + '">' + t('szczegoly') + '</a>' : '') +
+          (r.token ? '<a class="btn ' + (bezZadatku ? 'btn-primary' : 'btn-secondary') + '" href="potwierdzenie.html?t=' + encodeURIComponent(r.token) + '">' + t('szczegoly') + '</a>' : '') +
           (r.mozna_odwolac ? '<button type="button" class="btn btn-secondary konto-odwolaj" data-id="' + esc(r.id) + '">' + t('odwolaj') + '</button>' : '') +
           '</div>'
         : '') +
-      '</article>'
+      '</div></article>'
     );
+  }
+
+  /** Góra strony. Po zalogowaniu wita i mówi, kiedy najbliższa jazda, a elka
+      jest tym bliżej celu, im bliżej tej jazdy (trasa zaczyna się 3 tygodnie wcześniej). */
+  function rysujGore(jazda, dni) {
+    var witaj = document.getElementById('gora-witaj');
+    var cel = document.getElementById('gora-cel');
+    var c = jazda ? jazda.data.split('-') : [];
+    var panel = stan.widok === 'panel';
+    gora.setAttribute('data-widok', stan.widok);
+    witaj.classList.toggle('gora-wjazd', narysowany !== stan.widok);
+    witaj.innerHTML = panel
+      ? '<p class="gora-imie">' + esc(t('witaj')(String(stan.konto.imie).split(' ')[0])) + '</p>' +
+        '<p class="gora-email" style="--i:1">' + esc(stan.konto.email) + '</p>' +
+        (jazda ? '<p class="gora-najblizsza" style="--i:2">' + t('najblizsza')(dni, godz(jazda.start), dzienTygodnia(jazda.data) + ' ' + c[2] + '.' + c[1]) + '</p>' : '') +
+        '<a class="btn btn-primary" style="--i:3" href="index.html#grafik">' + t('zarezerwuj') + '</a>'
+      : '';
+    cel.hidden = !jazda;
+    cel.textContent = jazda ? c[2] + '.' + c[1] : '';
+    var p = stan.widok === 'ladowanie' ? 0 : jazda ? 1 - 0.58 * Math.min(dni, 21) / 21 : 0.5;
+    gora.querySelector('.gora-jazda').style.setProperty('--p', p.toFixed(3));
   }
 
   function rysuj() {
     var w = stan.widok;
     var html = '';
+    var jazda = null; // najbliższa
+    var czas = teraz();
     if (w === 'ladowanie') {
-      html = '<p class="konto-drobne">…</p>';
+      html = '<p class="konto-laduje"><span class="visually-hidden">…</span></p>';
     } else if (w === 'wylaczone') {
       html = '<div class="konto-karta"><p>' + t('wylaczone') + '</p><a class="btn btn-primary" href="index.html#grafik">' + t('zarezerwuj') + '</a></div>';
     } else if (w === 'email') {
@@ -251,27 +309,33 @@
     } else if (w === 'profil') {
       html = '<div class="konto-karta"><p>' + t('uzupelnij') + '</p>' + komunikaty() + formularzDanych(true) + '</div>';
     } else if (w === 'panel') {
-      var dzis = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date());
       var nadchodzace = stan.rezerwacje.filter(function (r) {
-        return r.data >= dzis && ['wstepna', 'potwierdzona', 'oplacone'].indexOf(r.status) !== -1;
+        return r.data >= czas.data && ['wstepna', 'potwierdzona', 'oplacone'].indexOf(r.status) !== -1;
       }).reverse();
       var historia = stan.rezerwacje.filter(function (r) {
         return nadchodzace.indexOf(r) === -1;
       });
+      jazda = nadchodzace.filter(function (r) {
+        return r.data > czas.data || r.koniec > czas.minuta;
+      })[0] || null;
       html =
-        '<div class="konto-karta konto-witaj"><p><strong>' + esc(t('witaj')(String(stan.konto.imie).split(' ')[0])) + '</strong> ' +
-        '<span class="konto-drobne">' + esc(stan.konto.email) + '</span></p>' +
-        '<a class="btn btn-primary" href="index.html#grafik">' + t('zarezerwuj') + '</a></div>' +
         komunikaty() +
+        '<div class="konto-uklad"><div>' +
         '<h2 class="konto-naglowek">' + t('nadchodzace') + '</h2>' +
-        (nadchodzace.length ? nadchodzace.map(kartaRezerwacji).join('') : '<p class="konto-drobne">' + t('brakNadchodzacych') + '</p>') +
-        (historia.length ? '<details class="konto-historia"><summary>' + t('historia') + ' (' + historia.length + ')</summary>' + historia.map(kartaRezerwacji).join('') + '</details>' : '') +
-        '<details class="konto-historia"' + (stan.wpisane ? ' open' : '') + '><summary>' + t('mojeDane') + '</summary><div class="konto-karta">' + formularzDanych(false) + '</div></details>' +
+        (nadchodzace.length
+          ? nadchodzace.map(function (r, i) { return kartaRezerwacji(r, i, r === jazda); }).join('')
+          : '<p class="konto-pusto">' + t('brakNadchodzacych') + '</p>') +
+        '</div><div class="konto-bok">' +
+        (historia.length
+          ? '<details class="konto-historia"' + (otwarte('historia') ? ' open' : '') + ' data-czesc="historia"><summary>' + t('historia') + ' (' + historia.length + ')</summary>' +
+            historia.map(function (r, i) { return kartaRezerwacji(r, i); }).join('') + '</details>'
+          : '') +
+        '<details class="konto-historia"' + (stan.wpisane || otwarte('dane') ? ' open' : '') + ' data-czesc="dane"><summary>' + t('mojeDane') + '</summary><div class="konto-karta">' + formularzDanych(false) + '</div></details>' +
         '<div class="konto-akcje konto-stopka">' +
         '<button type="button" class="btn btn-secondary" id="k-wyloguj">' + t('wyloguj') + '</button>' +
-        '<button type="button" class="btn btn-secondary" id="k-wyloguj-wszedzie">' + t('wylogujWszedzie') + '</button>' +
-        '<button type="button" class="btn btn-secondary konto-ostrozny" id="k-usun">' + t('usun') + '</button>' +
-        '</div>';
+        '<button type="button" class="konto-link" id="k-wyloguj-wszedzie">' + t('wylogujWszedzie') + '</button>' +
+        '<button type="button" class="konto-link konto-ostrozny" id="k-usun">' + t('usun') + '</button>' +
+        '</div></div></div>';
     } else if (w === 'usun') {
       html =
         '<div class="konto-karta"><p>' + esc(t('usunInfo')(stan.konto.email)) + '</p>' + komunikaty() +
@@ -283,6 +347,9 @@
     } else if (w === 'usuniete') {
       html = '<div class="konto-karta"><p>' + t('usunieto') + '</p><button type="button" class="btn btn-primary" id="k-od-nowa">' + t('zaloguj2') + '</button></div>';
     }
+    rysujGore(jazda, jazda ? zaIleDni(jazda.data, czas.data) : 0);
+    tresc.classList.toggle('konto-wjazd', narysowany !== w);
+    narysowany = w;
     tresc.innerHTML = html;
     var pierwsze = tresc.querySelector('input:not([type=checkbox])');
     if (pierwsze && (w === 'email' || w === 'kod' || w === 'usun') && !pierwsze.value) pierwsze.focus();

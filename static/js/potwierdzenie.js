@@ -11,12 +11,12 @@
 
   var TXT = {
     brakLinku: {
-      pl: 'Ten link jest niepełny. Otwórz go jeszcze raz z maila albo napisz: 690 360 164.',
-      en: 'This link is incomplete. Open it again from the e-mail or message me: +48 690 360 164.',
+      pl: 'Ten link jest niepełny. Otwórz go jeszcze raz z maila albo napisz: 690\u00a0360\u00a0164.',
+      en: 'This link is incomplete. Open it again from the e-mail or message me: +48\u00a0690\u00a0360\u00a0164.',
     },
     nieZnaleziono: {
-      pl: 'Nie znaleziono tej rezerwacji — mogła zostać usunięta. W razie pytań napisz: 690 360 164.',
-      en: 'This booking couldn’t be found — it may have been removed. Questions? Message me: +48 690 360 164.',
+      pl: 'Nie znaleziono tej rezerwacji — mogła zostać usunięta. W razie pytań napisz: 690\u00a0360\u00a0164.',
+      en: 'This booking couldn’t be found — it may have been removed. Questions? Message me: +48\u00a0690\u00a0360\u00a0164.',
     },
     bladPolaczenia: {
       pl: 'Nie udało się wczytać rezerwacji. Odśwież stronę za chwilę.',
@@ -94,7 +94,22 @@
   var token = new URLSearchParams(window.location.search).get('t') || '';
   var stan = { rez: null, blad: null };
 
+  /** Elka u góry strony: tym bliżej celu, im bliżej jazdy (jak w js/konto.js).
+      Bez aktywnej rezerwacji jedzie po prostu przed siebie. */
+  function drogaElki(r) {
+    var cel = document.getElementById('gora-cel');
+    var p = 0.5;
+    if (r) {
+      var dni = Math.max(0, Math.ceil((Date.parse(r.data) - Date.now()) / 864e5));
+      p = 1 - 0.58 * Math.min(dni, 21) / 21;
+      cel.textContent = r.data.slice(8) + '.' + r.data.slice(5, 7);
+    }
+    cel.hidden = !r;
+    document.querySelector('.gora-jazda').style.setProperty('--p', p.toFixed(3));
+  }
+
   function komunikat(tekst) {
+    drogaElki(null);
     el.innerHTML = '<p class="grafik-komunikat grafik-komunikat-blad"></p>';
     el.firstChild.textContent = tekst;
   }
@@ -105,6 +120,7 @@
     if (!r) return;
 
     var aktywna = r.status === 'wstepna' || r.status === 'potwierdzona';
+    drogaElki(aktywna ? r : null);
     var html =
       '<div class="potwierdzenie-karta">' +
       '<dl class="potwierdzenie-dane">' +
