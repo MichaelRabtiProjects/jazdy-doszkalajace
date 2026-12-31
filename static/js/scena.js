@@ -6,11 +6,13 @@
    - Droga lekko skręca. Kierownica obraca się razem z zakrętem, a panorama
      Warszawy przesuwa się w bok, tak jak widać to z auta.
    - Gdy auto mija latarnię, po wnętrzu przechodzi światło.
-   - Zdjęcia są tłem całego nagłówka: przezroczyste (--moc w css/glowna.css),
-     u dołu wtapiają się w zachód słońca, a przy przewijaniu gasną. Twarze
-     zostają nietknięte, a brzegi zdjęcia rozciągają się do krawędzi okna.
-     Co ok. 7 s następne spokojnie przenika przez poprzednie; pobiera się
-     dopiero przed zmianą, po jednym.
+   - Niebo, słońce i miasto malujemy raz, potem tylko je przesuwamy. Gdy
+     strona się przewija, słońce zachodzi, a w oknach zapalają się światła.
+   - Monitor (i telefon trzymany poziomo): animacja zajmuje cały nagłówek.
+     Telefon i tablet trzymany pionowo: tłem są zdjęcia, przezroczyste
+     i nierozciągnięte, u dołu wtopione w zachód słońca. Co ok. 7 s następne
+     spokojnie przenika przez poprzednie; pobiera się dopiero przed zmianą,
+     po jednym. O układzie decyduje CSS (.hero-foto w css/glowna.css).
    - Gdy hero jest poza ekranem albo karta w tle, nic się nie liczy.
    - Telefon, który nie nadąża, dostaje mniej pikseli do narysowania.
    - „Ogranicz animacje” w systemie: jeden nieruchomy obraz.
@@ -27,6 +29,7 @@
 
   var znacznik = document.getElementById('hero-horyzont');
   var dal = hero.querySelector('.hero-dal');
+  var foto = document.getElementById('hero-foto');
   var kierownica = hero.querySelector('.kierownica-obrot');
   var wskazowka = hero.querySelector('.zegar-wskazowka');
   var spokoj = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -44,6 +47,8 @@
   var W = 0;
   var H = 0;
   var wysHero = 1;
+  var zdjecia = false; // układ ze zdjęciami (telefon, tablet) czy sama animacja
+  var tekstDo = 0; // prawy brzeg napisów: lewe latarnie gasną, zanim do nich dojdą
   var vx = 0; // punkt zbiegu
   var vy = 0;
   var f = 600; // ogniskowa w pikselach
@@ -52,8 +57,6 @@
   var linia = null;
   var gasnie = 0; // telefon: na tylu pikselach od góry obraz przechodzi w przezroczysty
   var zanik = null;
-  var lampyOd = 0; // komputer: lampa zapalona powyżej tej wysokości jest już niewidoczna…
-  var lampyDo = 0; // …a od tej w dół widać ją całą
 
   var droga = 40; // przejechane metry
   var predkosc = KM50;
@@ -141,38 +144,40 @@
     W = r.width;
     H = r.height;
     wysHero = hero.offsetHeight;
+    zdjecia = !!foto && getComputedStyle(foto).display !== 'none';
     vx = p.left - r.left;
     vy = p.top - r.top;
-    f = Math.max(430, Math.min(W * 0.5, 760));
+    f = zdjecia ? 430 : Math.max(430, wysHero * 0.86);
+    tekstDo = 0;
+    if (!zdjecia) {
+      var zakres = document.createRange();
+      hero.querySelectorAll('h1, .hero-lead').forEach(function (el) {
+        zakres.selectNodeContents(el);
+        tekstDo = Math.max(tekstDo, zakres.getBoundingClientRect().right - r.left);
+      });
+    }
     plotno.width = Math.round(W * skala);
     plotno.height = Math.round(H * skala);
     ctx.setTransform(skala, 0, 0, skala, 0, 0);
 
-    niebo = ctx.createLinearGradient(0, vy, 0, H);
-    niebo.addColorStop(0, '#3b2c22');
-    niebo.addColorStop(0.06, '#27221f');
-    niebo.addColorStop(0.3, '#15171a');
-    niebo.addColorStop(1, '#0d0f12');
-    jezdnia = ctx.createLinearGradient(0, vy, 0, H);
-    jezdnia.addColorStop(0, '#8a5b2c');
-    jezdnia.addColorStop(0.05, '#4a372a');
-    jezdnia.addColorStop(0.2, '#26262a');
-    jezdnia.addColorStop(0.6, '#1c1e23');
-    jezdnia.addColorStop(1, '#16181c');
-    linia = ctx.createLinearGradient(0, vy, 0, H);
-    linia.addColorStop(0, 'rgba(255,226,180,.75)');
-    linia.addColorStop(0.3, 'rgba(255,232,200,.42)');
-    linia.addColorStop(0.75, 'rgba(255,232,200,.2)');
+    niebo = kolory(ctx.createLinearGradient(0, vy, 0, H), [
+      [0, '#4a3324'], [0.05, '#2c2420'], [0.28, '#17181b'], [1, '#0d0f12'],
+    ]);
+    jezdnia = kolory(ctx.createLinearGradient(0, vy, 0, H), [
+      [0, '#a86d33'], [0.05, '#54402e'], [0.2, '#29282b'], [0.6, '#1c1e23'], [1, '#16181c'],
+    ]);
+    linia = kolory(ctx.createLinearGradient(0, vy, 0, H), [
+      [0, 'rgba(255,226,180,.75)'], [0.3, 'rgba(255,232,200,.42)'], [0.75, 'rgba(255,232,200,.2)'],
+    ]);
 
-    // Telefon: obraz gaśnie przy górnej krawędzi płótna. Komputer: latarnia
-    // znika, zanim jej lampa wejdzie na twarze (ułamki wysokości horyzontu).
-    var styl = getComputedStyle(plotno);
-    gasnie = parseFloat(styl.getPropertyValue('--gasnie')) || 0;
-    lampyOd = (parseFloat(styl.getPropertyValue('--lampy-od')) || 0) * vy;
-    lampyDo = (parseFloat(styl.getPropertyValue('--lampy-do')) || 0) * vy;
-    zanik = ctx.createLinearGradient(0, 0, 0, gasnie || 1);
-    zanik.addColorStop(0, 'rgba(0,0,0,0)');
-    zanik.addColorStop(1, '#000');
+    // Telefon: płótno jest tylko na dole, więc obraz gaśnie przy jego górnej krawędzi
+    gasnie = parseFloat(getComputedStyle(plotno).getPropertyValue('--gasnie')) || 0;
+    zanik = kolory(ctx.createLinearGradient(0, 0, 0, gasnie || 1), [[0, 'rgba(0,0,0,0)'], [1, '#000']]);
+  }
+
+  function kolory(gradient, lista) {
+    lista.forEach(function (k) { gradient.addColorStop(k[0], k[1]); });
+    return gradient;
   }
 
   /* Pas wzdłuż drogi między odległościami z0–z1 i bokami x0–x1. */
@@ -229,7 +234,8 @@
 
     /* Światła: dodajemy je do obrazu, zamiast zakrywać */
     ctx.globalCompositeOperation = 'lighter';
-    plama(cieple, vx, vy + 3, W * 0.42 + 160, 90, 0.34);
+    if (zdjecia) plama(cieple, vx, vy + 3, W * 0.42 + 160, 90, 0.34);
+    else plama(cieple, vx, vy + 2, wysHero * 1.5, wysHero * 0.17, 0.42);
 
     var nr = Math.floor(droga / LATARNIE);
     var i;
@@ -249,23 +255,12 @@
       latarnia(z, 1);
     }
 
-    // Auto przed nami, w bezpiecznym odstępie
-    ctx.globalCompositeOperation = 'lighter';
+    // Auto z naprzeciwka co kilkanaście sekund; auto przed nami może je zasłonić
     var zAuto = 62 + 7 * Math.sin(droga / 210);
-    var sAuto = skret(zAuto);
-    var lampka = Math.max(7, (f * 0.95) / zAuto);
-    plama(czerwone, ekranX(PAS - 0.62, zAuto, sAuto), ekranY(0.75, zAuto), lampka, lampka, 0.9);
-    plama(czerwone, ekranX(PAS + 0.62, zAuto, sAuto), ekranY(0.75, zAuto), lampka, lampka, 0.9);
-
-    // Auto z naprzeciwka: co kilkanaście sekund, światła mijania
     var zNap = 330 - ((droga * 2) % 620);
-    if (zNap > 5) {
-      var sNap = skret(zNap);
-      var refl = Math.max(9, (f * 1.5) / zNap);
-      var mocR = Math.min(0.95, 0.35 + 20 / zNap) * Math.min(1, (330 - zNap) / 60);
-      plama(biale, ekranX(-PAS - 0.62, zNap, sNap), ekranY(0.65, zNap), refl, refl, mocR);
-      plama(biale, ekranX(-PAS + 0.62, zNap, sNap), ekranY(0.65, zNap), refl, refl, mocR);
-    }
+    if (zNap > zAuto) naprzeciwko(zNap);
+    autoPrzedNami(zAuto);
+    if (zNap > 5 && zNap <= zAuto) naprzeciwko(zNap);
     ctx.globalAlpha = 1;
     if (gasnie) {
       ctx.globalCompositeOperation = 'destination-in';
@@ -280,28 +275,324 @@
     ctx.globalCompositeOperation = 'source-over';
   }
 
+  /** Jedzie w bezpiecznym odstępie: ciemna sylwetka i czerwone światła. */
+  function autoPrzedNami(z) {
+    var s = skret(z);
+    var m = f / z; // piksele na metr
+    var x = ekranX(PAS, z, s);
+    var y = ekranY(0, z);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#0b0c0f';
+    ctx.beginPath();
+    ctx.moveTo(x - 0.88 * m, y - 0.2 * m);
+    ctx.lineTo(x - 0.9 * m, y - 0.86 * m);
+    ctx.lineTo(x - 0.62 * m, y - 1.46 * m);
+    ctx.lineTo(x + 0.62 * m, y - 1.46 * m);
+    ctx.lineTo(x + 0.9 * m, y - 0.86 * m);
+    ctx.lineTo(x + 0.88 * m, y - 0.2 * m);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillRect(x - 0.8 * m, y - 0.3 * m, 0.24 * m, 0.3 * m);
+    ctx.fillRect(x + 0.56 * m, y - 0.3 * m, 0.24 * m, 0.3 * m);
+    ctx.globalCompositeOperation = 'lighter';
+    var lampka = Math.max(9, 1.5 * m);
+    plama(czerwone, x - 0.62 * m, y - 0.75 * m, lampka, lampka, 0.9);
+    plama(czerwone, x + 0.62 * m, y - 0.75 * m, lampka, lampka, 0.9);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /** Światła mijania na drugim pasie. */
+  function naprzeciwko(z) {
+    var s = skret(z);
+    var refl = Math.max(9, (f * 1.5) / z);
+    var moc = Math.min(0.95, 0.35 + 20 / z) * Math.min(1, (330 - z) / 60);
+    ctx.globalCompositeOperation = 'lighter';
+    plama(biale, ekranX(-PAS - 0.62, z, s), ekranY(0.65, z), refl, refl, moc);
+    plama(biale, ekranX(-PAS + 0.62, z, s), ekranY(0.65, z), refl, refl, moc);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
   function latarnia(z, strona) {
     var s = skret(z);
+    var m = f / z;
     var xSlup = ekranX(strona * 5.6, z, s);
     var xLampa = ekranX(strona * 4.1, z, s);
     var yDol = ekranY(0, z);
     var yLampa = ekranY(LAMPA, z);
-    var grub = Math.max(0.7, (f * 0.13) / z);
+    var grub = Math.max(0.7, 0.13 * m);
     var widac = Math.min(1, 130 / z) * Math.min(1, (z - 2.4) / 5);
-    if (lampyDo) widac *= Math.min(1, (yLampa - lampyOd) / (lampyDo - lampyOd));
+    if (strona < 0 && tekstDo) widac *= Math.min(1, (xLampa - tekstDo - 12) / 110);
+    if (zdjecia) widac *= Math.min(1, (z - 8) / 16); // lampa jest już nad płótnem, więc słup też niknie
     if (widac < 0.01) return;
     ctx.globalAlpha = widac;
     ctx.strokeStyle = '#0b0c0f';
     ctx.lineWidth = grub;
     ctx.beginPath();
     ctx.moveTo(xSlup, yDol);
-    ctx.lineTo(xSlup, yLampa + (f * 0.5) / z);
+    ctx.lineTo(xSlup, yLampa + 0.5 * m);
     ctx.quadraticCurveTo(xSlup, yLampa, xLampa, yLampa);
     ctx.stroke();
     ctx.globalCompositeOperation = 'lighter';
-    var blask = Math.max(6, (f * 3.1) / z);
-    plama(cieple, xLampa, yLampa, blask, blask, widac * 0.95);
+    var blask = Math.max(6, 3.1 * m);
+    plama(cieple, xLampa, yLampa + 0.1 * m, blask, blask, widac * 0.95);
     ctx.globalCompositeOperation = 'source-over';
+    if (m > 9) { // z bliska widać oprawę lampy
+      ctx.globalAlpha = widac;
+      ctx.lineWidth = grub * 1.8;
+      ctx.beginPath();
+      ctx.moveTo(xLampa - strona * 0.35 * m, yLampa);
+      ctx.lineTo(xLampa + strona * 0.55 * m, yLampa);
+      ctx.stroke();
+      ctx.fillStyle = '#ffe2b0';
+      ctx.fillRect(xLampa - 0.28 * m, yLampa + grub * 0.75, 0.56 * m, grub * 0.4);
+    }
+  }
+
+  /* ---- Daleki plan: niebo, słońce, chmury i miasto ------------------------
+     Malowany raz na rozmiar okna. Na płótnie, a nie tłem w CSS, bo dodatki
+     przyciemniające strony (np. Dark Reader) gasiłyby zachód słońca.
+     Punkt (0, 0) to miejsce, w którym droga znika za horyzontem, a u to
+     miara całego obrazu: miasto ma szerokość 2,6 u (--pan w CSS). */
+  var ZAPAS = 130; // panorama przesuwa się przy skręcaniu, więc niebo wystaje poza okno
+  var panorama = hero.querySelector('.hero-panorama');
+  var warstwy = null;
+  var miasto = null; // ścieżki z rysunku SVG i miejsca na okna
+  var chmury = null;
+  var ostatniUklad = '';
+  var promien = 0; // słońca
+  var horyzontY = 0; // gdzie na stronie jest horyzont
+
+  function nowaWarstwa(nazwa) {
+    var c = document.createElement('canvas');
+    c.className = 'hero-warstwa hero-' + nazwa;
+    dal.insertBefore(c, panorama);
+    return c;
+  }
+
+  /** Ustawia płótno na prostokącie x, y, szer, wys liczonym od punktu zbiegu. */
+  function rozloz(c, x, y, szer, wys, skala) {
+    c.style.left = x + 'px';
+    c.style.top = y + 'px';
+    c.style.width = szer + 'px';
+    c.style.height = wys + 'px';
+    c.width = Math.max(1, Math.round(szer * skala));
+    c.height = Math.max(1, Math.round(wys * skala));
+    var x2d = c.getContext('2d');
+    x2d.setTransform(skala, 0, 0, skala, -x * skala, -y * skala);
+    return x2d;
+  }
+
+  /** Zawsze te same „losowe” liczby 0–1, żeby gwiazdy i okna nie skakały. */
+  function losy(ziarno) {
+    return function () {
+      ziarno = (ziarno * 16807) % 2147483647;
+      return ziarno / 2147483647;
+    };
+  }
+
+  function szum() {
+    var c = document.createElement('canvas');
+    c.width = c.height = 128;
+    var x2d = c.getContext('2d');
+    var piksele = x2d.createImageData(128, 128);
+    var los = losy(5);
+    for (var i = 0; i < piksele.data.length; i += 4) {
+      piksele.data[i] = piksele.data[i + 1] = piksele.data[i + 2] = los() < 0.5 ? 0 : 255;
+      piksele.data[i + 3] = los() * 5;
+    }
+    x2d.putImageData(piksele, 0, 0);
+    return c;
+  }
+
+  function przygotujMiasto() {
+    miasto = { blisko: [], dalej: [], okna: [] };
+    panorama.querySelectorAll('path').forEach(function (p) {
+      var kolor = p.getAttribute('fill') || p.parentNode.getAttribute('fill');
+      miasto[/dal/.test(kolor) ? 'dalej' : 'blisko'].push(new Path2D(p.getAttribute('d')));
+    });
+    // Okna zapalane o zmroku: kratka punktów, które leżą całe na budynkach
+    var c = document.createElement('canvas');
+    c.width = 1600;
+    c.height = 240;
+    var x2d = c.getContext('2d', { willReadFrequently: true });
+    miasto.blisko.forEach(function (d) { x2d.fill(d); });
+    var punkty = x2d.getImageData(0, 0, 1600, 240).data;
+    var pelny = function (x, y) { return punkty[(Math.round(y) * 1600 + Math.round(x)) * 4 + 3] > 250; };
+    var los = losy(77);
+    for (var x = 404; x < 1140; x += 3.2) {
+      for (var y = 62; y < 224; y += 3.4) {
+        if (los() < 0.17 && pelny(x - 2, y - 1.5) && pelny(x + 3.6, y - 1.5) && pelny(x - 2, y + 3.7) && pelny(x + 3.6, y + 3.7)) miasto.okna.push([x, y]);
+      }
+    }
+  }
+
+  function malujDal() {
+    if (!W || !dal || !panorama || !window.Path2D) return;
+    var h = hero.getBoundingClientRect();
+    var p = znacznik.getBoundingClientRect();
+    var zx = p.left - h.left;
+    var zy = p.top - h.top;
+    var k = panorama.getBoundingClientRect().width / 1600; // tyle pikseli ma jednostka rysunku miasta
+    var skala = Math.min(window.devicePixelRatio || 1, 2);
+    horyzontY = p.top + window.scrollY;
+    var uklad = [h.width, zx, zy, k, skala, zdjecia].join();
+    if (uklad === ostatniUklad) return;
+    ostatniUklad = uklad;
+    if (!warstwy) {
+      warstwy = { niebo: nowaWarstwa('niebo'), slonce: nowaWarstwa('slonce'), noc: nowaWarstwa('noc'), miasto: nowaWarstwa('miasto'), okna: nowaWarstwa('okna') };
+      przygotujMiasto();
+      hero.classList.add('is-malowany');
+    }
+    var u = (k * 1600) / 2.6;
+    var lewo = -zx - ZAPAS;
+    var szer = h.width + 2 * ZAPAS;
+    promien = u * 0.155;
+    var ySl = -promien * 0.72;
+    var c;
+
+    if (zdjecia) {
+      // Nad miastem łuna, wyżej coraz bardziej przezroczysta: prześwituje zdjęcie
+      var gora = Math.min(zy, u * 1.15);
+      c = rozloz(warstwy.niebo, lewo, -gora, szer, gora + 3, 1);
+      c.fillStyle = kolory(c.createLinearGradient(0, -gora, 0, 0), [
+        [0, 'rgba(60,42,72,0)'], [0.35, 'rgba(74,46,74,.28)'], [0.6, 'rgba(116,60,68,.62)'],
+        [0.8, 'rgba(178,88,58,.88)'], [0.93, '#df8140'], [1, '#ffb65a'],
+      ]);
+      c.fillRect(lewo, -gora, szer, gora + 3);
+    } else {
+      // Od granatu nad głową do bursztynu na horyzoncie
+      c = rozloz(warstwy.niebo, lewo, -zy, szer, zy + 3, Math.min(skala, 1.25));
+      c.fillStyle = kolory(c.createLinearGradient(0, -zy, 0, 0), [
+        [0, '#090d18'], [0.22, '#0f1628'], [0.42, '#1d2039'], [0.58, '#36294a'], [0.7, '#5b3548'],
+        [0.81, '#944a3e'], [0.91, '#d57737'], [1, '#ffb65a'],
+      ]);
+      c.fillRect(lewo, -zy, szer, zy + 3);
+      // Gwiazdy
+      var los = losy(7);
+      c.fillStyle = '#e8ecff';
+      for (var i = 0; i < 150; i++) {
+        var gx = lewo + los() * szer;
+        var gy = los();
+        var jasna = los();
+        c.globalAlpha = (0.12 + 0.6 * jasna * jasna) * Math.pow(1 - gy, 1.6);
+        c.beginPath();
+        c.arc(gx, -zy + gy * zy * 0.55, 0.5 + 0.7 * jasna, 0, 7);
+        c.fill();
+      }
+      c.globalAlpha = 1;
+    }
+    // Im dalej od słońca, tym ciemniej, a wokół niego łuna
+    c.globalCompositeOperation = zdjecia ? 'source-atop' : 'source-over';
+    c.fillStyle = kolory(c.createRadialGradient(0, ySl, 0, 0, ySl, Math.max(h.width * 0.78, u * 1.05)), [
+      [0, 'rgba(8,11,20,0)'], [0.34, 'rgba(8,11,20,.1)'], [0.62, 'rgba(8,11,20,.5)'], [1, 'rgba(8,11,20,.86)'],
+    ]);
+    c.fillRect(lewo, -zy, szer, zy + 3);
+    c.globalCompositeOperation = 'lighter';
+    c.fillStyle = kolory(c.createRadialGradient(0, ySl, 0, 0, ySl, u * 0.92), [
+      [0, 'rgba(255,158,70,.5)'], [0.2, 'rgba(255,150,64,.36)'], [0.42, 'rgba(255,146,64,.17)'], [0.68, 'rgba(230,120,70,.05)'], [1, 'rgba(200,100,70,0)'],
+    ]);
+    c.fillRect(lewo, -zy, szer, zy + 3);
+    if (!zdjecia) {
+      // Drobny szum: bez niego na dużym monitorze w ciemnym niebie widać smugi
+      c.globalCompositeOperation = 'source-over';
+      c.fillStyle = c.createPattern(szum(), 'repeat');
+      c.fillRect(lewo, -zy, szer, zy + 3);
+    }
+
+    // Słońce
+    var pr = promien * 2.4;
+    c = rozloz(warstwy.slonce, -pr, ySl - pr, pr * 2, pr * 2, skala);
+    c.fillStyle = kolory(c.createRadialGradient(0, ySl, promien * 0.9, 0, ySl, pr), [
+      [0, 'rgba(255,214,140,.75)'], [0.25, 'rgba(255,178,92,.32)'], [1, 'rgba(255,150,70,0)'],
+    ]);
+    c.fillRect(-pr, ySl - pr, pr * 2, pr * 2);
+    c.fillStyle = kolory(c.createLinearGradient(0, ySl - promien, 0, ySl + promien), [[0, '#fff3d2'], [0.45, '#ffdc94'], [1, '#ffa94e']]);
+    c.beginPath();
+    c.arc(0, ySl, promien, 0, 7);
+    c.fill();
+
+    // Chmury: gotowy obrazek, tylko do animacji na cały nagłówek
+    if (!zdjecia && !chmury) {
+      chmury = new Image();
+      chmury.className = 'hero-warstwa hero-chmury';
+      chmury.alt = '';
+      chmury.src = 'img/naglowek/chmury-o-zachodzie.webp';
+      chmury.onload = function () { dal.insertBefore(chmury, warstwy.noc); };
+    }
+    if (chmury) {
+      chmury.hidden = zdjecia; // tablet obrócony z powrotem do pionu
+      var chWys = zy * 0.97;
+      var chSzer = Math.max(chWys * 3.2, h.width * 1.2);
+      chmury.style.width = chSzer + 'px';
+      chmury.style.height = chWys + 'px';
+      chmury.style.left = -chSzer / 2 + 'px';
+      chmury.style.top = -chWys + 'px';
+    }
+
+    // Zmierzch: przykrywa niebo tym mocniej, im niżej jest słońce (zjazd())
+    var wNoc = zdjecia ? u * 0.9 : zy;
+    c = rozloz(warstwy.noc, lewo, -wNoc, szer, wNoc + 3, 0.25);
+    c.fillStyle = kolory(c.createLinearGradient(0, -wNoc, 0, 0), [[0, 'rgba(7,9,20,0)'], [0.4, 'rgba(12,11,30,.8)'], [0.8, 'rgba(34,17,44,1)'], [1, 'rgba(74,31,46,1)']]);
+    c.fillRect(lewo, -wNoc, szer, wNoc + 3);
+
+    // Miasto: dalsze budynki toną w łunie, bliższe są ciemne, z jasnym brzegiem od strony słońca
+    var mWys = 226 * k + 4;
+    c = rozloz(warstwy.miasto, lewo, -mWys, szer, mWys + 3, skala);
+    var budynki = function (ktore, kolor, dx) {
+      c.save();
+      c.translate(-800 * k + dx, -240 * k);
+      c.scale(k, k);
+      c.fillStyle = kolor;
+      miasto[ktore].forEach(function (d) { c.fill(d); });
+      c.restore();
+    };
+    budynki('dalej', kolory(c.createRadialGradient(800, 230, 0, 800, 230, 760), [[0, '#b3683a'], [0.3, '#83503d'], [0.62, '#473645'], [1, '#1c1f33']]), 0);
+    c.globalCompositeOperation = 'source-atop';
+    c.fillStyle = kolory(c.createLinearGradient(0, -90 * k, 0, 0), [[0, 'rgba(255,150,70,0)'], [1, 'rgba(255,160,80,.34)']]);
+    c.fillRect(lewo, -90 * k, szer, 90 * k);
+    c.globalCompositeOperation = 'source-over';
+    budynki('blisko', kolory(c.createRadialGradient(800, 200, 0, 800, 200, 620), [[0, '#ffcf8a'], [0.35, '#e08a48'], [0.8, '#4a3440'], [1, '#17181c']]), 0);
+    var ciemne = kolory(c.createLinearGradient(0, 30, 0, 240), [[0, '#17161c'], [0.62, '#1a171b'], [1, '#2b1f1b']]);
+    var brzeg = Math.max(0.8, 0.75 * k);
+    [-1, 1].forEach(function (strona) {
+      c.save();
+      c.beginPath();
+      if (strona < 0) c.rect(lewo, -mWys, brzeg - lewo, mWys + 3);
+      else c.rect(-brzeg, -mWys, szer + lewo + brzeg, mWys + 3);
+      c.clip();
+      budynki('blisko', ciemne, strona * brzeg);
+      c.restore();
+    });
+    // Ciepła mgiełka u stóp miasta
+    c.globalCompositeOperation = 'source-atop';
+    c.save();
+    c.scale(1, 0.2);
+    c.fillStyle = kolory(c.createRadialGradient(0, 0, 0, 0, 0, u * 0.62), [[0, 'rgba(255,150,80,.42)'], [0.5, 'rgba(255,140,80,.18)'], [1, 'rgba(255,130,80,0)']]);
+    c.fillRect(lewo, -mWys * 5, szer, mWys * 5 + 15);
+    c.restore();
+    c.globalCompositeOperation = 'source-over';
+
+    // Okna: część świeci od razu, reszta zapala się, gdy słońce zachodzi (zjazd())
+    c.save();
+    c.translate(-800 * k, -240 * k);
+    c.scale(k, k);
+    c.fillStyle = '#ffd27c';
+    c.globalAlpha = 0.9;
+    panorama.querySelectorAll('.pan-okna rect').forEach(function (o) {
+      c.fillRect(+o.getAttribute('x'), +o.getAttribute('y'), 1.6, 2.2);
+    });
+    c.restore();
+    c = rozloz(warstwy.okna, -400 * k, -mWys, 740 * k, mWys, skala);
+    c.translate(-800 * k, -240 * k);
+    c.scale(k, k);
+    var ton = losy(11);
+    miasto.okna.forEach(function (o) {
+      c.globalAlpha = 0.45 + 0.5 * ton();
+      c.fillStyle = ton() < 0.8 ? '#ffd27c' : '#ffe9c4';
+      c.fillRect(o[0], o[1], 1.6, 2.2);
+    });
+    ostatniZachod = -1;
+    zjazd();
   }
 
   /* ---- Wnętrze: kierownica, panorama, wskazówka ------------------------- */
@@ -316,179 +607,19 @@
     if (wskazowka) wskazowka.style.transform = 'rotate(' + (Math.sin(droga / 37) * 1.4).toFixed(2) + 'deg)';
   }
 
-  /* ---- Zdjęcia w tle nagłówka --------------------------------------------- */
-  var foto = document.getElementById('hero-foto');
+  /* ---- Zdjęcia w tle nagłówka (telefon i tablet trzymany pionowo) --------- */
   var szablon = document.getElementById('hero-zdjecia');
   var kolejka = foto && szablon ? Array.prototype.slice.call(szablon.content.querySelectorAll('img')) : [];
-  if (kolejka.length) kolejka.push(foto.querySelector('img').cloneNode());
+  // Kopia pierwszego zdjęcia na koniec kolejki; w dokumencie szablonu się nie pobiera
+  if (kolejka.length) kolejka.push(szablon.content.ownerDocument.importNode(foto.querySelector('img'), false));
   var nastepne = 0;
   var gotowe = null; // wczytany kadr, który czeka na swoją latarnię
   var pobieram = false;
   var zmiana = false;
   var latarnieOdZmiany = 0;
 
-  /** Dzieli szerokość (albo wysokość) nagłówka na odcinki
-      [ekran od, ekran do, zdjęcie od, zdjęcie do]. Między ułamkami a i b, czyli
-      w ramce twarzy, zdjęcie ma prawdziwe proporcje. Jeśli dalej nie sięga
-      krawędzi okna, rozciąga się: przy samej ramce wcale, im dalej, tym mocniej. */
-  function odcinki(ekran, start, rozmiar, a, b) {
-    var od = Math.max(start + a * rozmiar, 0);
-    var doo = Math.min(start + b * rozmiar, ekran);
-    var lista = [[od, doo, (od - start) / rozmiar, (doo - start) / rozmiar]];
-    [-1, 1].forEach(function (strona) {
-      var ulamek = strona < 0 ? a : b;
-      var brzeg = start + ulamek * rozmiar;
-      var trzeba = strona < 0 ? brzeg : ekran - brzeg;
-      var jest = (strona < 0 ? a : 1 - b) * rozmiar;
-      if (trzeba <= 0) return;
-      var ile = jest >= trzeba ? 1 : Math.ceil(Math.min(Math.max(trzeba / 5, 40), 240));
-      var c = (trzeba * jest) / (trzeba - jest);
-      var t0 = 0;
-      var z0 = 0;
-      for (var i = 1; i <= ile; i++) {
-        var t = trzeba * Math.pow(i / ile, 1.5);
-        var z = ile === 1 ? t : t / (1 + t / c);
-        if (strona < 0) lista.push([brzeg - t, brzeg - t0, ulamek - z / rozmiar, ulamek - z0 / rozmiar]);
-        else lista.push([brzeg + t0, brzeg + t, ulamek + z0 / rozmiar, ulamek + z / rozmiar]);
-        t0 = t;
-        z0 = z;
-      }
-    });
-    return lista;
-  }
-
-  /** Dół zdjęcia rozciągnięty w pionie (telefon) robi się pasiasty. Od miejsca
-      „od” przechodzi więc w miękkie plamy tych samych kolorów. */
-  function zmiekczDol(o2d, zrodlo, zTad, od) {
-    var szer = o2d.canvas.width;
-    var wys = o2d.canvas.height - od;
-    var warstwa = null;
-    // Dwa zmniejszenia uśredniają kolory, trzecie płótno rozciąga je z powrotem
-    [[zrodlo, zTad, szer / 6, 40], [null, 0, 14, 7], [null, 0, szer / 3, wys / 3]].forEach(function (k) {
-      var c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(k[2]));
-      c.height = Math.max(1, Math.round(k[3]));
-      var x = c.getContext('2d');
-      x.imageSmoothingQuality = 'high';
-      var z = k[0] || warstwa;
-      x.drawImage(z, 0, k[1], z.width, z.height - k[1], 0, 0, c.width, c.height);
-      warstwa = c;
-    });
-    var w2d = warstwa.getContext('2d');
-    var gr = w2d.createLinearGradient(0, 0, 0, warstwa.height);
-    gr.addColorStop(0, 'rgba(0,0,0,0)');
-    gr.addColorStop(0.28, 'rgba(0,0,0,.92)');
-    gr.addColorStop(0.42, '#000');
-    w2d.globalCompositeOperation = 'destination-in';
-    w2d.fillStyle = gr;
-    w2d.fillRect(0, 0, warstwa.width, warstwa.height);
-    o2d.drawImage(warstwa, 0, od, szer, wys);
-  }
-
-  /** Rysuje zdjęcie na cały nagłówek. Miejsce i wielkość twarzy wylicza CSS
-      (.hero-kadr img), tutaj dochodzi tylko reszta kadru aż do krawędzi. */
-  var pomocnicze = document.createElement('canvas');
-  function wypelnij(kadr) {
-    var img = kadr.querySelector('img');
-    var szer = foto.clientWidth;
-    var wys = foto.clientHeight;
-    if (!img || !img.complete || !img.naturalWidth || !szer || !wys) return; // complete: nie rysuj wczytanego w połowie
-    var skala = Math.min(window.devicePixelRatio || 1, 2, Math.max(1, (1.2 * img.naturalWidth) / img.offsetWidth)); // więcej pikseli, niż ma zdjęcie, nic by nie dało
-    var uklad = [szer, wys, img.offsetLeft, img.offsetTop, img.offsetWidth, skala].join();
-    if (kadr.getAttribute('data-uklad') === uklad) return; // nic się nie zmieniło
-    kadr.setAttribute('data-uklad', uklad);
-    var styl = getComputedStyle(img);
-    var liczba = function (nazwa, brak) {
-      var v = parseFloat(styl.getPropertyValue(nazwa));
-      return isNaN(v) ? brak : v;
-    };
-    var nw = img.naturalWidth;
-    var nh = img.naturalHeight;
-    var y1 = liczba('--y1', 1);
-    var lewa = Math.max(liczba('--xl', liczba('--x0', 0)), 0.015); // odtąd w lewo zdjęcie może się rozciągać
-    var poziomo = odcinki(szer, img.offsetLeft, img.offsetWidth, lewa, Math.min(liczba('--x1', 1), 0.985));
-    var pionowo = odcinki(wys, img.offsetTop, img.offsetHeight, Math.max(liczba('--y0', 0), 0.015), Math.min(y1 + (1 - y1) * 0.3, 0.985));
-    var gora = 1; // widoczna część zdjęcia
-    var dol = 0;
-    pionowo.forEach(function (o) { gora = Math.min(gora, o[2]); dol = Math.max(dol, o[3]); });
-
-    var obraz = kadr.querySelector('canvas') || document.createElement('canvas');
-    obraz.width = Math.round(szer * skala);
-    obraz.height = Math.round(wys * skala);
-    var o2d = obraz.getContext('2d');
-    var rozciagaj = pionowo.length > 3; // w pionie też czegoś brakuje: rysujemy na dwa razy
-    var p2d = o2d;
-    var pWys = obraz.height;
-    if (rozciagaj) {
-      pomocnicze.width = obraz.width;
-      pomocnicze.height = pWys = Math.max(1, Math.round((dol - gora) * img.offsetHeight * skala));
-      p2d = pomocnicze.getContext('2d');
-    }
-    o2d.imageSmoothingQuality = p2d.imageSmoothingQuality = 'high';
-    // Pasek co najmniej 0,4 px, ale nigdy za krawędzią zdjęcia (tam nic nie ma)
-    poziomo.forEach(function (o) {
-      var ile = Math.max((o[3] - o[2]) * nw, 0.4);
-      p2d.drawImage(img, Math.min(o[2] * nw, nw - ile), gora * nh, ile, (dol - gora) * nh,
-        o[0] * skala - 0.5, 0, (o[1] - o[0]) * skala + 1, pWys);
-    });
-    if (rozciagaj) {
-      pionowo.forEach(function (o) {
-        var ile = Math.max(((o[3] - o[2]) / (dol - gora)) * pWys, 0.4);
-        o2d.drawImage(pomocnicze, 0, Math.min(((o[2] - gora) / (dol - gora)) * pWys, pWys - ile), obraz.width, ile,
-          0, o[0] * skala - 0.5, obraz.width, (o[1] - o[0]) * skala + 1);
-      });
-      var ramka = pionowo[0]; // do jej dolnej krawędzi zdjęcie jest w ogóle nierozciągnięte
-      zmiekczDol(o2d, pomocnicze, ((ramka[3] - gora) / (dol - gora)) * pWys, ramka[1] * skala);
-      pomocnicze.width = pomocnicze.height = 0; // od razu oddaje pamięć
-    }
-
-    // --plama: x y promień; przygasza kawałek zdjęcia (np. cudzą tablicę rejestracyjną)
-    var plamka = styl.getPropertyValue('--plama').trim().split(/\s+/).map(Number);
-    if (plamka.length === 3) {
-      var px = (img.offsetLeft + plamka[0] * img.offsetWidth) * skala;
-      var py = (img.offsetTop + plamka[1] * img.offsetHeight) * skala;
-      var cien = o2d.createRadialGradient(px, py, 0, px, py, plamka[2] * img.offsetWidth * skala);
-      cien.addColorStop(0.5, 'rgba(12,14,18,.92)');
-      cien.addColorStop(1, 'rgba(12,14,18,0)');
-      o2d.fillStyle = cien;
-      o2d.fillRect(0, 0, obraz.width, obraz.height);
-    }
-
-    // Jasność (--j) i rozpłynięcie się w zachodzie słońca u dołu
-    var j = liczba('--j', 1);
-    if (j > 1) {
-      o2d.globalCompositeOperation = 'lighter';
-      o2d.globalAlpha = j - 1;
-      o2d.drawImage(obraz, 0, 0);
-      o2d.globalAlpha = 1;
-    } else if (j < 1) {
-      o2d.fillStyle = 'rgba(0,0,0,' + (1 - j) + ')';
-      o2d.fillRect(0, 0, obraz.width, obraz.height);
-    }
-    var od = liczba('--gasnie-od', 0.6);
-    var gr = o2d.createLinearGradient(0, 0, 0, obraz.height);
-    gr.addColorStop(od, '#000');
-    gr.addColorStop(od + (1 - od) * 0.5, 'rgba(0,0,0,.5)');
-    gr.addColorStop(1, 'rgba(0,0,0,0)');
-    o2d.globalCompositeOperation = 'destination-in';
-    o2d.fillStyle = gr;
-    o2d.fillRect(0, 0, obraz.width, obraz.height);
-    // --lewa: ile zdjęcia zostaje przy lewej krawędzi okna (np. gdy wchodzi tam ręka)
-    var brzegLewy = Math.max(img.offsetLeft + lewa * img.offsetWidth, 0) * skala;
-    if (brzegLewy > 1 && liczba('--lewa', 1) < 1) {
-      gr = o2d.createLinearGradient(0, 0, brzegLewy, 0);
-      gr.addColorStop(0.4, 'rgba(0,0,0,' + liczba('--lewa', 1) + ')');
-      gr.addColorStop(1, '#000');
-      o2d.fillStyle = gr;
-      o2d.fillRect(0, 0, obraz.width, obraz.height);
-    }
-    if (!obraz.parentNode) kadr.appendChild(obraz);
-    // Obraz dopiero się pojawia (pierwsze zdjęcie)? Wtedy <img> pod nim jeszcze zostaje
-    if (!obraz.getAnimations || !obraz.getAnimations().length) kadr.classList.add('is-caly');
-  }
-
   function przygotuj() {
-    if (!kolejka.length || gotowe || pobieram || document.readyState !== 'complete') return;
+    if (!zdjecia || !kolejka.length || gotowe || pobieram || document.readyState !== 'complete') return;
     pobieram = true;
     // importNode, nie cloneNode: zdjęcia w <template> należą do osobnego,
     // „uśpionego” dokumentu i kopia zrobiona w nim nigdy by się nie pobrała
@@ -500,7 +631,6 @@
       gotowe.className = 'hero-kadr is-czeka';
       gotowe.appendChild(img);
       foto.appendChild(gotowe);
-      wypelnij(gotowe);
     };
     // Nie wczytało się (np. brak internetu): przy kolejnej latarni pobierze się
     // następne, a to wróci w następnej kolejce
@@ -511,6 +641,7 @@
 
   /** Następne zdjęcie powoli przenika przez poprzednie, bez żadnych błysków. */
   function zmienZdjecie() {
+    if (!zdjecia) return;
     if (!gotowe) return przygotuj();
     if (zmiana || !foto.animate) return;
     zmiana = true;
@@ -524,8 +655,6 @@
     stare.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], opcje);
     var wejscie = nowe.animate([{ opacity: 0 }, { opacity: 1 }], opcje);
     wejscie.onfinish = function () {
-      var obraz = stare.querySelector('canvas');
-      if (obraz) obraz.width = 0; // telefon od razu odzyskuje pamięć
       stare.remove();
       wejscie.cancel();
       zmiana = false;
@@ -533,15 +662,29 @@
     };
   }
 
-  /** Strona się przewija: zdjęcie zostaje trochę w tyle i gaśnie do zera. */
+  /** Strona się przewija: zdjęcie zostaje trochę w tyle i gaśnie, a słońce
+      zachodzi za miasto i w oknach zapalają się światła. */
   var ostatniZjazd = 0;
+  var ostatniZachod = -1;
   function zjazd() {
-    if (!foto) return;
-    var u = Math.min(Math.max(window.scrollY / (wysHero * 0.75), 0), 1);
-    if (Math.abs(u - ostatniZjazd) < 0.002) return;
-    ostatniZjazd = u;
-    foto.style.setProperty('--zjazd', u.toFixed(3));
-    foto.style.transform = u ? 'translate3d(0,' + (u * 54).toFixed(1) + 'px,0)' : '';
+    if (zdjecia) {
+      var u = Math.min(Math.max(window.scrollY / (wysHero * 0.75), 0), 1);
+      if (Math.abs(u - ostatniZjazd) >= 0.002) {
+        ostatniZjazd = u;
+        foto.style.setProperty('--zjazd', u.toFixed(3));
+        foto.style.transform = u ? 'translate3d(0,' + (u * 54).toFixed(1) + 'px,0)' : '';
+      }
+    }
+    if (!warstwy) return;
+    // Zachodzi od chwili, gdy horyzont jest dobrze widoczny, aż dojdzie prawie do górnej krawędzi
+    var ekran = window.innerHeight;
+    var start = Math.min(horyzontY, ekran * 0.8);
+    var z = Math.min(Math.max((start - (horyzontY - window.scrollY)) / Math.max(start - ekran * 0.14, 1), 0), 1);
+    if (Math.abs(z - ostatniZachod) < 0.002) return;
+    ostatniZachod = z;
+    warstwy.slonce.style.transform = 'translate3d(0,' + (z * promien * 1.8).toFixed(1) + 'px,0)';
+    warstwy.noc.style.opacity = (z * 0.68).toFixed(3);
+    warstwy.okna.style.opacity = Math.min(z * 1.7, 1).toFixed(3);
   }
 
   var blyski = Array.prototype.slice.call(hero.querySelectorAll('.blysk'));
@@ -607,40 +750,24 @@
   }
 
   rozmiar();
+  malujDal();
   rysuj();
   wnetrze();
 
-  // Pierwsze zdjęcie: najpierw zwykły <img>, potem płynnie rozchodzi się na boki
-  function wypelnijWszystkie() {
-    if (foto) Array.prototype.forEach.call(foto.querySelectorAll('.hero-kadr'), wypelnij);
-  }
-  function pierwszeZdjecie() {
-    wypelnijWszystkie();
-    var kadr = foto.querySelector('.is-caly');
-    if (!kadr || !kadr.animate || spokoj.matches) return;
-    kadr.classList.remove('is-caly'); // <img> zostaje pod spodem, aż obraz pojawi się cały
-    kadr.querySelector('canvas').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease-out' })
-      .onfinish = function () { kadr.classList.add('is-caly'); };
-  }
-  var pierwsze = foto && foto.querySelector('img');
-  if (pierwsze && pierwsze.complete && pierwsze.naturalWidth) pierwszeZdjecie();
-  else if (pierwsze) pierwsze.addEventListener('load', pierwszeZdjecie, { once: true });
-
-  // Zdjęcie rysuje się od nowa dopiero, gdy okno przestanie zmieniać rozmiar
+  // Niebo i miasto malują się od nowa, gdy okno na chwilę przestanie zmieniać rozmiar
   var poRozmiarze = null;
   function noweOkno() {
     rozmiar();
     rysuj();
     clearTimeout(poRozmiarze);
-    poRozmiarze = setTimeout(wypelnijWszystkie, 140);
+    poRozmiarze = setTimeout(function () {
+      malujDal();
+      if (klatkaId !== null) przygotuj(); // np. obrócony tablet: teraz potrzebne są zdjęcia
+    }, 90);
   }
-  if ('ResizeObserver' in window) {
-    var straznik = new ResizeObserver(noweOkno);
-    straznik.observe(plotno);
-    if (foto) straznik.observe(foto);
-  } else {
-    window.addEventListener('resize', noweOkno);
-  }
+  if ('ResizeObserver' in window) new ResizeObserver(noweOkno).observe(hero);
+  else window.addEventListener('resize', noweOkno);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(noweOkno); // napisy mają już swoją szerokość
   if ('IntersectionObserver' in window) {
     // Pod przyklejonym nagłówkiem (66 px) sceny już nie widać, więc staje
     new IntersectionObserver(function (w) { widoczny = w[0].isIntersecting; odswiez(); }, {
@@ -657,7 +784,7 @@
     var d = Math.abs(window.scrollY - ostatniY);
     ostatniY = window.scrollY;
     if (klatkaId !== null) gaz = Math.min(gaz + d * 0.12, 16);
-    else if (zatrzymane || zaWolno) zjazd(); // zdjęcie w tle dalej gaśnie przy przewijaniu
+    else if (zatrzymane || zaWolno) zjazd(); // zdjęcie dalej gaśnie, a słońce zachodzi
   }, { passive: true });
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     hero.addEventListener('pointermove', function (e) {

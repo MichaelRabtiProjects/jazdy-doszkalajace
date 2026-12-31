@@ -90,16 +90,17 @@
 }
 </script>
 
-<link rel="stylesheet" href="css/style.css?v=20261231h">
+<link rel="stylesheet" href="css/style.css?v=20261231i">
 
-<link rel="stylesheet" href="css/glowna.css?v=20261231h">
+<link rel="stylesheet" href="css/glowna.css?v=20261231i">
 
 <!--
-  Pierwsze zdjęcie w tle nagłówka (hero) widać od razu po wejściu — preload
-  przyspiesza jego wczytanie. Kolejne zdjęcia pobiera dopiero js/scena.js,
-  po jednym, tuż przed zmianą.
+  Na telefonie i tablecie pierwsze zdjęcie w tle nagłówka (hero) widać od razu
+  po wejściu — preload przyspiesza jego wczytanie. Kolejne pobiera dopiero
+  js/scena.js, po jednym, tuż przed zmianą. Na monitorze nagłówek jest bez
+  zdjęć (media: odwrotność warunku z css/glowna.css).
 -->
-<link rel="preload" as="image" href="img/galeria/instruktor-jazdy-doszkalajacej-warszawa.webp">
+<link rel="preload" as="image" media="(max-width: 559.98px), (max-width: 1100.98px) and (orientation: portrait)" href="img/galeria/instruktor-jazdy-doszkalajacej-warszawa.webp">
 <!-- Czcionka wielkiego nagłówka od pierwszej chwili (dwa pliki: zwykłe litery i polskie znaki) -->
 <link rel="preload" as="font" type="font/woff2" href="fonts/barlow-condensed-latin-700.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/barlow-condensed-latin-ext-700.woff2" crossorigin>
@@ -158,21 +159,24 @@
   <section id="hero" class="hero">
     <div class="hero-scena" aria-hidden="true">
       <!--
-        Zdjęcia (te same pliki co w Galerii) są przezroczystym tłem całego
-        nagłówka: leżą też pod tekstem, u dołu wtapiają się w zachód słońca,
-        a następne powoli przenika przez poprzednie (js/scena.js).
-        Obie twarze mają być widoczne w całości na każdym ekranie, dlatego
-        każde zdjęcie ma podaną ramkę wokół obu głów: x0, x1 to jej lewy
-        i prawy brzeg, y0, y1 górny i dolny (ułamki szerokości i wysokości
-        zdjęcia). Z ramki css/glowna.css wylicza wielkość i miejsce zdjęcia,
-        a js/scena.js rozciąga to, co poza ramką, aż do krawędzi okna.
-        Mniejsza ramka = większe przybliżenie. a = wysokość : szerokość
-        (tylko poziome zdjęcia), j = jasność (ciemne zdjęcie: więcej niż 1),
-        pc = o ile zdjęcie na komputerze jest większe, niż wynika z ramki
-        (kursant dalej jest cały, a broda Michaela zachodzi w łunę).
+        Telefon i tablet trzymany pionowo: tłem są zdjęcia (te same pliki co
+        w Galerii). Leżą pod tekstem, u dołu nikną w zachodzie słońca,
+        a następne powoli przenika przez poprzednie (js/scena.js). Monitor
+        i urządzenie trzymane poziomo: cały nagłówek wypełnia animacja,
+        a zdjęć przeglądarka nie pobiera (stąd pusty obrazek w <source>;
+        ten sam warunek jest w css/glowna.css).
+        Obie twarze mają być zawsze całe, dlatego każde zdjęcie ma podaną
+        ramkę wokół obu głów: x0, x1 to jej lewy i prawy brzeg, y0, y1 górny
+        i dolny (ułamki szerokości i wysokości zdjęcia). Z ramki
+        css/glowna.css wylicza wielkość i miejsce zdjęcia. a = wysokość :
+        szerokość (tylko poziome zdjęcia), j = jasność (ciemne zdjęcie:
+        więcej niż 1).
       -->
       <div class="hero-foto" id="hero-foto">
-        <div class="hero-kadr"><img src="img/galeria/instruktor-jazdy-doszkalajacej-warszawa.webp" width="881" height="1176" style="--x0:.38;--x1:1;--y0:.38;--y1:.66;--j:.75" alt="" fetchpriority="high"></div>
+        <picture class="hero-kadr">
+          <source media="(min-width: 1101px), (min-width: 560px) and (orientation: landscape)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+          <img src="img/galeria/instruktor-jazdy-doszkalajacej-warszawa.webp" width="881" height="1176" style="--x0:.38;--x1:1;--y0:.38;--y1:.66;--j:.75" alt="" fetchpriority="high">
+        </picture>
       </div>
       <div class="hero-dal">
         <span class="hero-luna"></span>
@@ -186,7 +190,7 @@ M602.4 115.2l.1-27.8h.7l.1 27.8z
 M607.2 115.2l.1-27.8h.8l.1 27.8z
 M690.8 240v-123.5h7.3v-9.7c10.8 13.9 19.4 52.7 20.1 109.6v23.6z
 M734.4 240v-17.8l.7-2.3 .7 2.3v1.8h9.5v-1.5l.6-1.9 .6 1.9v1.5h9.9v-7.5l.7-2.5 .7 2.5v2h8v-1.7l.6-2.1 .6 2.1v1.7h8.8v-26.3l.9-4.2 .9 4.2v3.4h3.3v-2.3l.8-2.9 .8 2.9v2.3h2.3v-48.2l1.1-5.5 1 5.5v4.5h2v-3.4l.9-4.2 .9 4.2v3.4h1.2v-4.1h1.4v-21.4l.7-5 .8 5v4h1v-9h.6l1.2-6.9 .4-4.9 .8-.7 .3-15.2h-.5v-1.4h.7l.3-16.7h.8l.3 16.7h.7v1.4h-.5l.3 15.2 .8 .7 .4 4.9 1.2 6.9h.6v9h1v-4l.8-5 .7 5v21.4h1.4v4.1h1.2v-3.4l.9-4.2 .9 4.2v3.4h2v-4.5l1-5.5 1.1 5.5v48.2h2.3v-2.3l.8-2.9 .8 2.9v2.3h3.3v-3.4l.9-4.2 .9 4.2v26.3h8.8v-1.7l.6-2.1 .6 2.1v1.7h8v-2l.7-2.5 .7 2.5v7.5h9.9v-1.5l.6-1.9 .6 1.9v1.5h9.5v-1.8l.7-2.3 .7 2.3v17.8z
-M878.4 240v-102h5.9v-4.8h7.3v-6.9h16.7v113.7h-3.5v-50.6h-9.7v50.6z
+M878.4 240v-102h5.9v-4.8h7.3v-6.9h16.7v113.7z
 M919.9 240v-55.5h3.9v-14.5h3v-16.7h4.9v-13.9c8.3-4.5 17.3-7.9 24.7-9.5 2.3-.5 3.7 .9 3.7 3.3v106.8z
 M949.8 133.2l.3-26.4h.6l.3 26.4z
 M997.3 240v-65.2h4.8v-61c4.9-2.4 9.7-1.8 15.3 1.4 5.5 3.2 10.4 8.3 12.8 14.5v110.3z
@@ -270,16 +274,12 @@ M1111.3 240v-111h6.3v2.8h11.1v108.2z"/><path d="M0 240v-8h20c.5 0 1.8-2.7 3.6-2.
     </div>
     <!-- Kolejne zdjęcia: w <template>, więc przeglądarka ich nie pobiera,
          dopóki nie poprosi o nie js/scena.js. Nowe zdjęcie = nowa linijka
-         z ramką twarzy jak wyżej; --j rozjaśnia ciemne zdjęcie, --pc lekko
-         powiększa je na komputerze, a --a to wysokość podzielona przez
-         szerokość (domyślnie pionowe 3:4). Gdy przy lewym brzegu jest ręka:
-         --xl mówi, od którego miejsca w lewo zdjęcie może się rozciągać,
-         a --lewa, ile z niego zostaje widać przy krawędzi okna (0–1).
-         --plama (x, y, promień) przygasza cudzą tablicę rejestracyjną. -->
+         z ramką twarzy jak wyżej; --j rozjaśnia ciemne zdjęcie, a --a to
+         wysokość podzielona przez szerokość (domyślnie pionowe 3:4). -->
     <template id="hero-zdjecia">
       <img src="img/galeria/usmiechnieta-kursantka-wieczorna-jazda-doszkalajaca-warszawa.webp" width="1080" height="1440" style="--x0:.08;--x1:.87;--y0:.2;--y1:.65" alt="">
       <img src="img/galeria/zadowolona-kursantka-z-instruktorem-jazdy-kat-b-warszawa.webp" width="1080" height="1440" style="--x0:.1;--x1:.94;--y0:.24;--y1:.7;--j:1.4" alt="">
-      <img src="img/galeria/instruktor-nauki-jazdy-z-kursantka-jazda-nocna-warszawa.webp" width="1080" height="1440" style="--x0:.13;--x1:.93;--y0:.15;--y1:.68;--pc:1.05" alt="">
+      <img src="img/galeria/instruktor-nauki-jazdy-z-kursantka-jazda-nocna-warszawa.webp" width="1080" height="1440" style="--x0:.13;--x1:.93;--y0:.15;--y1:.68" alt="">
       <img src="img/galeria/jazda-doszkalajaca-w-deszczu-kursantka-z-instruktorem-warszawa.webp" width="1080" height="1439" style="--x0:.11;--x1:.8;--y0:.24;--y1:.68;--j:1.1" alt="">
       <img src="img/galeria/kursantka-z-instruktorem-nauka-jazdy-kat-b-wawer.webp" width="1080" height="1441" style="--x0:.13;--x1:.8;--y0:.22;--y1:.65;--j:1.1" alt="">
       <img src="img/galeria/zadowolona-kursantka-jazdy-doszkalajace-warszawa.webp" width="1080" height="1441" style="--x0:.36;--x1:1;--y0:.2;--y1:.56;--j:1.3" alt="">
@@ -288,16 +288,16 @@ M1111.3 240v-111h6.3v2.8h11.1v108.2z"/><path d="M0 240v-8h20c.5 0 1.8-2.7 3.6-2.
       <img src="img/galeria/jazdy-doszkalajace-kat-b-wawer.webp" width="1400" height="1866" style="--x0:.37;--x1:.88;--y0:.42;--y1:.73;--j:.9" alt="">
       <img src="img/galeria/jazdy-doszkalajace-bez-stresu-kursantka-warszawa.webp" width="1080" height="1440" style="--x0:.25;--x1:.9;--y0:.21;--y1:.6;--j:1.1" alt="">
       <img src="img/galeria/samochod-do-nauki-jazdy-doszkalajacej-warszawa.webp" width="881" height="1176" style="--x0:.56;--x1:.9;--y0:.25;--y1:.6;--j:.8" alt="">
-      <img src="img/galeria/nauka-jazdy-bezstresowo.webp" width="859" height="1146" style="--x0:.48;--x1:1;--y0:.31;--y1:.69;--xl:.06;--plama:.33 .305 .12" alt="">
+      <img src="img/galeria/nauka-jazdy-bezstresowo.webp" width="859" height="1146" style="--x0:.48;--x1:1;--y0:.31;--y1:.69" alt="">
       <img src="img/galeria/kursant-po-jezdzie.webp" width="859" height="1146" style="--x0:.1;--x1:.78;--y0:.17;--y1:.6" alt="">
-      <img src="img/galeria/najlepsza-szkola-jazdy-warszawa-wawer.webp" width="859" height="1146" style="--x0:.13;--x1:.77;--y0:.11;--y1:.65;--j:1.15;--pc:1.05" alt="">
+      <img src="img/galeria/najlepsza-szkola-jazdy-warszawa-wawer.webp" width="859" height="1146" style="--x0:.13;--x1:.77;--y0:.11;--y1:.65;--j:1.15" alt="">
       <img src="img/galeria/jazdy-przed-egzaminem-warszawa-wawer.webp" width="1400" height="1050" style="--x0:.28;--x1:.87;--y0:.33;--y1:.74;--a:.75;--j:1.15" alt="">
-      <img src="img/galeria/kursant-kciuk-w-gore-po-jezdzie-warszawa.webp" width="1121" height="1494" style="--x0:.3;--x1:.79;--y0:.3;--y1:.61;--j:1.25;--xl:.03;--lewa:.12" alt="">
+      <img src="img/galeria/kursant-kciuk-w-gore-po-jezdzie-warszawa.webp" width="1121" height="1494" style="--x0:.3;--x1:.79;--y0:.3;--y1:.61;--j:1.25" alt="">
       <img src="img/galeria/nauka-jazdy-warszawa-wawer-zadowolony-kursant.webp" width="859" height="1146" style="--x0:.27;--x1:.88;--y0:.36;--y1:.7" alt="">
-      <img src="img/galeria/zdany-egzamin-word-odlewnicza.webp" width="859" height="1146" style="--x0:.16;--x1:.74;--y0:.22;--y1:.73;--j:1.2;--pc:1.05" alt="">
+      <img src="img/galeria/zdany-egzamin-word-odlewnicza.webp" width="859" height="1146" style="--x0:.16;--x1:.74;--y0:.22;--y1:.73;--j:1.2" alt="">
       <img src="img/galeria/instruktor-z-kursantka-jazdy-doszkalajace-warszawa-wawer.webp" width="1080" height="1440" style="--x0:.17;--x1:.82;--y0:.27;--y1:.67" alt="">
-      <img src="img/galeria/usmiechnieta-kursantka-po-jezdzie-doszkalajacej-warszawa.webp" width="1080" height="1440" style="--x0:.13;--x1:.86;--y0:.22;--y1:.75;--j:1.25;--pc:1.05" alt="">
-      <img src="img/galeria/kursant-kciuk-w-gore-nauka-jazdy-kat-b-warszawa.webp" width="1080" height="1440" style="--x0:.27;--x1:.77;--y0:.33;--y1:.62;--j:1.4;--xl:.02;--lewa:.12" alt="">
+      <img src="img/galeria/usmiechnieta-kursantka-po-jezdzie-doszkalajacej-warszawa.webp" width="1080" height="1440" style="--x0:.13;--x1:.86;--y0:.22;--y1:.75;--j:1.25" alt="">
+      <img src="img/galeria/kursant-kciuk-w-gore-nauka-jazdy-kat-b-warszawa.webp" width="1080" height="1440" style="--x0:.27;--x1:.77;--y0:.33;--y1:.62;--j:1.4" alt="">
     </template>
     <!-- Pokazuje go js/scena.js, bo bez ruchu nie ma czego zatrzymywać -->
     <button type="button" class="hero-stop pasek-stop" id="hero-stop" aria-pressed="false" aria-label="Zatrzymaj ruch w tle" data-i18n-attr="aria-label:hero-stop" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ikona-pauza" d="M9 6.5v11M15 6.5v11"/><path class="ikona-start" d="M9 6.2v11.6l9-5.8z"/></svg></button>
@@ -791,8 +791,8 @@ M1111.3 240v-111h6.3v2.8h11.1v108.2z"/><path d="M0 240v-8h20c.5 0 1.8-2.7 3.6-2.
 
     </div>
 
-    <!-- Karuzela opinii: przesuwa się o jedną i zatrzymuje, żeby dało się
-         przeczytać. Zrzuty zawsze w całości, w swoich proporcjach. -->
+    <!-- Karuzela opinii: sunie powoli, żeby dało się czytać, a co chwilę
+         podjeżdża następna. Zrzuty zawsze w całości, w swoich proporcjach. -->
     <div class="reviews-grid" id="reviews-grid" data-lightbox-group="opinie" data-pasek-tor>
 
         <!-- Kolejność: najpierw Messenger (najnowsza na początku), potem Google -->
@@ -1252,13 +1252,13 @@ M1111.3 240v-111h6.3v2.8h11.1v108.2z"/><path d="M0 240v-8h20c.5 0 1.8-2.7 3.6-2.
   <button type="button" class="podglad-btn podglad-next" id="lightbox-next" aria-label="Następny" data-i18n-attr="aria-label:lightbox-next-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
 </dialog>
 
-<script src="js/i18n-data-index.js?v=20261231h"></script>
-<script src="js/i18n.js?v=20261231h"></script>
-<script src="js/main.js?v=20261231h"></script>
-<script src="js/pasek-auto.js?v=20261231h"></script>
-<script src="js/podglad.js?v=20261231h"></script>
-<script src="js/scena.js?v=20261231h"></script>
-<script src="js/grafik.js?v=20261231h"></script>
-<script src="js/konto-przycisk.js?v=20261231h"></script>
+<script src="js/i18n-data-index.js?v=20261231i"></script>
+<script src="js/i18n.js?v=20261231i"></script>
+<script src="js/main.js?v=20261231i"></script>
+<script src="js/pasek-auto.js?v=20261231i"></script>
+<script src="js/podglad.js?v=20261231i"></script>
+<script src="js/scena.js?v=20261231i"></script>
+<script src="js/grafik.js?v=20261231i"></script>
+<script src="js/konto-przycisk.js?v=20261231i"></script>
 </body>
 </html>

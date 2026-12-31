@@ -2,9 +2,10 @@
 
    Znaczniki w HTML-u:
      [data-pasek-auto="plynie"]  — jedzie powoli i bez końca (galeria)
-     [data-pasek-auto="krok"]    — staje przy każdej karcie, żeby dało się
-                                   przeczytać, i rusza do następnej (opinie);
-                                   na telefonie karta stoi na środku
+     [data-pasek-auto="krok"]    — sunie bardzo wolno, żeby dało się czytać,
+                                   a co chwilę podjeżdża następna karta
+                                   (opinie); karty kołyszą się przy tym jak
+                                   szyldy; na telefonie karta jest na środku
      [data-pasek-tor]            — kontener z kartami
      [data-pasek-kreski]         — kreski jak pasy ruchu: która karta teraz
      [data-pasek-prev|next|stop] — przyciski
@@ -14,7 +15,8 @@
      bez szwu i bez kopiowania kart. Karta, która wyjechała z lewej, wraca
      z prawej.
    - Pasek ma pęd: rozpędzony ręką zwalnia łagodnie do swojej prędkości,
-     a nie staje w miejscu. Dojazd do karty liczy tłumiona sprężyna.
+     a nie staje w miejscu. Dojazd do karty liczy tłumiona sprężyna, a kołysanie
+     opinii wahadło. Przewijanie strony lekko popycha oba paski.
    - Mysz nad paskiem, palec, fokus z klawiatury i otwarty podgląd
      zatrzymują ruch. Poza ekranem i w tle nic się nie liczy.
    - „Ogranicz animacje” w systemie: pasek stoi, przesuwa się tylko ręką.
@@ -26,7 +28,10 @@
   'use strict';
 
   var PREDKOSC = 34; // galeria: piksele na sekundę
+  var DRYF = 14; // opinie: tak wolno suną, zanim podjedzie następna karta
   var SPREZYNA = 8; // im więcej, tym szybszy dojazd do karty
+  var SPREZYNA_SAMA = 5.5; // opinie podjeżdżające same: łagodniej niż po kliknięciu
+  var KOLYSANIE = 2; // opinie: największe wychylenie karty w stopniach
   var PROG = 6; // od tylu pikseli ruch palca to przeciąganie, a nie klik
   var POLE = 146000; // opinie: ile pikseli kwadratowych ma karta na komputerze
 
@@ -61,7 +66,10 @@
     var cel = null; // dokąd jedzie sprężyna (null = jazda swobodna)
     var celNr = -1;
     var teraz = -1; // numer aktywnej karty
-    var pochyl = 0;
+    var sprezyna = SPREZYNA;
+    var pochyl = 0; // galeria: przekoszenie przy dużej prędkości
+    var kat = 0; // opinie: wychylenie wahadła i jego prędkość
+    var katV = 0;
 
     var stan = { widoczny: false, wjazd: true, mysz: false, fokus: false, stop: false, podglad: false, trzyma: false };
     var wolneOd = 0; // do tej chwili pasek nie rusza sam
@@ -98,7 +106,8 @@
       });
       widoczne.forEach(function (el, i) {
         var prop = proporcje[i];
-        var k = { el: el, szer: el.offsetWidth, wys: 0, punkt: 0, y: 0, x: null, blisko: false };
+        // luz: każda karta kołysze się trochę inaczej
+        var k = { el: el, szer: el.offsetWidth, wys: 0, punkt: 0, y: 0, x: null, blisko: false, luz: 0.75 + ((i * 37) % 11) / 20 };
         k.wys = !plynie && prop ? k.szer / prop : el.offsetHeight;
         najwyzsza = Math.max(najwyzsza, k.wys);
         najszersza = Math.max(najszersza, k.szer);
@@ -168,19 +177,23 @@
           continue; // poza ekranem przed i po: nie ma czego ruszać
         }
         k.x = ekran;
-        // Daleka karta bez „3d”, żeby nie dostawała własnej warstwy (glowna.css)
-        var t = (blisko ? 'translate3d(' : 'translate(') + ekran.toFixed(2) + 'px,' + k.y.toFixed(1) + (blisko ? 'px,0)' : 'px)');
+        var y = k.y;
+        var ksztalt = '';
         if (plynie) {
-          if (Math.abs(pochyl) > 0.05) t += ' skewX(' + pochyl.toFixed(2) + 'deg)';
+          if (Math.abs(pochyl) > 0.05) ksztalt = ' skewX(' + pochyl.toFixed(2) + 'deg)';
         } else {
           // Karta, która wychodzi z kadru, lekko się cofa
           var bok = srodek
             ? Math.abs(d) / (k.szer * 1.1)
             : Math.max(margines - ekran, ekran + k.szer - (W - margines), 0) / k.szer;
           bok = Math.min(bok, 1);
-          t += ' scale(' + (1 - (srodek ? 0.06 : 0.12) * bok * (2 - bok)).toFixed(4) + ')';
+          var skala = 1 - (srodek ? 0.06 : 0.12) * bok * (2 - bok);
+          y += ((1 - skala) * k.wys) / 2; // karta wisi za górny brzeg (glowna.css), a maleje do środka
+          ksztalt = ' scale(' + skala.toFixed(4) + ')';
+          if (Math.abs(kat) > 0.02) ksztalt += ' rotate(' + (kat * k.luz).toFixed(2) + 'deg)';
         }
-        k.el.style.transform = t;
+        // Daleka karta bez „3d”, żeby nie dostawała własnej warstwy (glowna.css)
+        k.el.style.transform = (blisko ? 'translate3d(' : 'translate(') + ekran.toFixed(2) + 'px,' + y.toFixed(1) + (blisko ? 'px,0)' : 'px)') + ksztalt;
       }
       oznacz(false);
     }
@@ -258,24 +271,29 @@
       klatkaId = null;
       var dt = Math.min((czas - poprzednia) / 1000, 0.05);
       poprzednia = czas;
+      if (chwyt && v && czas - chwyt.probki[chwyt.probki.length - 1][0] > 90) v = 0; // palec stoi
       if (dt > 0 && !stan.trzyma) {
+        var docelowa = samMoze(czas) ? (plynie ? PREDKOSC : DRYF) : 0;
         if (cel !== null) {
-          // Sprężyna z tłumieniem krytycznym: dojeżdża i nie buja
+          // Sprężyna z tłumieniem krytycznym: dojeżdża i nie buja. W opiniach cel
+          // sunie razem z paskiem, więc po dojeździe nic nie staje w miejscu
+          var dryf = plynie ? 0 : docelowa;
           var o = x - cel;
-          var e = Math.exp(-SPREZYNA * dt);
-          var t = (v + SPREZYNA * o) * dt;
+          var e = Math.exp(-sprezyna * dt);
+          var t = (v - dryf + sprezyna * o) * dt;
+          cel += dryf * dt;
           x = cel + (o + t) * e;
-          v = (v - SPREZYNA * t) * e;
-          if (Math.abs(x - cel) < 0.3 && Math.abs(v) < 6) {
+          v = (v - dryf - sprezyna * t) * e + dryf;
+          if (Math.abs(x - cel) < 0.3 && Math.abs(v - dryf) < 6) {
             x = cel;
-            v = 0;
+            v = dryf;
             cel = null;
             celNr = -1;
             if (petla) x = reszta(x, P);
             odliczajOdNowa();
+            odliczanie();
           }
         } else {
-          var docelowa = plynie && samMoze(czas) ? PREDKOSC : 0;
           // Rozpędzony pasek hamuje dłużej niż rusza
           v += (docelowa - v) * (1 - Math.exp(-dt * (Math.abs(v) > PREDKOSC * 1.5 ? 2.1 : 3.4)));
           x += v * dt;
@@ -287,6 +305,13 @@
       if (plynie) {
         var p = Math.abs(v) < 160 || spokoj.matches ? 0 : Math.max(-2.4, Math.min(2.4, v / 700));
         pochyl += (p - pochyl) * (1 - Math.exp(-dt * 9));
+      } else if (spokoj.matches) {
+        kat = katV = 0;
+      } else {
+        // Wahadło: karty zostają w tyle, gdy pasek rusza, i dobujają się po dojeździe
+        var wychyl = Math.max(-KOLYSANIE, Math.min(KOLYSANIE, -v / 230));
+        katV += ((wychyl - kat) * 72 - katV * 4.6) * dt;
+        kat += katV * dt;
       }
       rysuj();
       if (trzebaRysowac(czas)) klatkaId = requestAnimationFrame(klatka);
@@ -295,7 +320,8 @@
 
     function trzebaRysowac(czas) {
       if (!stan.widoczny) return false;
-      return cel !== null || stan.trzyma || Math.abs(v) > 0.6 || Math.abs(pochyl) > 0.06 || (plynie && samMoze(czas));
+      return cel !== null || stan.trzyma || Math.abs(v) > 0.6 || Math.abs(pochyl) > 0.06 ||
+        Math.abs(kat) > 0.02 || Math.abs(katV) > 0.2 || samMoze(czas);
     }
 
     function rusz() {
@@ -327,13 +353,15 @@
 
     /* ---- Dojazd do karty ----------------------------------------------- */
 
-    function jedz(nr, kierunek, odRazu) {
+    function jedz(nr, kierunek, odRazu, sama) {
       if (!karty.length) return;
+      sprezyna = sama ? SPREZYNA_SAMA : SPREZYNA;
       nr = reszta(nr, karty.length);
       var d = odleglosc(karty[nr].punkt);
       if (petla && kierunek > 0 && d < -1) d += P;
       if (petla && kierunek < 0 && d > 1) d -= P;
       var dokad = x + d;
+      if (sama) dokad -= DRYF * 1.2; // potem dalej wolno sunie, więc staje trochę przed miejscem
       if (!petla) dokad = Math.min(Math.max(dokad, min), max);
       if (dokad < -1) okrazenie = true;
       if (odRazu || spokoj.matches) {
@@ -396,7 +424,7 @@
         jedz(nr, 0);
       });
       kreski.addEventListener('animationend', function (e) {
-        if (e.animationName === 'odliczanie' && samMoze(performance.now())) jedz(teraz + 1, 1);
+        if (e.animationName === 'odliczanie' && samMoze(performance.now())) jedz(teraz + 1, 1, false, true);
       });
     }
 
@@ -460,11 +488,11 @@
       tor.classList.remove('is-przeciagany');
       if (ruszyl) {
         blokujKlik = true;
-        odczekaj(e.pointerType === 'mouse' ? 0 : 1600);
+        odczekaj(e.pointerType === 'mouse' ? 0 : plynie ? 1600 : 2400);
         if (!plynie) {
           // Opinie: dojazd do karty, do której i tak dotarłby rozpęd
           var stare = x;
-          x += v * 0.2;
+          x += v * 0.42;
           var nr = najblizsza();
           x = stare;
           jedz(nr, 0);
@@ -618,16 +646,14 @@
     // Filtr opinii (main.js) zmienia liczbę kart
     tor.addEventListener('jd:pasek-zmiana', function () { odNowa(true); });
 
-    // Przewijanie strony lekko popycha galerię
-    if (plynie) {
-      var ostatniY = window.scrollY;
-      window.addEventListener('scroll', function () {
-        var dy = window.scrollY - ostatniY;
-        ostatniY = window.scrollY;
-        if (!samMoze(performance.now()) || cel !== null) return;
-        v = Math.max(-420, Math.min(420, v + dy * 0.9));
-      }, { passive: true });
-    }
+    // Przewijanie strony lekko popycha pasek
+    var ostatniY = window.scrollY;
+    window.addEventListener('scroll', function () {
+      var dy = window.scrollY - ostatniY;
+      ostatniY = window.scrollY;
+      if (!samMoze(performance.now()) || cel !== null) return;
+      v = Math.max(-420, Math.min(420, v + dy * 0.9));
+    }, { passive: true });
 
     rusz();
   }

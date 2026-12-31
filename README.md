@@ -131,24 +131,22 @@ nowe kolumny i bez migracji panel przestałby działać.
 Czysty HTML, CSS i JavaScript, bez bibliotek:
 
 - `static/css/glowna.css` — strona główna, `static/css/style.css` — część wspólna wszystkich stron.
-- `static/js/scena.js` — nagłówek: droga zza kierownicy i zdjęcia na całym tle, które przechodzą jedno w drugie.
-- `static/js/pasek-auto.js` — przesuwane paski galerii i opinii.
+- `static/js/scena.js` — nagłówek: droga zza kierownicy o zachodzie słońca, a na telefonie i tablecie także zdjęcia, które przechodzą jedno w drugie.
+- `static/js/pasek-auto.js` — przesuwane paski: galeria płynie, a w opiniach co chwilę podjeżdża następna karta (jak często, mówi `--postoj` przy `#opinie` w `glowna.css`).
 - `static/js/podglad.js` — podgląd zdjęć i filmów na cały ekran; film rusza bez dźwięku.
 - `static/js/main.js` — menu, liczniki cen, konwój w „O mnie”, auto w górnej belce.
+
+**Nagłówek ma dwa układy.** Telefon, tablet trzymany pionowo i wąskie okno: tłem są zdjęcia, a tekst leży na nich.
+Monitor i urządzenie trzymane poziomo: cały nagłówek wypełnia animacja, bez zdjęć (przeglądarka ich nie pobiera).
+Warunek jest w `glowna.css`, w `<source>` pierwszego zdjęcia i, odwrócony, w `preload` w `index.html`.
 
 **Nowe zdjęcie w tle nagłówka:** dopisz `<img>` w `<template id="hero-zdjecia">` w `static/index.html`.
 W `style` podaj ramkę, w której mieszczą się obie twarze (ułamki szerokości i wysokości zdjęcia):
 `--x0` lewa krawędź, `--x1` prawa, `--y0` czubek głowy, `--y1` broda. Strona sama dobiera powiększenie,
-więc na każdym ekranie twarze są całe i nie leżą pod tekstem. Dodatkowo: `--j` rozjaśnia ciemne zdjęcie
-(1 = bez zmian), `--a` to wysokość podzielona przez szerokość (domyślnie 1.3334, czyli pionowe 3:4),
-a `--pc` powiększa zdjęcie na komputerze (np. 1.05, gdy twarze zajmują mało miejsca na szerokość).
-Pierwsze zdjęcie po wejściu na stronę jest wpisane osobno: `<div class="hero-foto">` i `preload` w `<head>`.
-
-Zdjęcie jest przezroczystym tłem całego nagłówka, także pod tekstem, a u dołu wtapia się w zachód słońca.
-Twarze zachowują proporcje, a resztę kadru `scena.js` rozciąga do krawędzi okna. Gdy rozciągnięte miejsce
-wygląda dziwnie (np. ręka przy lewym brzegu), pomagają `--xl`, `--lewa` i `--plama`, opisane w `index.html`.
+więc twarze są zawsze całe. Dodatkowo: `--j` rozjaśnia ciemne zdjęcie (1 = bez zmian), a `--a` to wysokość
+podzielona przez szerokość (domyślnie 1.3334, czyli pionowe 3:4). Pierwsze zdjęcie po wejściu na stronę jest
+wpisane osobno: `<div class="hero-foto">` i `preload` w `<head>`.
 Jak mocno widać zdjęcia, ustawia jedna liczba: `--moc` w `.hero-foto` (`glowna.css`, od 0 do 1).
-Na dużym monitorze nagłówek i tekst rosną razem z oknem (`--wys-hero`).
 
 **Licznik cen** czyta kwoty z cennika i schodzi do nich w dwóch krokach: co 10 zł, a od 1000 zł (pakiet) co 100 zł.
 
