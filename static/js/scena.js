@@ -111,9 +111,15 @@
     x.fillRect(0, 0, 128, 128);
     return c;
   }
-  var cieple = poswiata(255, 190, 96);
-  var biale = poswiata(255, 240, 214);
-  var czerwone = poswiata(255, 58, 38);
+  var cieple;
+  var biale;
+  var czerwone;
+  function poswiaty() {
+    cieple = poswiata(255, 190, 96);
+    biale = poswiata(255, 240, 214);
+    czerwone = poswiata(255, 58, 38);
+  }
+  poswiaty();
 
   /* Kierunek jazdy (w radianach) na danym metrze: dwie łagodne fale. */
   var A1 = 0.085, L1 = 96, A2 = 0.045, L2 = 41, P2 = 1.7;
@@ -667,8 +673,9 @@
   var ostatniZjazd = 0;
   var ostatniZachod = -1;
   function zjazd() {
+    var y = spokoj.matches ? 0 : window.scrollY; // „ogranicz animacje”: słońce stoi
     if (zdjecia) {
-      var u = Math.min(Math.max(window.scrollY / (wysHero * 0.75), 0), 1);
+      var u = Math.min(Math.max(y / (wysHero * 0.75), 0), 1);
       if (Math.abs(u - ostatniZjazd) >= 0.002) {
         ostatniZjazd = u;
         foto.style.setProperty('--zjazd', u.toFixed(3));
@@ -679,7 +686,7 @@
     // Zachodzi od chwili, gdy horyzont jest dobrze widoczny, aż dojdzie prawie do górnej krawędzi
     var ekran = window.innerHeight;
     var start = Math.min(horyzontY, ekran * 0.8);
-    var z = Math.min(Math.max((start - (horyzontY - window.scrollY)) / Math.max(start - ekran * 0.14, 1), 0), 1);
+    var z = Math.min(Math.max((start - (horyzontY - y)) / Math.max(start - ekran * 0.14, 1), 0), 1);
     if (Math.abs(z - ostatniZachod) < 0.002) return;
     ostatniZachod = z;
     warstwy.slonce.style.transform = 'translate3d(0,' + (z * promien * 1.8).toFixed(1) + 'px,0)';
@@ -765,6 +772,17 @@
       if (klatkaId !== null) przygotuj(); // np. obrócony tablet: teraz potrzebne są zdjęcia
     }, 90);
   }
+  /* Przeglądarka zrestartowała grafikę (np. aktualizacja sterownika, telefon
+     odzyskujący pamięć): płótna są puste, więc malujemy wszystko od nowa. */
+  var poPowrocie = null;
+  hero.addEventListener('contextrestored', function () {
+    clearTimeout(poPowrocie);
+    poPowrocie = setTimeout(function () {
+      poswiaty();
+      ostatniUklad = '';
+      noweOkno();
+    }, 120);
+  }, true);
   if ('ResizeObserver' in window) new ResizeObserver(noweOkno).observe(hero);
   else window.addEventListener('resize', noweOkno);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(noweOkno); // napisy mają już swoją szerokość
@@ -776,7 +794,7 @@
   }
   document.addEventListener('visibilitychange', odswiez);
   window.addEventListener('load', function () { if (klatkaId !== null) przygotuj(); });
-  if (spokoj.addEventListener) spokoj.addEventListener('change', odswiez);
+  if (spokoj.addEventListener) spokoj.addEventListener('change', function () { odswiez(); zjazd(); });
 
   // Przewijanie dodaje trochę gazu, kursor lekko „rozgląda się” na boki
   var ostatniY = window.scrollY;

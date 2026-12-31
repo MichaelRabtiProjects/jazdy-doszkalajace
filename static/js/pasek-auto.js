@@ -16,7 +16,8 @@
      z prawej.
    - Pasek ma pęd: rozpędzony ręką zwalnia łagodnie do swojej prędkości,
      a nie staje w miejscu. Dojazd do karty liczy tłumiona sprężyna, a kołysanie
-     opinii wahadło. Przewijanie strony lekko popycha oba paski.
+     opinii wahadło. Przewijanie strony lekko popycha paski, a na telefonie
+     tylko kołysze kartą opinii, żeby jej nie wypchnąć z ekranu.
    - Mysz nad paskiem, palec, fokus z klawiatury i otwarty podgląd
      zatrzymują ruch. Poza ekranem i w tle nic się nie liczy.
    - „Ogranicz animacje” w systemie: pasek stoi, przesuwa się tylko ręką.
@@ -32,6 +33,7 @@
   var SPREZYNA = 8; // im więcej, tym szybszy dojazd do karty
   var SPREZYNA_SAMA = 5.5; // opinie podjeżdżające same: łagodniej niż po kliknięciu
   var KOLYSANIE = 2; // opinie: największe wychylenie karty w stopniach
+  var TRACENIE = 15; // telefon: jak mocno przewijanie strony kołysze kartą opinii
   var PROG = 6; // od tylu pikseli ruch palca to przeciąganie, a nie klik
   var POLE = 146000; // opinie: ile pikseli kwadratowych ma karta na komputerze
 
@@ -297,6 +299,7 @@
           // Rozpędzony pasek hamuje dłużej niż rusza
           v += (docelowa - v) * (1 - Math.exp(-dt * (Math.abs(v) > PREDKOSC * 1.5 ? 2.1 : 3.4)));
           x += v * dt;
+          if (x < -4) okrazenie = true; // cofnął się przed pierwszą kartę: bez dziury z lewej
           if (!petla) {
             if (x < min || x > max) cel = Math.min(Math.max(x, min), max);
           }
@@ -430,12 +433,14 @@
 
     /* ---- Mysz i palec --------------------------------------------------- */
 
-    var chwyt = null; // {id, x0, y0, start, ruszyl, probki}
+    var chwyt = null; // {id, x0, y0, start, nr, ruszyl, probki}
     var blokujKlik = false;
 
     tor.addEventListener('pointerdown', function (e) {
       if (e.button !== 0 || chwyt || powiekszona()) return;
-      chwyt = { id: e.pointerId, x0: e.clientX, y0: e.clientY, start: x, ruszyl: false, probki: [[e.timeStamp, e.clientX]] };
+      // Kolejne szybkie machnięcie liczy się od karty, do której pasek właśnie jedzie
+      var skad = celNr >= 0 && sprezyna === SPREZYNA ? celNr : teraz;
+      chwyt = { id: e.pointerId, x0: e.clientX, y0: e.clientY, start: x, nr: skad, ruszyl: false, probki: [[e.timeStamp, e.clientX]] };
       blokujKlik = Math.abs(v) > 200; // złapanie rozpędzonego paska to nie klik w zdjęcie
       stan.trzyma = true;
       cel = null;
@@ -483,6 +488,7 @@
       if (!chwyt || e.pointerId !== chwyt.id) return;
       var ruszyl = chwyt.ruszyl;
       v = ruszyl && e.type === 'pointerup' ? predkoscReki(e.timeStamp) : 0;
+      var skad = chwyt.nr;
       chwyt = null;
       stan.trzyma = false;
       tor.classList.remove('is-przeciagany');
@@ -495,6 +501,12 @@
           x += v * 0.42;
           var nr = najblizsza();
           x = stare;
+          if (srodek) {
+            // Telefon: jedno machnięcie to jedna karta, żeby żadnej nie przeskoczyć
+            var ile = nr - skad;
+            if (petla) ile = reszta(ile + karty.length / 2, karty.length) - karty.length / 2;
+            nr = skad + Math.max(-1, Math.min(1, ile));
+          }
           jedz(nr, 0);
         } else if (spokoj.matches) {
           v = 0;
@@ -646,13 +658,14 @@
     // Filtr opinii (main.js) zmienia liczbę kart
     tor.addEventListener('jd:pasek-zmiana', function () { odNowa(true); });
 
-    // Przewijanie strony lekko popycha pasek
+    // Przewijanie strony lekko popycha pasek, a na telefonie kołysze kartą
     var ostatniY = window.scrollY;
     window.addEventListener('scroll', function () {
       var dy = window.scrollY - ostatniY;
       ostatniY = window.scrollY;
       if (!samMoze(performance.now()) || cel !== null) return;
-      v = Math.max(-420, Math.min(420, v + dy * 0.9));
+      if (srodek) katV = Math.max(-TRACENIE, Math.min(TRACENIE, katV + dy * 0.3));
+      else v = Math.max(-420, Math.min(420, v + dy * 0.9));
     }, { passive: true });
 
     rusz();

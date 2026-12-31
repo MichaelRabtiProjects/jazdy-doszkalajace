@@ -592,10 +592,27 @@ html:not(.js-reveal) .trasa-auto {
   }
 }
 
+/* Wąsko: na desce rozdzielczej jest za mało miejsca, więc informacje stoją
+   pod tekstem, zamiast na niego nachodzić */
+@media (min-width: 560px) and (max-width: 43.7em) and (orientation: landscape) {
+  .hero-tekst {
+    padding-bottom: 26px;
+  }
+
+  .hero-trust {
+    position: static;
+    margin-top: 22px;
+  }
+}
+
 /* Telefon trzymany poziomo: przyciski też przed opisem */
 @media (min-width: 560px) and (max-width: 1100.98px) and (max-height: 480px) and (orientation: landscape) {
-  .hero-lead {
+  .hero-lead,
+  .hero-trust {
     order: 1;
+  }
+
+  .hero-lead {
     margin: 20px 0 0;
   }
 
@@ -2581,4 +2598,32 @@ html.podglad-otwarty {
 
 html.podglad-otwarty .js-fab {
   margin-right: var(--pasek-okna, 0px);
+}
+
+/* Wydruk (np. cennik na kartce): nagłówek to sam tekst, bez malowanej sceny */
+@media print {
+  .hero {
+    min-height: 0;
+    background: none;
+  }
+
+  .hero-scena,
+  .hero-stop {
+    display: none;
+  }
+
+  .hero-inner {
+    padding-block: 24px 0;
+  }
+
+  .hero-tekst {
+    width: auto;
+    padding-bottom: 0;
+  }
+
+  .hero,
+  .hero * {
+    color: #1b1d21 !important;
+    text-shadow: none !important;
+  }
 }

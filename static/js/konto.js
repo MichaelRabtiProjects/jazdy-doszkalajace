@@ -12,6 +12,7 @@
   var tresc = document.getElementById('konto-tresc');
   var gora = document.getElementById('gora'); // zachód słońca, powitanie i elka
   var narysowany = ''; // ostatnio pokazany widok: karty wjeżdżają tylko za pierwszym razem
+  var narysowanoDnia = '';
   // Wejście z grafiku ("Zaloguj się, żeby zobaczyć wolne terminy",
   // js/grafik.js) — po zalogowaniu z kompletem danych wracamy do grafiku.
   var POWROT_GRAFIK = /[?&]powrot=grafik(&|$)/.test(window.location.search);
@@ -159,9 +160,8 @@
   function teraz() {
     var c = new Intl.DateTimeFormat('sv-SE', {
       timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
-    }).format(new Date()).split(' ');
-    var g = c[1].split(':');
-    return { data: c[0], minuta: g[0] * 60 + +g[1] };
+    }).format(new Date()).match(/\d+/g);
+    return { data: c.slice(0, 3).join('-'), minuta: c[3] * 60 + +c[4] };
   }
   function zaIleDni(data, dzis) {
     return Math.round((Date.parse(data) - Date.parse(dzis)) / 864e5);
@@ -284,6 +284,7 @@
     var html = '';
     var jazda = null; // najbliższa
     var czas = teraz();
+    narysowanoDnia = czas.data;
     if (w === 'ladowanie') {
       html = '<p class="konto-laduje"><span class="visually-hidden">…</span></p>';
     } else if (w === 'wylaczone') {
@@ -460,6 +461,13 @@
 
   // Przełącznik PL / EN na górze strony — przerysowujemy teksty
   document.addEventListener('jd:jezyk', rysuj);
+
+  // Karta otwarta od wczoraj: „jutro” musi zmienić się w „dziś”
+  function poPowrocie() {
+    if (!document.hidden && stan.widok === 'panel' && teraz().data !== narysowanoDnia) rysuj();
+  }
+  document.addEventListener('visibilitychange', poPowrocie);
+  window.addEventListener('pageshow', poPowrocie);
 
   function start() {
     ustaw({ widok: 'ladowanie', blad: '', info: '', wysylanie: false });
