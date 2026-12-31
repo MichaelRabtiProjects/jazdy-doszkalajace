@@ -322,31 +322,29 @@
   if (kolejka.length) kolejka.push(foto.querySelector('img').cloneNode());
   var nastepne = 0;
   var gotowe = null; // wczytane zdjęcie, które czeka na swoją latarnię
+  var pobieram = false;
   var zmiana = false;
   var latarnieOdZmiany = 0;
 
   function przygotuj() {
-    if (!kolejka.length || gotowe || document.readyState !== 'complete') return;
+    if (!kolejka.length || gotowe || pobieram || document.readyState !== 'complete') return;
+    pobieram = true;
     // importNode, nie cloneNode: zdjęcia w <template> należą do osobnego,
     // „uśpionego” dokumentu i kopia zrobiona w nim nigdy by się nie pobrała
-    var wzor = kolejka[nastepne];
-    var img = document.importNode(wzor, false);
+    var img = document.importNode(kolejka[nastepne], false);
     nastepne = (nastepne + 1) % kolejka.length;
-    var ok = function () { gotowe = img; };
-    var pech = function () {
-      // Tego zdjęcia nie ma (np. brak internetu): wypada z kolejki, próbujemy następne
-      if (kolejka.length < 2) return;
-      kolejka.splice(kolejka.indexOf(wzor), 1);
-      nastepne %= kolejka.length;
-      przygotuj();
-    };
+    var ok = function () { pobieram = false; gotowe = img; };
+    // Nie wczytało się (np. brak internetu): przy kolejnej latarni pobierze się
+    // następne, a to wróci w następnej kolejce
+    var pech = function () { pobieram = false; };
     if (img.decode) img.decode().then(ok, pech);
     else { img.onload = ok; img.onerror = pech; }
   }
 
   /** Następne zdjęcie powoli przenika przez poprzednie, bez żadnych błysków. */
   function zmienZdjecie() {
-    if (!gotowe || zmiana || !foto.animate) return;
+    if (!gotowe) return przygotuj();
+    if (zmiana || !foto.animate) return;
     zmiana = true;
     latarnieOdZmiany = 0;
     var stare = foto.querySelector('img');

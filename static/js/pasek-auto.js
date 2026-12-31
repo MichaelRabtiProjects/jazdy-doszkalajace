@@ -168,7 +168,8 @@
           continue; // poza ekranem przed i po: nie ma czego ruszać
         }
         k.x = ekran;
-        var t = 'translate3d(' + ekran.toFixed(2) + 'px,' + k.y.toFixed(1) + 'px,0)';
+        // Daleka karta bez „3d”, żeby nie dostawała własnej warstwy (glowna.css)
+        var t = (blisko ? 'translate3d(' : 'translate(') + ekran.toFixed(2) + 'px,' + k.y.toFixed(1) + (blisko ? 'px,0)' : 'px)');
         if (plynie) {
           if (Math.abs(pochyl) > 0.05) t += ' skewX(' + pochyl.toFixed(2) + 'deg)';
         } else {

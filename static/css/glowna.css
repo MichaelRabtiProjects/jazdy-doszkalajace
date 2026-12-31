@@ -294,7 +294,7 @@ html:not(.js-reveal) .trasa-auto {
 
 .h1-glowne {
   display: block;
-  font-size: clamp(3.3rem, 15.4vw, 4.6rem);
+  font-size: clamp(min(3.3rem, 16.5vw), 15.4vw, 4.6rem); /* min(): duża czcionka w telefonie nie wychodzi za ekran */
   line-height: 0.9;
   letter-spacing: -0.012em;
 }
@@ -466,6 +466,18 @@ html:not(.js-reveal) .trasa-auto {
   }
 }
 
+/* Tutaj zdjęcie nie sięga do zachodu słońca, więc samo łagodnie gaśnie z każdej strony */
+@media (min-width: 600px) and (max-width: 899px) {
+  .hero-foto img {
+    --s: max(0, var(--x0) - 0.18);
+    --e: max(0.22, var(--x0) + 0.03);
+    --z-gory: linear-gradient(180deg, rgba(0, 0, 0, 0.1), #000 calc(var(--y0) * 100%));
+    --z-dolu: linear-gradient(180deg, #000 calc(var(--y1) * 100%), rgba(0, 0, 0, 0.5) calc((var(--y1) * 0.65 + 0.35) * 100%), rgba(0, 0, 0, 0.15) calc((var(--y1) * 0.3 + 0.7) * 100%), transparent 100%);
+    -webkit-mask-image: var(--z-lewej), var(--z-dolu), var(--z-gory);
+    mask-image: var(--z-lewej), var(--z-dolu), var(--z-gory);
+  }
+}
+
 /* ---- Zatrzymanie ruchu w tle: dyskretny znak w rogu --------------------- */
 .hero-stop {
   position: absolute;
@@ -509,8 +521,8 @@ html:not(.js-reveal) .trasa-auto {
 @media (min-width: 900px) {
   .hero-stop {
     left: auto;
-    right: 14px;
-    bottom: 12px;
+    right: 18px; /* obwódka przy klawiaturze nie chowa się za zaokrąglonym rogiem */
+    bottom: 16px;
   }
 }
 
@@ -700,12 +712,14 @@ html:not(.js-reveal) .trasa-auto {
   }
 }
 
-/* Bardzo szeroki ekran: zdjęcie zostaje przy drodze i gaśnie też z prawej */
+/* Bardzo szeroki ekran: zdjęcie zostaje przy drodze i gaśnie też z prawej.
+   Tylko gdy twarz sięga samego brzegu zdjęcia (--x1: 1), stoi ono przy
+   krawędzi okna i nie gaśnie, żeby nikt nie był ucięty (--brzeg: 1). */
 @media (min-width: 2881px) {
   .hero-foto {
     --szer: 1332px;
-    right: calc((100vw - 2880px) / 2);
-    width: 2160px;
+    --bok: calc((100vw - 2880px) / 2);
+    width: calc(2160px + var(--bok));
   }
 
   .hero:lang(en) .hero-foto {
@@ -713,7 +727,9 @@ html:not(.js-reveal) .trasa-auto {
   }
 
   .hero-foto img {
-    --z-prawej: #000 calc(min(0.95, var(--x1)) * 100%), transparent 100%;
+    --brzeg: clamp(0, (var(--x1) - 0.95) * 100, 1);
+    --z-prawej: #000 calc((min(0.95, var(--x1)) + var(--brzeg)) * 100%), transparent calc((1 + var(--brzeg)) * 100%);
+    right: calc(var(--bok) * (1 - var(--brzeg)));
   }
 }
 
@@ -1311,17 +1327,13 @@ html:not(.js-reveal) .trasa-auto {
   position: absolute;
   left: 0;
   top: 0;
-  backface-visibility: hidden;
 }
 
+/* Pamięć karty graficznej zajmują tylko karty blisko ekranu (słabsze telefony).
+   Dalekich nie ukrywamy, bo zniknęłyby też z czytników ekranu. */
 .is-silnik > .is-blisko {
+  backface-visibility: hidden;
   will-change: transform;
-}
-
-/* Karty daleko poza ekranem nie zajmują pamięci karty graficznej (słabsze
-   telefony). Ta z tabindex=0 zostaje, żeby dało się na nią wejść Tabem. */
-.is-silnik > [tabindex="-1"]:not(.is-blisko) {
-  visibility: hidden;
 }
 
 /* Karty sprzed pierwszej: przed startem po lewej nie ma nic, pokazują się,
@@ -2194,6 +2206,13 @@ html:not(.js-reveal) .pasek-stery {
   margin-top: clamp(40px, 5vw, 64px);
   padding-top: 28px;
   border-top: 2px solid rgba(27, 29, 33, 0.22);
+}
+
+/* Bardzo duża czcionka w telefonie: długie słowa i e-mail łamią się, strona nie jeździ w bok */
+.khaled-uklad > *,
+.contact-grid > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .contact-grid p {

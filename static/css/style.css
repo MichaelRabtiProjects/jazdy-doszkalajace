@@ -623,6 +623,7 @@ section[id] {
   html.menu-otwarte {
     overflow: hidden;
     scrollbar-gutter: stable; /* okno na komputerze: nagłówek nie skacze */
+    background: var(--noc); /* pasek po suwaku ciemny jak menu */
   }
 }
 
@@ -829,7 +830,7 @@ section[id] {
 }
 
 .section-title {
-  font-size: clamp(2.8rem, 5.6vw, 4.5rem);
+  font-size: clamp(min(2.8rem, 19vw), 5.6vw, 4.5rem);
   line-height: 0.98;
   letter-spacing: -0.006em;
   margin: 0 0 0.36em;
@@ -1687,6 +1688,13 @@ button.gk-godzina:hover {
 .gk-kwoty strong,
 .gk-nowrap {
   white-space: nowrap;
+}
+
+/* Bardzo duża czcionka w telefonie: numer może się złamać, strona nie jeździ w bok */
+@media (max-width: 21.9em) {
+  .gk-nowrap {
+    white-space: normal;
+  }
 }
 
 .gk-form {

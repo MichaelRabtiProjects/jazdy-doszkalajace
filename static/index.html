@@ -90,9 +90,9 @@
 }
 </script>
 
-<link rel="stylesheet" href="css/style.css?v=20261231f">
+<link rel="stylesheet" href="css/style.css?v=20261231g">
 
-<link rel="stylesheet" href="css/glowna.css?v=20261231f">
+<link rel="stylesheet" href="css/glowna.css?v=20261231g">
 
 <!--
   Pierwsze zdjęcie w tle nagłówka (hero) widać od razu po wejściu — preload
@@ -271,7 +271,8 @@ M1111.3 240v-111h6.3v2.8h11.1v108.2z"/><path d="M0 240v-8h20c.5 0 1.8-2.7 3.6-2.
          dopóki nie poprosi o nie js/scena.js. Nowe zdjęcie = nowa linijka
          z ramką twarzy jak wyżej; --j rozjaśnia ciemne zdjęcie, --pc lekko
          powiększa je na komputerze, a --a to wysokość podzielona przez
-         szerokość (domyślnie pionowe 3:4). -->
+         szerokość (domyślnie pionowe 3:4). --z-prawej przygasza tablicę WORD,
+         żeby jej napisy nie konkurowały z nagłówkiem. -->
     <template id="hero-zdjecia">
       <img src="img/galeria/zadowolona-kursantka-z-instruktorem-jazdy-kat-b-warszawa.webp" width="1080" height="1440" style="--x0:.1;--x1:.94;--y0:.24;--y1:.7;--j:1.4" alt="">
       <img src="img/galeria/instruktor-nauki-jazdy-z-kursantka-jazda-nocna-warszawa.webp" width="1080" height="1440" style="--x0:.13;--x1:.93;--y0:.15;--y1:.68;--pc:1.05" alt="">
@@ -282,7 +283,7 @@ M1111.3 240v-111h6.3v2.8h11.1v108.2z"/><path d="M0 240v-8h20c.5 0 1.8-2.7 3.6-2.
       <img src="img/galeria/jazdy-doszkalajace-dla-kobiet-instruktor-wawer.webp" width="1080" height="1441" style="--x0:.27;--x1:.81;--y0:.23;--y1:.57;--j:1.45" alt="">
       <img src="img/galeria/jazdy-doszkalajace-kat-b-wawer.webp" width="1400" height="1866" style="--x0:.37;--x1:.88;--y0:.42;--y1:.73;--j:.9" alt="">
       <img src="img/galeria/jazdy-doszkalajace-bez-stresu-kursantka-warszawa.webp" width="1080" height="1440" style="--x0:.25;--x1:.9;--y0:.21;--y1:.6;--j:1.1" alt="">
-      <img src="img/galeria/instruktor-jazdy-doszkalajacej-warszawa.webp" width="881" height="1176" style="--x0:.38;--x1:1;--y0:.455;--y1:.72;--j:.75" alt="">
+      <img src="img/galeria/instruktor-jazdy-doszkalajacej-warszawa.webp" width="881" height="1176" style="--x0:.38;--x1:1;--y0:.455;--y1:.72;--j:.75;--z-prawej:#000 64%,rgba(0,0,0,.42) 84%" alt="">
       <img src="img/galeria/samochod-do-nauki-jazdy-doszkalajacej-warszawa.webp" width="881" height="1176" style="--x0:.56;--x1:.9;--y0:.25;--y1:.6;--j:.8" alt="">
       <img src="img/galeria/nauka-jazdy-bezstresowo.webp" width="859" height="1146" style="--x0:.48;--x1:1;--y0:.31;--y1:.69" alt="">
       <img src="img/galeria/kursant-po-jezdzie.webp" width="859" height="1146" style="--x0:.1;--x1:.78;--y0:.17;--y1:.6" alt="">
@@ -1248,13 +1249,13 @@ M1111.3 240v-111h6.3v2.8h11.1v108.2z"/><path d="M0 240v-8h20c.5 0 1.8-2.7 3.6-2.
   <button type="button" class="podglad-btn podglad-next" id="lightbox-next" aria-label="Następny" data-i18n-attr="aria-label:lightbox-next-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
 </dialog>
 
-<script src="js/i18n-data-index.js?v=20261231f"></script>
-<script src="js/i18n.js?v=20261231f"></script>
-<script src="js/main.js?v=20261231f"></script>
-<script src="js/pasek-auto.js?v=20261231f"></script>
-<script src="js/podglad.js?v=20261231f"></script>
-<script src="js/scena.js?v=20261231f"></script>
-<script src="js/grafik.js?v=20261231f"></script>
-<script src="js/konto-przycisk.js?v=20261231f"></script>
+<script src="js/i18n-data-index.js?v=20261231g"></script>
+<script src="js/i18n.js?v=20261231g"></script>
+<script src="js/main.js?v=20261231g"></script>
+<script src="js/pasek-auto.js?v=20261231g"></script>
+<script src="js/podglad.js?v=20261231g"></script>
+<script src="js/scena.js?v=20261231g"></script>
+<script src="js/grafik.js?v=20261231g"></script>
+<script src="js/konto-przycisk.js?v=20261231g"></script>
 </body>
 </html>
