@@ -191,7 +191,7 @@
       karty.forEach(function (k) {
         if (k.wczytana || k.x === null) return;
         var d = odleglosc(k.punkt) + kotwica;
-        if (d > -W * 0.5 - k.szer && d < W * 1.6) {
+        if (d > -W * 0.5 - k.szer && d < Math.max(W * 1.6, 1200)) {
           var img = k.el.querySelector('img');
           if (img) img.loading = 'eager';
           k.wczytana = true;
@@ -543,8 +543,8 @@
       nr = petla ? reszta(nr + kier, karty.length) : Math.min(Math.max(nr + kier, 0), karty.length - 1);
       stan.fokus = true;
       karty.forEach(function (k, i) { k.el.tabIndex = i === nr ? 0 : -1; });
-      jedz(nr, petla ? kier : 0);
       karty[nr].el.focus({ preventScroll: true });
+      jedz(nr, 0); // po focus(): inaczej Tab wracałby do poprzedniej karty
     });
 
     /* ---- Podgląd (js/podglad.js) ---------------------------------------- */

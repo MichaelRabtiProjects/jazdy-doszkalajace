@@ -2,6 +2,7 @@
    na angielski. Tu jest tylko statyczna powłoka — treść rezerwacji
    js/potwierdzenie.js tłumaczy sam, bo generuje ją w JS. */
 window.I18N = {
+  '__tytul': 'Your booking | LajtELka',
   'header-grafik': 'Schedule',
   'tytul': 'Your booking',
   'sprawdzamy': 'Loading your booking…',

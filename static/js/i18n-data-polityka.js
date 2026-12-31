@@ -2,6 +2,7 @@
    Jak w regulaminie: to tłumaczenie robocze, wersją rozstrzygającą
    pozostaje tekst polski. */
 window.I18N = {
+  '__tytul': 'Privacy Policy | LajtELka',
   'header-grafik': 'Schedule',
 
   'tytul': 'Privacy Policy',

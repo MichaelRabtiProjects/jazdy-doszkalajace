@@ -3194,3 +3194,26 @@ section.dokument-sekcja[id] {
 .nav-konto {
   white-space: nowrap;
 }
+
+/* ---- Wydruk i zapis do PDF: wszystkie sekcje i ostateczne ceny ---------- */
+@media print {
+  .site-header {
+    position: static !important;
+  }
+
+  .js-fab,
+  .licznik {
+    display: none !important;
+  }
+
+  .is-liczy {
+    -webkit-text-fill-color: currentColor !important;
+  }
+
+  .js-reveal .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

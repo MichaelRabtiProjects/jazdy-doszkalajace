@@ -1959,6 +1959,15 @@ html:not(.js-reveal) .pasek-stery {
   background: repeating-linear-gradient(90deg, var(--amber) 0 34px, transparent 34px 58px);
 }
 
+/* Bez ruchu pasek po prostu się przewija, więc droga kończy się razem z autami */
+.konwoj:not(.is-ruch) .konwoj-tor {
+  min-width: 100%;
+}
+
+.konwoj:not(.is-ruch) .konwoj-tor::after {
+  right: 0;
+}
+
 .pojazd {
   display: block;
   overflow: visible;
@@ -2502,6 +2511,21 @@ html:not(.js-reveal) .pasek-stery {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Bardzo wąskie okno albo duże litery: sama ikona, żeby nie zasłaniała licznika */
+@media (max-width: 19.8em) {
+  .podglad-dzwiek {
+    padding: 0 11px;
+  }
+
+  .podglad-dzwiek span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 .podglad-prev {

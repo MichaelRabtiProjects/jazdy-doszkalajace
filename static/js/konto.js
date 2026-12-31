@@ -295,6 +295,8 @@
   function bladNaEkran(err) {
     if (err.status === 401) return start();
     ustaw({ wysylanie: false, blad: err.message, info: '' });
+    var adres = tresc.querySelector('#k-email'); // zły adres: kursor wraca do pola
+    if (adres) adres.focus();
   }
 
   function wyslijKod(email) {
@@ -328,6 +330,7 @@
       ustaw({ wysylanie: true, blad: '' });
       api('/api/konto/weryfikuj', { email: stan.email, kod: f.elements.kod.value.trim(), jezyk: jezyk() })
         .then(function (d) {
+          stan.wpisane = null; // dane poprzedniej osoby na tym samym urządzeniu
           return poZalogowaniu(d.konto);
         })
         .catch(bladNaEkran);

@@ -128,7 +128,11 @@
       slajdy[i].miejsce = potrzebne[i];
       slajdy[i].inert = potrzebne[i] !== 0;
       var film = slajdy[i].querySelector('video');
-      if (film && potrzebne[i] !== 0) film.pause();
+      if (film && potrzebne[i] !== 0) {
+        film.pause();
+        film.muted = true; // po powrocie też rusza bez dźwięku
+        slajdy[i].ruszyl = false;
+      }
     });
     licznik.textContent = nr + 1 + ' / ' + karty.length;
     // Czytnik ekranu dostaje razem z numerem opis zdjęcia
@@ -156,9 +160,11 @@
     });
   }
 
+  /** Film rusza sam raz na wejście na slajd. Zatrzymany palcem zostaje zatrzymany. */
   function graj() {
     var film = slajdy[nr] && slajdy[nr].querySelector('video');
-    if (!film) return;
+    if (!film || slajdy[nr].ruszyl) return;
+    slajdy[nr].ruszyl = true;
     var p = film.play();
     if (p && p.catch) p.catch(function () { /* przeglądarka czeka na klik w film */ });
   }
@@ -338,7 +344,8 @@
 
   scena.addEventListener('pointerdown', function (e) {
     klikWTlo = false;
-    if (e.button !== 0 || zajete || powiekszone()) return;
+    // Film na całym ekranie obsługują jego własne przyciski
+    if (e.button !== 0 || zajete || powiekszone() || document.fullscreenElement) return;
     if (chwyt) {
       // Drugi palec: to zoom, oddajemy sterowanie
       if (chwyt.os === 'y') {
@@ -436,6 +443,11 @@
     var slychac = !film.muted && film.volume > 0;
     film.muted = slychac;
     if (!slychac && !film.volume) film.volume = 1;
+    if (!slychac && film.paused) {
+      // Przeglądarka nie pozwoliła mu ruszyć albo film już się skończył
+      slajdy[nr].ruszyl = false;
+      graj();
+    }
   });
   okno.addEventListener('cancel', function (e) {
     e.preventDefault(); // Esc: zamykamy z animacją

@@ -119,6 +119,11 @@ body.admin.kal-szeroki .admin-main {
   opacity: 0.55;
 }
 
+/* Ramka przy klawiaturze: na ciemnym tle panelu jasny bursztyn */
+.admin :focus-visible {
+  outline-color: var(--a-akcent);
+}
+
 .admin input:focus-visible,
 .admin select:focus-visible,
 .admin textarea:focus-visible,
@@ -681,8 +686,8 @@ body.admin.kal-szeroki .admin-main {
     padding-right: 2px;
   }
 
-  .dojazdy-tabela th,
-  .dojazdy-tabela td {
+  .admin .dojazdy-tabela th,
+  .admin .dojazdy-tabela td {
     padding-left: 3px;
     padding-right: 3px;
   }
@@ -692,7 +697,7 @@ body.admin.kal-szeroki .admin-main {
   }
 
   .admin .dojazdy-tabela input[type='number'] {
-    width: 58px;
+    width: 52px;
   }
 }
 

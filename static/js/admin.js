@@ -123,7 +123,9 @@
       opcje.headers['Content-Type'] = 'application/json';
       opcje.body = JSON.stringify(dane);
     }
-    return fetch(sciezka, opcje).then(function (odp) {
+    return fetch(sciezka, opcje).catch(function () {
+      throw new Error('Brak połączenia z serwerem. Spróbuj ponownie.');
+    }).then(function (odp) {
       return odp.json().catch(function () {
         return {};
       }).then(function (json) {
@@ -146,9 +148,10 @@
     document.querySelectorAll('dialog[open]').forEach(function (d) {
       d.close();
     });
-    ['lista-wstepne', 'lista-nadchodzace', 'lista-historia', 'grafik-dni'].forEach(function (id) {
+    ['lista-wstepne', 'lista-nadchodzace', 'lista-historia', 'grafik-dni', 'kursanci-lista'].forEach(function (id) {
       $(id).innerHTML = '';
     });
+    $('kursanci-q').value = '';
     stan.rezerwacje = [];
     stan.grafik = null;
     if (window.Kalendarz) window.Kalendarz.wyczysc();
@@ -236,6 +239,7 @@
           s.innerHTML = opcjeMiejsc(w, true);
         });
         rysujRezerwacje();
+        return true;
       })
       .catch(function (err) {
         komunikat(err.message, true);
@@ -495,8 +499,8 @@
   });
 
   $('odswiez').addEventListener('click', function () {
-    wczytajRezerwacje().then(function () {
-      komunikat('Odświeżono.');
+    wczytajRezerwacje().then(function (udaloSie) {
+      if (udaloSie) komunikat('Odświeżono.');
     });
   });
 

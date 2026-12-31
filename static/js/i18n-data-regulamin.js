@@ -6,6 +6,7 @@
    są krótko wyjaśnione przy pierwszym użyciu, tak jak robi się to
    w rzetelnych tłumaczeniach umów. */
 window.I18N = {
+  '__tytul': 'Terms of Service | LajtELka',
   'header-grafik': 'Schedule',
 
   'tytul': 'Terms of Service',

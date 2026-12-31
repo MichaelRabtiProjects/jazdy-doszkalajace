@@ -365,6 +365,19 @@
         }, reduceMotion ? 0 : 220);
       });
     });
+    // Pierwsze opinie z Google pobieramy, zanim ktoś kliknie ich filtr:
+    // na telefonie bez Wi-Fi wjeżdżałyby inaczej puste karty
+    if ('IntersectionObserver' in window) {
+      var przedFiltrem = new IntersectionObserver(function (w) {
+        if (!w[0].isIntersecting) return;
+        przedFiltrem.disconnect();
+        reviewItems.filter(function (el) { return el.dataset.source === 'google'; }).slice(0, 6).forEach(function (el) {
+          var img = el.querySelector('img');
+          if (img) img.loading = 'eager';
+        });
+      }, { rootMargin: '700px 0px' });
+      przedFiltrem.observe(reviewsGrid);
+    }
   }
 
   /* ======================================================================
@@ -410,7 +423,7 @@
   /* Konwój jedzie z dwóch powodów naraz: miejsce z przewijania strony plus
      to, o ile przesunęła go ręka (złapany myszą albo palcem). Koła i gąsienica
      kręcą się z jednej, wspólnej pozycji, więc zawsze pasują do ruchu. */
-  var konwojX = 0; // od -konwojDroga (widać czoło) do 0 (widać ogon)
+  var konwojX = 0; // od lewyKraj() (widać czoło) do 0 (widać ogon)
   var konwojReka = 0;
   var konwojV = 0; // rozpęd po puszczeniu, w pikselach na sekundę
   var konwojKlatka = null;
@@ -427,13 +440,19 @@
     return -konwojDroga * (1 - Math.min(Math.max(k, 0), 1));
   }
 
+  /** Ręką da się odsunąć auta najwyżej tak, że czoło konwoju stoi przy prawej
+      krawędzi. Inaczej wyjechałyby z ekranu i nie byłoby za co ich złapać. */
+  function lewyKraj() {
+    return Math.min(konwoj.clientWidth - konwojTor.offsetWidth, miejsceKonwoju(), 0);
+  }
+
   function ustawKonwoj() {
     var miejsce = miejsceKonwoju();
     if (chwytKonwoju && chwytKonwoju.ruszyl) konwojReka = konwojX - miejsce; // trzymany stoi w ręku
     var x = miejsce + konwojReka;
     if (!chwytKonwoju && konwojKlatka === null) {
       // Za końcem nie ma już czego pokazać; nadmiar od razu przepada
-      x = Math.min(Math.max(x, -konwojDroga), 0);
+      x = Math.min(Math.max(x, lewyKraj()), 0);
       konwojReka = x - miejsce;
     }
     konwojX = x;
@@ -447,7 +466,7 @@
     konwojKlatka = null;
     var dt = Math.min((czas - konwojCzas) / 1000, 0.05);
     konwojCzas = czas;
-    var kraj = Math.min(Math.max(konwojX, -konwojDroga), 0);
+    var kraj = Math.min(Math.max(konwojX, lewyKraj()), 0);
     var za = konwojX - kraj;
     if (za) konwojV += (-110 * za - 21 * konwojV) * dt;
     else {
@@ -494,7 +513,8 @@
       }
       var x = c.od + dx;
       if (x > 0) x *= 0.35; // za końcem stawia opór
-      if (x < -konwojDroga) x = -konwojDroga + (x + konwojDroga) * 0.35;
+      var lewo = lewyKraj();
+      if (x < lewo) x = lewo + (x - lewo) * 0.35;
       konwojX = x;
       c.probki.push([e.timeStamp, e.clientX]);
       while (c.probki.length > 2 && e.timeStamp - c.probki[0][0] > 90) c.probki.shift();
