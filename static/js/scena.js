@@ -6,8 +6,9 @@
    - Droga lekko skręca. Kierownica obraca się razem z zakrętem, a panorama
      Warszawy przesuwa się w bok, tak jak widać to z auta.
    - Gdy auto mija latarnię, po wnętrzu przechodzi światło.
-   - Zdjęcia są tylko tłem nagłówka: przygaszone (--moc w css/glowna.css),
-     a przy przewijaniu zostają w tyle i gasną, więc zostaje zachód słońca.
+   - Zdjęcia są tłem całego nagłówka: przezroczyste (--moc w css/glowna.css),
+     u dołu wtapiają się w zachód słońca, a przy przewijaniu gasną. Twarze
+     zostają nietknięte, a brzegi zdjęcia rozciągają się do krawędzi okna.
      Co ok. 7 s następne spokojnie przenika przez poprzednie; pobiera się
      dopiero przed zmianą, po jednym.
    - Gdy hero jest poza ekranem albo karta w tle, nic się nie liczy.
@@ -321,10 +322,170 @@
   var kolejka = foto && szablon ? Array.prototype.slice.call(szablon.content.querySelectorAll('img')) : [];
   if (kolejka.length) kolejka.push(foto.querySelector('img').cloneNode());
   var nastepne = 0;
-  var gotowe = null; // wczytane zdjęcie, które czeka na swoją latarnię
+  var gotowe = null; // wczytany kadr, który czeka na swoją latarnię
   var pobieram = false;
   var zmiana = false;
   var latarnieOdZmiany = 0;
+
+  /** Dzieli szerokość (albo wysokość) nagłówka na odcinki
+      [ekran od, ekran do, zdjęcie od, zdjęcie do]. Między ułamkami a i b, czyli
+      w ramce twarzy, zdjęcie ma prawdziwe proporcje. Jeśli dalej nie sięga
+      krawędzi okna, rozciąga się: przy samej ramce wcale, im dalej, tym mocniej. */
+  function odcinki(ekran, start, rozmiar, a, b) {
+    var od = Math.max(start + a * rozmiar, 0);
+    var doo = Math.min(start + b * rozmiar, ekran);
+    var lista = [[od, doo, (od - start) / rozmiar, (doo - start) / rozmiar]];
+    [-1, 1].forEach(function (strona) {
+      var ulamek = strona < 0 ? a : b;
+      var brzeg = start + ulamek * rozmiar;
+      var trzeba = strona < 0 ? brzeg : ekran - brzeg;
+      var jest = (strona < 0 ? a : 1 - b) * rozmiar;
+      if (trzeba <= 0) return;
+      var ile = jest >= trzeba ? 1 : Math.ceil(Math.min(Math.max(trzeba / 5, 40), 240));
+      var c = (trzeba * jest) / (trzeba - jest);
+      var t0 = 0;
+      var z0 = 0;
+      for (var i = 1; i <= ile; i++) {
+        var t = trzeba * Math.pow(i / ile, 1.5);
+        var z = ile === 1 ? t : t / (1 + t / c);
+        if (strona < 0) lista.push([brzeg - t, brzeg - t0, ulamek - z / rozmiar, ulamek - z0 / rozmiar]);
+        else lista.push([brzeg + t0, brzeg + t, ulamek + z0 / rozmiar, ulamek + z / rozmiar]);
+        t0 = t;
+        z0 = z;
+      }
+    });
+    return lista;
+  }
+
+  /** Dół zdjęcia rozciągnięty w pionie (telefon) robi się pasiasty. Od miejsca
+      „od” przechodzi więc w miękkie plamy tych samych kolorów. */
+  function zmiekczDol(o2d, zrodlo, zTad, od) {
+    var szer = o2d.canvas.width;
+    var wys = o2d.canvas.height - od;
+    var warstwa = null;
+    // Dwa zmniejszenia uśredniają kolory, trzecie płótno rozciąga je z powrotem
+    [[zrodlo, zTad, szer / 6, 40], [null, 0, 14, 7], [null, 0, szer / 3, wys / 3]].forEach(function (k) {
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(k[2]));
+      c.height = Math.max(1, Math.round(k[3]));
+      var x = c.getContext('2d');
+      x.imageSmoothingQuality = 'high';
+      var z = k[0] || warstwa;
+      x.drawImage(z, 0, k[1], z.width, z.height - k[1], 0, 0, c.width, c.height);
+      warstwa = c;
+    });
+    var w2d = warstwa.getContext('2d');
+    var gr = w2d.createLinearGradient(0, 0, 0, warstwa.height);
+    gr.addColorStop(0, 'rgba(0,0,0,0)');
+    gr.addColorStop(0.28, 'rgba(0,0,0,.92)');
+    gr.addColorStop(0.42, '#000');
+    w2d.globalCompositeOperation = 'destination-in';
+    w2d.fillStyle = gr;
+    w2d.fillRect(0, 0, warstwa.width, warstwa.height);
+    o2d.drawImage(warstwa, 0, od, szer, wys);
+  }
+
+  /** Rysuje zdjęcie na cały nagłówek. Miejsce i wielkość twarzy wylicza CSS
+      (.hero-kadr img), tutaj dochodzi tylko reszta kadru aż do krawędzi. */
+  var pomocnicze = document.createElement('canvas');
+  function wypelnij(kadr) {
+    var img = kadr.querySelector('img');
+    var szer = foto.clientWidth;
+    var wys = foto.clientHeight;
+    if (!img || !img.complete || !img.naturalWidth || !szer || !wys) return; // complete: nie rysuj wczytanego w połowie
+    var skala = Math.min(window.devicePixelRatio || 1, 2, Math.max(1, (1.2 * img.naturalWidth) / img.offsetWidth)); // więcej pikseli, niż ma zdjęcie, nic by nie dało
+    var uklad = [szer, wys, img.offsetLeft, img.offsetTop, img.offsetWidth, skala].join();
+    if (kadr.getAttribute('data-uklad') === uklad) return; // nic się nie zmieniło
+    kadr.setAttribute('data-uklad', uklad);
+    var styl = getComputedStyle(img);
+    var liczba = function (nazwa, brak) {
+      var v = parseFloat(styl.getPropertyValue(nazwa));
+      return isNaN(v) ? brak : v;
+    };
+    var nw = img.naturalWidth;
+    var nh = img.naturalHeight;
+    var y1 = liczba('--y1', 1);
+    var lewa = Math.max(liczba('--xl', liczba('--x0', 0)), 0.015); // odtąd w lewo zdjęcie może się rozciągać
+    var poziomo = odcinki(szer, img.offsetLeft, img.offsetWidth, lewa, Math.min(liczba('--x1', 1), 0.985));
+    var pionowo = odcinki(wys, img.offsetTop, img.offsetHeight, Math.max(liczba('--y0', 0), 0.015), Math.min(y1 + (1 - y1) * 0.3, 0.985));
+    var gora = 1; // widoczna część zdjęcia
+    var dol = 0;
+    pionowo.forEach(function (o) { gora = Math.min(gora, o[2]); dol = Math.max(dol, o[3]); });
+
+    var obraz = kadr.querySelector('canvas') || document.createElement('canvas');
+    obraz.width = Math.round(szer * skala);
+    obraz.height = Math.round(wys * skala);
+    var o2d = obraz.getContext('2d');
+    var rozciagaj = pionowo.length > 3; // w pionie też czegoś brakuje: rysujemy na dwa razy
+    var p2d = o2d;
+    var pWys = obraz.height;
+    if (rozciagaj) {
+      pomocnicze.width = obraz.width;
+      pomocnicze.height = pWys = Math.max(1, Math.round((dol - gora) * img.offsetHeight * skala));
+      p2d = pomocnicze.getContext('2d');
+    }
+    o2d.imageSmoothingQuality = p2d.imageSmoothingQuality = 'high';
+    // Pasek co najmniej 0,4 px, ale nigdy za krawędzią zdjęcia (tam nic nie ma)
+    poziomo.forEach(function (o) {
+      var ile = Math.max((o[3] - o[2]) * nw, 0.4);
+      p2d.drawImage(img, Math.min(o[2] * nw, nw - ile), gora * nh, ile, (dol - gora) * nh,
+        o[0] * skala - 0.5, 0, (o[1] - o[0]) * skala + 1, pWys);
+    });
+    if (rozciagaj) {
+      pionowo.forEach(function (o) {
+        var ile = Math.max(((o[3] - o[2]) / (dol - gora)) * pWys, 0.4);
+        o2d.drawImage(pomocnicze, 0, Math.min(((o[2] - gora) / (dol - gora)) * pWys, pWys - ile), obraz.width, ile,
+          0, o[0] * skala - 0.5, obraz.width, (o[1] - o[0]) * skala + 1);
+      });
+      var ramka = pionowo[0]; // do jej dolnej krawędzi zdjęcie jest w ogóle nierozciągnięte
+      zmiekczDol(o2d, pomocnicze, ((ramka[3] - gora) / (dol - gora)) * pWys, ramka[1] * skala);
+      pomocnicze.width = pomocnicze.height = 0; // od razu oddaje pamięć
+    }
+
+    // --plama: x y promień; przygasza kawałek zdjęcia (np. cudzą tablicę rejestracyjną)
+    var plamka = styl.getPropertyValue('--plama').trim().split(/\s+/).map(Number);
+    if (plamka.length === 3) {
+      var px = (img.offsetLeft + plamka[0] * img.offsetWidth) * skala;
+      var py = (img.offsetTop + plamka[1] * img.offsetHeight) * skala;
+      var cien = o2d.createRadialGradient(px, py, 0, px, py, plamka[2] * img.offsetWidth * skala);
+      cien.addColorStop(0.5, 'rgba(12,14,18,.92)');
+      cien.addColorStop(1, 'rgba(12,14,18,0)');
+      o2d.fillStyle = cien;
+      o2d.fillRect(0, 0, obraz.width, obraz.height);
+    }
+
+    // Jasność (--j) i rozpłynięcie się w zachodzie słońca u dołu
+    var j = liczba('--j', 1);
+    if (j > 1) {
+      o2d.globalCompositeOperation = 'lighter';
+      o2d.globalAlpha = j - 1;
+      o2d.drawImage(obraz, 0, 0);
+      o2d.globalAlpha = 1;
+    } else if (j < 1) {
+      o2d.fillStyle = 'rgba(0,0,0,' + (1 - j) + ')';
+      o2d.fillRect(0, 0, obraz.width, obraz.height);
+    }
+    var od = liczba('--gasnie-od', 0.6);
+    var gr = o2d.createLinearGradient(0, 0, 0, obraz.height);
+    gr.addColorStop(od, '#000');
+    gr.addColorStop(od + (1 - od) * 0.5, 'rgba(0,0,0,.5)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    o2d.globalCompositeOperation = 'destination-in';
+    o2d.fillStyle = gr;
+    o2d.fillRect(0, 0, obraz.width, obraz.height);
+    // --lewa: ile zdjęcia zostaje przy lewej krawędzi okna (np. gdy wchodzi tam ręka)
+    var brzegLewy = Math.max(img.offsetLeft + lewa * img.offsetWidth, 0) * skala;
+    if (brzegLewy > 1 && liczba('--lewa', 1) < 1) {
+      gr = o2d.createLinearGradient(0, 0, brzegLewy, 0);
+      gr.addColorStop(0.4, 'rgba(0,0,0,' + liczba('--lewa', 1) + ')');
+      gr.addColorStop(1, '#000');
+      o2d.fillStyle = gr;
+      o2d.fillRect(0, 0, obraz.width, obraz.height);
+    }
+    if (!obraz.parentNode) kadr.appendChild(obraz);
+    // Obraz dopiero się pojawia (pierwsze zdjęcie)? Wtedy <img> pod nim jeszcze zostaje
+    if (!obraz.getAnimations || !obraz.getAnimations().length) kadr.classList.add('is-caly');
+  }
 
   function przygotuj() {
     if (!kolejka.length || gotowe || pobieram || document.readyState !== 'complete') return;
@@ -333,7 +494,14 @@
     // „uśpionego” dokumentu i kopia zrobiona w nim nigdy by się nie pobrała
     var img = document.importNode(kolejka[nastepne], false);
     nastepne = (nastepne + 1) % kolejka.length;
-    var ok = function () { pobieram = false; gotowe = img; };
+    var ok = function () {
+      pobieram = false;
+      gotowe = document.createElement('div');
+      gotowe.className = 'hero-kadr is-czeka';
+      gotowe.appendChild(img);
+      foto.appendChild(gotowe);
+      wypelnij(gotowe);
+    };
     // Nie wczytało się (np. brak internetu): przy kolejnej latarni pobierze się
     // następne, a to wróci w następnej kolejce
     var pech = function () { pobieram = false; };
@@ -347,15 +515,17 @@
     if (zmiana || !foto.animate) return;
     zmiana = true;
     latarnieOdZmiany = 0;
-    var stare = foto.querySelector('img');
+    var stare = foto.querySelector('.hero-kadr');
     var nowe = gotowe;
     gotowe = null;
-    foto.appendChild(nowe);
+    nowe.classList.remove('is-czeka');
     var opcje = { duration: 1900, easing: 'ease-in-out', fill: 'both' };
     // Poprzednie gaśnie z małym opóźnieniem, żeby w połowie nie zrobiło się ciemno
     stare.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], opcje);
     var wejscie = nowe.animate([{ opacity: 0 }, { opacity: 1 }], opcje);
     wejscie.onfinish = function () {
+      var obraz = stare.querySelector('canvas');
+      if (obraz) obraz.width = 0; // telefon od razu odzyskuje pamięć
       stare.remove();
       wejscie.cancel();
       zmiana = false;
@@ -440,10 +610,36 @@
   rysuj();
   wnetrze();
 
+  // Pierwsze zdjęcie: najpierw zwykły <img>, potem płynnie rozchodzi się na boki
+  function wypelnijWszystkie() {
+    if (foto) Array.prototype.forEach.call(foto.querySelectorAll('.hero-kadr'), wypelnij);
+  }
+  function pierwszeZdjecie() {
+    wypelnijWszystkie();
+    var kadr = foto.querySelector('.is-caly');
+    if (!kadr || !kadr.animate || spokoj.matches) return;
+    kadr.classList.remove('is-caly'); // <img> zostaje pod spodem, aż obraz pojawi się cały
+    kadr.querySelector('canvas').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease-out' })
+      .onfinish = function () { kadr.classList.add('is-caly'); };
+  }
+  var pierwsze = foto && foto.querySelector('img');
+  if (pierwsze && pierwsze.complete && pierwsze.naturalWidth) pierwszeZdjecie();
+  else if (pierwsze) pierwsze.addEventListener('load', pierwszeZdjecie, { once: true });
+
+  // Zdjęcie rysuje się od nowa dopiero, gdy okno przestanie zmieniać rozmiar
+  var poRozmiarze = null;
+  function noweOkno() {
+    rozmiar();
+    rysuj();
+    clearTimeout(poRozmiarze);
+    poRozmiarze = setTimeout(wypelnijWszystkie, 140);
+  }
   if ('ResizeObserver' in window) {
-    new ResizeObserver(function () { rozmiar(); rysuj(); }).observe(plotno);
+    var straznik = new ResizeObserver(noweOkno);
+    straznik.observe(plotno);
+    if (foto) straznik.observe(foto);
   } else {
-    window.addEventListener('resize', function () { rozmiar(); rysuj(); });
+    window.addEventListener('resize', noweOkno);
   }
   if ('IntersectionObserver' in window) {
     // Pod przyklejonym nagłówkiem (66 px) sceny już nie widać, więc staje

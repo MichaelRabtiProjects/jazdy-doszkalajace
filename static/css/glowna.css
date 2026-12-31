@@ -342,12 +342,7 @@ html:not(.js-reveal) .trasa-auto {
   }
 }
 
-/* Tablet i telefon trzymany poziomo: tekst po lewej, twarze obok niego */
 @media (min-width: 600px) and (max-width: 899px) {
-  .hero-tekst {
-    width: 54%;
-  }
-
   .h1-glowne {
     font-size: clamp(3.3rem, 9.4vw, 4.9rem);
   }
@@ -399,82 +394,110 @@ html:not(.js-reveal) .trasa-auto {
   color: var(--white);
 }
 
-/* ---- Zdjęcia kursantów w tle nagłówka --------------------------------
-   Przygaszone (--moc), żeby na pierwszym planie był tekst. Każde zdjęcie ma
-   w index.html ramkę wokół obu twarzy: --x0, --x1, --y0, --y1. Tutaj jest
-   miejsce na nią: --od-gory, --wys i --szer (na telefonie szerokość ramki,
-   na większych ekranach odległość jej lewego brzegu od prawej krawędzi).
-   Z tych liczb wychodzi wysokość zdjęcia (--h), więc cała ramka zawsze się
-   mieści i nie wchodzi na nią nagłówek, a zdjęcie gaśnie dopiero za nią.
+/* ---- Zdjęcia kursantów: tło całego nagłówka ---------------------------
+   Przezroczyste (--moc), żeby na pierwszym planie był tekst, a u dołu
+   wtapiają się w zachód słońca (--gasnie-od: ułamek wysokości, od którego
+   gasną). Każde zdjęcie ma w index.html ramkę wokół obu twarzy: --x0, --x1,
+   --y0, --y1. Tutaj jest miejsce na nią: --od-gory, --wys i --szer. Z tych
+   liczb wychodzi wysokość zdjęcia (--h), więc twarze są zawsze całe i nie
+   leżą pod tekstem. Resztę nagłówka wypełnia js/scena.js: rozciąga brzegi
+   zdjęcia aż do krawędzi okna. Bez JavaScriptu zostaje samo zdjęcie
+   z miękkimi brzegami.
    --zjazd rośnie od 0 do 1, gdy strona się przewija (js/scena.js). */
 .hero-foto {
-  --moc: 0.44;
+  --moc: 0.42;
+  --gasnie-od: 0.42;
   --od-gory: 8px;
   --wys: calc(var(--pod) - 20px);
   --szer: 94vw;
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 100%;
-  height: calc(100% - 232px);
+  inset: 0 0 auto;
+  height: var(--hy);
   overflow: hidden;
   opacity: var(--moc);
   opacity: calc(var(--moc) * (1 - var(--zjazd, 0)));
 }
 
-.hero-foto img {
+.hero-kadr,
+.hero-kadr canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-kadr.is-czeka,
+.hero-kadr.is-caly img {
+  visibility: hidden;
+}
+
+.hero-kadr img {
   --a: 1.3334; /* wysokość : szerokość; poziome mają swoją w index.html */
   --prawa: var(--x1);
   --ile: 1;
   --h: min(var(--wys) * var(--ile) / (var(--y1) - var(--y0)), var(--szer) * var(--a) / (var(--prawa) - var(--x0)));
   --w: calc(var(--h) / var(--a));
-  /* Lewy brzeg rozpływa się od --s do --e (łagodnie na obu końcach) */
+  --brzeg: clamp(0, (var(--x1) - 0.95) * 100, 1); /* 1: twarz sięga prawej krawędzi zdjęcia */
   --s: max(0, var(--x0) - 0.22);
   --e: max(0.15, var(--x0));
-  --z-prawej: #000 100%;
-  --z-lewej: linear-gradient(90deg, transparent calc(var(--s) * 100%), rgba(0, 0, 0, 0.12) calc((var(--s) * 0.75 + var(--e) * 0.25) * 100%), rgba(0, 0, 0, 0.5) calc((var(--s) + var(--e)) * 50%), rgba(0, 0, 0, 0.88) calc((var(--s) * 0.25 + var(--e) * 0.75) * 100%), #000 calc(var(--e) * 100%), var(--z-prawej));
-  /* Pod brodą szybko ciemniej: tam zaczyna się tekst */
-  --z-dolu: linear-gradient(180deg, #000 calc(var(--y1) * 100%), rgba(0, 0, 0, 0.38) calc(var(--y1) * 100% + 16px), transparent 100%);
   position: absolute;
   /* Ramka na środku swojego miejsca, a większa od niego wystaje dołem */
   top: min(0px, var(--od-gory) + max(-1 * var(--y0) * var(--h), (var(--wys) - (var(--y0) + var(--y1)) * var(--h)) / 2));
-  /* Węższe od ekranu stoi przy prawej krawędzi, szersze: twarze na środku */
-  right: min(0px, max(100% - var(--w), (100% - (2 - var(--x0) - var(--x1)) * var(--w)) / 2));
+  /* Twarze na środku okna. Z prawej nie może zostać luka, gdy zdjęcie kończy się na twarzy */
+  left: max(50% - (var(--x0) + var(--x1)) / 2 * var(--w), 100% - var(--w) - (1 - var(--brzeg)) * 9999px);
   width: var(--w);
   max-width: none;
   height: var(--h);
   filter: brightness(var(--j, 1));
-  -webkit-mask-image: var(--z-lewej), var(--z-dolu);
+  -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--s) * 100%), #000 calc(var(--e) * 100%)), linear-gradient(180deg, #000 calc(var(--y1) * 100%), transparent 100%);
   -webkit-mask-composite: source-in;
-  mask-image: var(--z-lewej), var(--z-dolu);
+  mask-image: linear-gradient(90deg, transparent calc(var(--s) * 100%), #000 calc(var(--e) * 100%)), linear-gradient(180deg, #000 calc(var(--y1) * 100%), transparent 100%);
   mask-composite: intersect;
 }
 
-/* Tablet i telefon trzymany poziomo: twarze po prawej, obok tekstu */
-@media (min-width: 600px) {
+/* Pod tekstem zdjęcie jest ciemniejsze, żeby dobrze się go czytało */
+@media (max-width: 899px) {
+  .hero-cien {
+    background: linear-gradient(180deg, transparent calc(var(--pod) - 64px), rgba(13, 16, 22, 0.56) calc(var(--pod) + 2px), rgba(13, 16, 22, 0.52) calc(100% - 340px), transparent calc(100% - 220px));
+  }
+}
+
+/* Tablet i węższe okno: jak na telefonie, twarze nad tekstem, tekst na całą szerokość */
+@media (min-width: 600px) and (max-width: 899px) and (min-height: 560px) {
+  .hero,
+  .hero:lang(en) {
+    --pod: clamp(190px, var(--ekran) - 408px, 52vw);
+  }
+
+  .hero-foto {
+    --szer: 88vw;
+  }
+
+  .hero-lead {
+    max-width: 640px;
+  }
+}
+
+/* Telefon trzymany poziomo: tekst po lewej, twarze po prawej */
+@media (min-width: 600px) and (max-width: 899px) and (max-height: 559.98px) {
+  .hero-tekst {
+    width: 54%;
+  }
+
   .hero-foto {
     --od-gory: clamp(10px, var(--pod) - 34px, 56px);
     --wys: min(300px, var(--ekran) - var(--naglowek) - 20px);
     --szer: calc(46vw - 20px);
-    width: 60vw;
   }
 
-  .hero-foto img {
+  .hero-kadr img {
     --prawa: 1;
-    --s: max(0, var(--x0) - 0.12);
-    --z-dolu: linear-gradient(180deg, #000 calc(var(--y1) * 100%), transparent 100%);
+    left: auto;
+    right: 0;
   }
-}
 
-/* Tutaj zdjęcie nie sięga do zachodu słońca, więc samo łagodnie gaśnie z każdej strony */
-@media (min-width: 600px) and (max-width: 899px) {
-  .hero-foto img {
-    --s: max(0, var(--x0) - 0.18);
-    --e: max(0.22, var(--x0) + 0.03);
-    --z-gory: linear-gradient(180deg, rgba(0, 0, 0, 0.1), #000 calc(var(--y0) * 100%));
-    --z-dolu: linear-gradient(180deg, #000 calc(var(--y1) * 100%), rgba(0, 0, 0, 0.5) calc((var(--y1) * 0.65 + 0.35) * 100%), rgba(0, 0, 0, 0.15) calc((var(--y1) * 0.3 + 0.7) * 100%), transparent 100%);
-    -webkit-mask-image: var(--z-lewej), var(--z-dolu), var(--z-gory);
-    mask-image: var(--z-lewej), var(--z-dolu), var(--z-gory);
+  .hero-cien {
+    background: linear-gradient(90deg, rgba(14, 16, 20, 0.66) 0%, rgba(14, 16, 20, 0.58) 40%, rgba(14, 16, 20, 0.2) 56%, transparent 68%);
   }
 }
 
@@ -571,9 +594,12 @@ html:not(.js-reveal) .trasa-auto {
     height: calc(var(--wys-hero) * 0.66);
   }
 
-  /* Lewa strona ciemniejsza: tam stoi tekst */
+  /* Ciemniej tylko pod tekstem (od --tekst do --tekst-do). Na szerokim
+     ekranie zdjęcie widać więc także na lewo od niego. */
   .hero-cien {
-    background: linear-gradient(90deg, rgba(14, 16, 20, 0.94) 0%, rgba(14, 16, 20, 0.8) 32%, rgba(14, 16, 20, 0.3) 47%, transparent 58%);
+    --tekst: max(0px, 50vw - 590px);
+    --tekst-do: calc(var(--tekst) + clamp(520px, 36vw, 565px));
+    background: linear-gradient(90deg, rgba(14, 16, 20, 0.3) 0, rgba(14, 16, 20, 0.6) calc(var(--tekst) + 20px), rgba(14, 16, 20, 0.56) calc(var(--tekst-do) - 90px), rgba(14, 16, 20, 0.26) calc(var(--tekst-do) + 40px), transparent calc(var(--tekst-do) + 20vw));
   }
 
   .hero-deska {
@@ -637,18 +663,14 @@ html:not(.js-reveal) .trasa-auto {
     font-size: 0.98rem;
   }
 
-  /* Komputer: zdjęcie wypełnia nagłówek od tekstu do prawej krawędzi okna
-     i od góry aż po horyzont. Twarze są nad miastem, a pod nimi zdjęcie
-     rozpływa się w łunie zachodu. --szer zostawia miejsce na tekst. */
+  /* Komputer: twarze po prawej, nad miastem, a reszta zdjęcia przechodzi
+     pod tekstem aż do lewej krawędzi. --szer to miejsce od końca tekstu
+     do prawej krawędzi okna. */
   .hero-foto {
+    --gasnie-od: 0.6;
     --od-gory: calc(var(--wys-hero) * 0.01);
     --wys: calc(var(--wys-hero) * 0.56);
     --szer: max(41.5vw, min(100vw - 585px, 50vw - 10px));
-    --zanik: linear-gradient(180deg, #000 80%, transparent 100%);
-    width: 100%;
-    height: var(--hy);
-    -webkit-mask-image: var(--zanik);
-    mask-image: var(--zanik);
   }
 
   /* Angielski nagłówek jest szerszy */
@@ -656,9 +678,11 @@ html:not(.js-reveal) .trasa-auto {
     --szer: max(41.5vw, min(100vw - 585px, 50vw - 100px));
   }
 
-  .hero-foto img {
+  .hero-kadr img {
+    --prawa: 1;
     --ile: var(--pc, 1);
-    --s: max(0, var(--x0) - 0.22);
+    left: auto;
+    right: 0;
   }
 }
 
@@ -666,8 +690,8 @@ html:not(.js-reveal) .trasa-auto {
 @media (min-width: 900px) and (max-width: 1179px) {
   .hero-cien {
     background:
-      radial-gradient(50% 36% at 26% 67%, rgba(14, 16, 20, 0.86) 0%, rgba(14, 16, 20, 0.78) 62%, transparent 100%),
-      linear-gradient(90deg, rgba(14, 16, 20, 0.94) 0%, rgba(14, 16, 20, 0.8) 32%, rgba(14, 16, 20, 0.3) 47%, transparent 58%);
+      radial-gradient(50% 36% at 26% 67%, rgba(14, 16, 20, 0.7) 0%, rgba(14, 16, 20, 0.6) 62%, transparent 100%),
+      linear-gradient(90deg, rgba(14, 16, 20, 0.68) 0%, rgba(14, 16, 20, 0.6) 36%, rgba(14, 16, 20, 0.24) 52%, transparent 64%);
   }
 }
 
@@ -703,6 +727,10 @@ html:not(.js-reveal) .trasa-auto {
     font-size: 1.08rem;
   }
 
+  .hero-cien {
+    --tekst-do: calc(var(--tekst) + 660px);
+  }
+
   .hero-foto {
     --szer: calc(50vw - 108px);
   }
@@ -712,23 +740,19 @@ html:not(.js-reveal) .trasa-auto {
   }
 }
 
-/* Bardzo szeroki ekran: zdjęcie zostaje przy drodze i gaśnie też z prawej.
-   Tylko gdy twarz sięga samego brzegu zdjęcia (--x1: 1), stoi ono przy
-   krawędzi okna i nie gaśnie, żeby nikt nie był ucięty (--brzeg: 1). */
+/* Bardzo szeroki ekran: twarze zostają nad drogą. Tylko gdy twarz sięga
+   samego brzegu zdjęcia (--brzeg: 1), stoi ono przy krawędzi okna. */
 @media (min-width: 2881px) {
   .hero-foto {
     --szer: 1332px;
     --bok: calc((100vw - 2880px) / 2);
-    width: calc(2160px + var(--bok));
   }
 
   .hero:lang(en) .hero-foto {
     --szer: 1228px;
   }
 
-  .hero-foto img {
-    --brzeg: clamp(0, (var(--x1) - 0.95) * 100, 1);
-    --z-prawej: #000 calc((min(0.95, var(--x1)) + var(--brzeg)) * 100%), transparent calc((1 + var(--brzeg)) * 100%);
+  .hero-kadr img {
     right: calc(var(--bok) * (1 - var(--brzeg)));
   }
 }

@@ -131,7 +131,7 @@ nowe kolumny i bez migracji panel przestałby działać.
 Czysty HTML, CSS i JavaScript, bez bibliotek:
 
 - `static/css/glowna.css` — strona główna, `static/css/style.css` — część wspólna wszystkich stron.
-- `static/js/scena.js` — nagłówek: droga zza kierownicy i zdjęcia, które w tle przechodzą jedno w drugie.
+- `static/js/scena.js` — nagłówek: droga zza kierownicy i zdjęcia na całym tle, które przechodzą jedno w drugie.
 - `static/js/pasek-auto.js` — przesuwane paski galerii i opinii.
 - `static/js/podglad.js` — podgląd zdjęć i filmów na cały ekran; film rusza bez dźwięku.
 - `static/js/main.js` — menu, liczniki cen, konwój w „O mnie”, auto w górnej belce.
@@ -142,9 +142,13 @@ W `style` podaj ramkę, w której mieszczą się obie twarze (ułamki szerokośc
 więc na każdym ekranie twarze są całe i nie leżą pod tekstem. Dodatkowo: `--j` rozjaśnia ciemne zdjęcie
 (1 = bez zmian), `--a` to wysokość podzielona przez szerokość (domyślnie 1.3334, czyli pionowe 3:4),
 a `--pc` powiększa zdjęcie na komputerze (np. 1.05, gdy twarze zajmują mało miejsca na szerokość).
+Pierwsze zdjęcie po wejściu na stronę jest wpisane osobno: `<div class="hero-foto">` i `preload` w `<head>`.
 
-Na komputerze (od 900 px) zdjęcie wypełnia nagłówek od tekstu do prawej krawędzi. Rozmiary liczą się
-z wysokości nagłówka (`--wys-hero` w `glowna.css`), a na dużym monitorze nagłówek i tekst też rosną.
+Zdjęcie jest przezroczystym tłem całego nagłówka, także pod tekstem, a u dołu wtapia się w zachód słońca.
+Twarze zachowują proporcje, a resztę kadru `scena.js` rozciąga do krawędzi okna. Gdy rozciągnięte miejsce
+wygląda dziwnie (np. ręka przy lewym brzegu), pomagają `--xl`, `--lewa` i `--plama`, opisane w `index.html`.
+Jak mocno widać zdjęcia, ustawia jedna liczba: `--moc` w `.hero-foto` (`glowna.css`, od 0 do 1).
+Na dużym monitorze nagłówek i tekst rosną razem z oknem (`--wys-hero`).
 
 **Licznik cen** czyta kwoty z cennika i schodzi do nich w dwóch krokach: co 10 zł, a od 1000 zł (pakiet) co 100 zł.
 
