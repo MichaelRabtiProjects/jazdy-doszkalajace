@@ -885,6 +885,7 @@ body:has(> .strona-konta) {
 /* Wydruk rezerwacji: sam tekst, bez malowanej góry strony */
 @media print {
   .gora {
+    overflow: visible;
     padding: 24px 0 0;
     background: none;
   }

@@ -33,7 +33,7 @@
   var SPREZYNA = 8; // im więcej, tym szybszy dojazd do karty
   var SPREZYNA_SAMA = 5.5; // opinie podjeżdżające same: łagodniej niż po kliknięciu
   var KOLYSANIE = 2; // opinie: największe wychylenie karty w stopniach
-  var TRACENIE = 15; // telefon: jak mocno przewijanie strony kołysze kartą opinii
+  var MACHNIECIE = 250; // opinie na telefonie: tak szybki ruch palca zawsze zmienia kartę (piksele na sekundę)
   var PROG = 6; // od tylu pikseli ruch palca to przeciąganie, a nie klik
   var POLE = 146000; // opinie: ile pikseli kwadratowych ma karta na komputerze
 
@@ -67,11 +67,13 @@
     var v = 0; // prędkość, piksele na sekundę
     var cel = null; // dokąd jedzie sprężyna (null = jazda swobodna)
     var celNr = -1;
+    var zReki = false; // jedzie do karty po machnięciu palcem
     var teraz = -1; // numer aktywnej karty
     var sprezyna = SPREZYNA;
     var pochyl = 0; // galeria: przekoszenie przy dużej prędkości
     var kat = 0; // opinie: wychylenie wahadła i jego prędkość
     var katV = 0;
+    var podmuch = 0; // telefon: przewijana strona odchyla kartę opinii
 
     var stan = { widoczny: false, wjazd: true, mysz: false, fokus: false, stop: false, podglad: false, trzyma: false };
     var wolneOd = 0; // do tej chwili pasek nie rusza sam
@@ -156,6 +158,12 @@
       // Najkrótsza droga od punktu przy kotwicy, w obie strony pętli
       var d = punkt - x;
       return petla ? reszta(d + P / 2, P) - P / 2 : d;
+    }
+
+    /** Pasek cofnął się przed pierwszą kartę: pokazują się te, które stoją
+        przed nią, żeby z lewej nie było dziury. */
+    function odslonPoprzednie() {
+      if (karty.length && x < karty[0].punkt - 4) okrazenie = true;
     }
 
     function rysuj() {
@@ -299,7 +307,7 @@
           // Rozpędzony pasek hamuje dłużej niż rusza
           v += (docelowa - v) * (1 - Math.exp(-dt * (Math.abs(v) > PREDKOSC * 1.5 ? 2.1 : 3.4)));
           x += v * dt;
-          if (x < -4) okrazenie = true; // cofnął się przed pierwszą kartę: bez dziury z lewej
+          odslonPoprzednie();
           if (!petla) {
             if (x < min || x > max) cel = Math.min(Math.max(x, min), max);
           }
@@ -309,10 +317,11 @@
         var p = Math.abs(v) < 160 || spokoj.matches ? 0 : Math.max(-2.4, Math.min(2.4, v / 700));
         pochyl += (p - pochyl) * (1 - Math.exp(-dt * 9));
       } else if (spokoj.matches) {
-        kat = katV = 0;
+        kat = katV = podmuch = 0;
       } else {
         // Wahadło: karty zostają w tyle, gdy pasek rusza, i dobujają się po dojeździe
-        var wychyl = Math.max(-KOLYSANIE, Math.min(KOLYSANIE, -v / 230));
+        var wychyl = Math.max(-KOLYSANIE, Math.min(KOLYSANIE, podmuch - v / 230));
+        podmuch *= Math.exp(-dt * 8);
         katV += ((wychyl - kat) * 72 - katV * 4.6) * dt;
         kat += katV * dt;
       }
@@ -321,8 +330,9 @@
       else odliczanie();
     }
 
+    /** Pasek, który zniknął z ekranu, dokończy tylko zaczęty ruch: inaczej
+        karta, której kawałek jeszcze widać, zastygłaby przechylona. */
     function trzebaRysowac(czas) {
-      if (!stan.widoczny) return false;
       return cel !== null || stan.trzyma || Math.abs(v) > 0.6 || Math.abs(pochyl) > 0.06 ||
         Math.abs(kat) > 0.02 || Math.abs(katV) > 0.2 || samMoze(czas);
     }
@@ -358,6 +368,7 @@
 
     function jedz(nr, kierunek, odRazu, sama) {
       if (!karty.length) return;
+      zReki = false;
       sprezyna = sama ? SPREZYNA_SAMA : SPREZYNA;
       nr = reszta(nr, karty.length);
       var d = odleglosc(karty[nr].punkt);
@@ -439,7 +450,7 @@
     tor.addEventListener('pointerdown', function (e) {
       if (e.button !== 0 || chwyt || powiekszona()) return;
       // Kolejne szybkie machnięcie liczy się od karty, do której pasek właśnie jedzie
-      var skad = celNr >= 0 && sprezyna === SPREZYNA ? celNr : teraz;
+      var skad = zReki && celNr >= 0 ? celNr : teraz;
       chwyt = { id: e.pointerId, x0: e.clientX, y0: e.clientY, start: x, nr: skad, ruszyl: false, probki: [[e.timeStamp, e.clientX]] };
       blokujKlik = Math.abs(v) > 200; // złapanie rozpędzonego paska to nie klik w zdjęcie
       stan.trzyma = true;
@@ -471,7 +482,7 @@
         if (nowe > max) nowe = max + (nowe - max) * 0.35;
       }
       x = nowe;
-      if (x < -4) okrazenie = true;
+      odslonPoprzednie();
       chwyt.probki.push([e.timeStamp, e.clientX]);
       while (chwyt.probki.length > 2 && e.timeStamp - chwyt.probki[0][0] > 90) chwyt.probki.shift();
       v = predkoscReki(e.timeStamp);
@@ -489,6 +500,7 @@
       var ruszyl = chwyt.ruszyl;
       v = ruszyl && e.type === 'pointerup' ? predkoscReki(e.timeStamp) : 0;
       var skad = chwyt.nr;
+      var wTeStrone = v * (x - chwyt.start) > 0;
       chwyt = null;
       stan.trzyma = false;
       tor.classList.remove('is-przeciagany');
@@ -502,12 +514,14 @@
           var nr = najblizsza();
           x = stare;
           if (srodek) {
-            // Telefon: jedno machnięcie to jedna karta, żeby żadnej nie przeskoczyć
+            // Telefon: jedno machnięcie, nawet krótkie, to dokładnie jedna karta
             var ile = nr - skad;
             if (petla) ile = reszta(ile + karty.length / 2, karty.length) - karty.length / 2;
+            if (wTeStrone && Math.abs(v) > MACHNIECIE) ile = v;
             nr = skad + Math.max(-1, Math.min(1, ile));
           }
           jedz(nr, 0);
+          zReki = true;
         } else if (spokoj.matches) {
           v = 0;
         }
@@ -551,7 +565,7 @@
       v = 0;
       x += e.deltaX * (e.deltaMode === 1 ? 24 : 1);
       if (!petla) x = Math.min(Math.max(x, min), max);
-      if (x < -4) okrazenie = true;
+      odslonPoprzednie();
       odczekaj(1600);
       clearTimeout(timerKolka);
       timerKolka = setTimeout(function () { if (!plynie) jedz(teraz, 0); }, 160);
@@ -664,7 +678,7 @@
       var dy = window.scrollY - ostatniY;
       ostatniY = window.scrollY;
       if (!samMoze(performance.now()) || cel !== null) return;
-      if (srodek) katV = Math.max(-TRACENIE, Math.min(TRACENIE, katV + dy * 0.3));
+      if (srodek) podmuch = Math.max(-KOLYSANIE, Math.min(KOLYSANIE, podmuch + dy * 0.05));
       else v = Math.max(-420, Math.min(420, v + dy * 0.9));
     }, { passive: true });
 

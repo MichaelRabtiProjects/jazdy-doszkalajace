@@ -33,6 +33,7 @@
   var kierownica = hero.querySelector('.kierownica-obrot');
   var wskazowka = hero.querySelector('.zegar-wskazowka');
   var spokoj = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var bezRuchu = spokoj.matches; // w pętli tylko ta zmienna: odczyt .matches co klatkę gubi w Chrome zdarzenie „change”
 
   /* ---- Świat w metrach ------------------------------------------------- */
   var OCZY = 1.25; // wysokość oczu kierowcy
@@ -673,7 +674,7 @@
   var ostatniZjazd = 0;
   var ostatniZachod = -1;
   function zjazd() {
-    var y = spokoj.matches ? 0 : window.scrollY; // „ogranicz animacje”: słońce stoi
+    var y = bezRuchu ? 0 : window.scrollY; // „ogranicz animacje”: słońce stoi
     if (zdjecia) {
       var u = Math.min(Math.max(y / (wysHero * 0.75), 0), 1);
       if (Math.abs(u - ostatniZjazd) >= 0.002) {
@@ -728,7 +729,7 @@
   }
 
   function odswiez() {
-    var dziala = widoczny && !document.hidden && !spokoj.matches && !zatrzymane;
+    var dziala = widoczny && !document.hidden && !bezRuchu && !zatrzymane;
     var jedzie = dziala && !zaWolno;
     clearInterval(zegarZdjec);
     if (dziala && zaWolno) {
@@ -744,7 +745,7 @@
       klatkaId = null;
     }
     hero.classList.toggle('is-jedzie', jedzie);
-    if (btnStop) btnStop.hidden = spokoj.matches;
+    if (btnStop) btnStop.hidden = bezRuchu;
   }
 
   var btnStop = document.getElementById('hero-stop');
@@ -794,7 +795,13 @@
   }
   document.addEventListener('visibilitychange', odswiez);
   window.addEventListener('load', function () { if (klatkaId !== null) przygotuj(); });
-  if (spokoj.addEventListener) spokoj.addEventListener('change', function () { odswiez(); zjazd(); });
+  if (spokoj.addEventListener) {
+    spokoj.addEventListener('change', function () {
+      bezRuchu = spokoj.matches;
+      odswiez();
+      zjazd();
+    });
+  }
 
   // Przewijanie dodaje trochę gazu, kursor lekko „rozgląda się” na boki
   var ostatniY = window.scrollY;

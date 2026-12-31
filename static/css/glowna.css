@@ -1729,8 +1729,10 @@ html:not(.js-reveal) .pasek-stery {
 }
 
 .review-item img {
+  display: block;
   width: 100%;
   height: auto;
+  border-radius: inherit;
 }
 
 /* Karty wiszą jak szyldy: kołyszą się za górny brzeg (js/pasek-auto.js),
@@ -1744,6 +1746,15 @@ html:not(.js-reveal) .pasek-stery {
   .reviews-grid.is-silnik > .review-item:hover {
     translate: 0 -8px;
     box-shadow: 0 30px 46px -16px rgba(27, 29, 33, 0.5);
+    overflow: visible;
+  }
+
+  /* Kursor przy dolnym brzegu dalej trzyma uniesioną kartę, więc nie drży */
+  .reviews-grid.is-silnik > .review-item:hover::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 10px;
   }
 }
 
@@ -2603,6 +2614,7 @@ html.podglad-otwarty .js-fab {
 /* Wydruk (np. cennik na kartce): nagłówek to sam tekst, bez malowanej sceny */
 @media print {
   .hero {
+    overflow: visible;
     min-height: 0;
     background: none;
   }
@@ -2619,6 +2631,12 @@ html.podglad-otwarty .js-fab {
   .hero-tekst {
     width: auto;
     padding-bottom: 0;
+  }
+
+  /* Kartka w poziomie dostaje układ monitora: tu lista też stoi pod tekstem */
+  .hero-trust {
+    position: static;
+    margin-top: 22px;
   }
 
   .hero,
