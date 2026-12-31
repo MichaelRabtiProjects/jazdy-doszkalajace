@@ -147,6 +147,7 @@ więc twarze są zawsze całe. Dodatkowo: `--j` rozjaśnia ciemne zdjęcie (1 = 
 podzielona przez szerokość (domyślnie 1.3334, czyli pionowe 3:4). Pierwsze zdjęcie po wejściu na stronę jest
 wpisane osobno: `<div class="hero-foto">` i `preload` w `<head>`.
 Jak mocno widać zdjęcia, ustawia jedna liczba: `--moc` w `.hero-foto` (`glowna.css`, od 0 do 1).
+Jak wysoko zaczyna się tekst, który leży na zdjęciach, mówi `--pod` w `.hero`.
 
 **Licznik cen** czyta kwoty z cennika i schodzi do nich w dwóch krokach: co 10 zł, a od 1000 zł (pakiet) co 100 zł.
 

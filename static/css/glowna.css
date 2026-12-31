@@ -103,10 +103,8 @@ html:not(.js-reveal) .trasa-auto {
   --kier: clamp(316px, 270px + 10vw, 372px); /* średnica kierownicy */
   --pan: clamp(800px, 130vw, 1300px); /* szerokość miasta; z niej js/scena.js liczy słońce i łunę */
   --ekran: 100vh; /* wysokość ekranu, na telefonie razem z paskami przeglądarki */
-  /* Odstęp nad tekstem: miejsce na twarze. Tyle, żeby bursztynowy przycisk był
-     jeszcze na pierwszym ekranie (359px = nagłówek strony i tekst do dołu
-     tego przycisku). */
-  --pod: clamp(110px, var(--ekran) - 359px, 60vw);
+  /* Odstęp nad tekstem. Mały, bo tekst ma leżeć na zdjęciach i je zakrywać. */
+  --pod: clamp(34px, 5vw, 52px);
   position: relative;
   z-index: 1;
   overflow: hidden;
@@ -119,11 +117,6 @@ html:not(.js-reveal) .trasa-auto {
   .hero {
     --ekran: 100svh; /* bez pasków, które się chowają */
   }
-}
-
-/* Angielski tekst jest dłuższy */
-.hero:lang(en) {
-  --pod: clamp(110px, var(--ekran) - 438px, 60vw);
 }
 
 .hero-scena,
@@ -310,17 +303,19 @@ html:not(.js-reveal) .trasa-auto {
    żeby na pierwszym planie był tekst, a u dołu nikną w zachodzie słońca.
    Każde ma w index.html ramkę wokół obu twarzy: --x0, --x1, --y0, --y1.
    Z niej wychodzi wielkość (--h) i miejsce zdjęcia: twarze są zawsze całe
-   i leżą nad tekstem, czyli nad linią --dol.
+   w kadrze, u góry nagłówka (do linii --dol), a tekst leży na nich.
    --zjazd rośnie od 0 do 1, gdy strona się przewija (js/scena.js). */
 .hero-foto {
-  --moc: 0.42;
-  --dol: calc(var(--pod) + 26px);
+  --moc: 0.5;
+  --dol: calc(60vw + 26px);
   position: absolute;
   inset: 0 0 auto;
   height: var(--hy);
   overflow: hidden;
   opacity: var(--moc);
   opacity: calc(var(--moc) * (1 - var(--zjazd, 0)));
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 240px), transparent calc(100% - 80px));
+  mask-image: linear-gradient(180deg, #000 calc(100% - 240px), transparent calc(100% - 80px));
 }
 
 .hero-kadr {
@@ -348,16 +343,17 @@ html:not(.js-reveal) .trasa-auto {
   mask-image: linear-gradient(180deg, #000 calc(var(--y1) * 100%), transparent 100%);
 }
 
-/* Pod tekstem trochę ciemniej, żeby dobrze się go czytało */
+/* Ciemniej tylko tam, gdzie napisy są małe: pod pierwszą i ostatnią linijką.
+   Pod dużym nagłówkiem lżej, żeby było widać ludzi. */
 .hero-cien {
-  background: linear-gradient(180deg, transparent calc(var(--pod) - 70px), rgba(11, 14, 22, 0.5) calc(var(--pod) + 10px), rgba(11, 14, 22, 0.5) calc(var(--hy) - 158px), transparent calc(var(--hy) - 38px));
+  background: linear-gradient(180deg, rgba(11, 14, 22, 0.56) calc(var(--pod) + 34px), rgba(11, 14, 22, 0.3) calc(var(--pod) + 94px), rgba(11, 14, 22, 0.3) calc(var(--hy) - 280px), rgba(11, 14, 22, 0.5) calc(var(--hy) - 158px), transparent calc(var(--hy) - 38px));
 }
 
 /* ---- Tekst ------------------------------------------------------------- */
 .hero-inner {
   position: relative;
   z-index: 1;
-  /* U góry miejsce na twarze, u dołu na słońce, miasto i drogę */
+  /* U dołu miejsce na słońce, miasto i drogę */
   padding-top: var(--pod);
   padding-bottom: calc(var(--hor) + var(--pan) * 0.103 + 26px);
 }
@@ -452,8 +448,7 @@ html:not(.js-reveal) .trasa-auto {
   color: var(--white);
 }
 
-/* Telefon: przyciski od razu pod nagłówkiem, a opis pod nimi. Dzięki temu na
-   pierwszym ekranie mieszczą się i całe twarze, i bursztynowy przycisk. */
+/* Telefon: przyciski od razu pod nagłówkiem, a opis pod nimi */
 @media (max-width: 559.98px) {
   .hero-tekst {
     display: flex;
@@ -481,11 +476,11 @@ html:not(.js-reveal) .trasa-auto {
   }
 }
 
-/* Tablet trzymany pionowo i węższe okno */
+/* Tablet trzymany pionowo i węższe okno: tekst u góry, a pod nim dość miejsca,
+   żeby zachód słońca nie przykrywał twarzy */
 @media (min-width: 560px) {
-  .hero,
-  .hero:lang(en) {
-    --pod: clamp(190px, var(--ekran) - 408px, 60vw);
+  .hero {
+    min-height: min(var(--ekran) - var(--naglowek), 118vw);
   }
 
   .h1-glowne {
@@ -495,14 +490,18 @@ html:not(.js-reveal) .trasa-auto {
   .hero-lead {
     max-width: 640px;
   }
+
+  .hero-lead,
+  .hero-trust {
+    color: #e6e8ec;
+  }
 }
 
 /* ---- Monitor i urządzenie trzymane poziomo: animacja na cały nagłówek ----
    Wszystko liczy się z wysokości nagłówka (--wys-hero), więc na dużym
    monitorze rośnie razem z oknem. */
 @media (min-width: 1101px), (min-width: 560px) and (orientation: landscape) {
-  .hero,
-  .hero:lang(en) {
+  .hero {
     --hx: 76%;
     --hy: 64%;
     --wys-hero: clamp(470px, var(--ekran) - var(--naglowek), 640px);
@@ -606,8 +605,7 @@ html:not(.js-reveal) .trasa-auto {
 }
 
 @media (min-width: 1101px), (min-width: 900px) and (orientation: landscape) {
-  .hero,
-  .hero:lang(en) {
+  .hero {
     /* Na węższym ekranie słońce stoi dalej od tekstu */
     --hx: calc(70% + clamp(0px, (1440px - 100vw) * 0.1, 42px));
     --hy: 66%;
