@@ -114,6 +114,10 @@ podmien(
   html.match(/<meta property="og:description" content="[^"]*">/)[0],
   `<meta property="og:description" content="${escapeAtrybut(slownik['__og-opis'])}">`,
 );
+podmien(
+  html.match(/<meta property="og:image:alt" content="[^"]*">/)[0],
+  `<meta property="og:image:alt" content="${escapeAtrybut(slownik['__og-obraz'])}">`,
+);
 podmien(`<meta property="og:url" content="${ADRES}/">`, `<meta property="og:url" content="${ADRES}/en">`);
 podmien(
   html.match(/"description": "[^"]*",/)[0],

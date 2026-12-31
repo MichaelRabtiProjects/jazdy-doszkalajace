@@ -13,11 +13,18 @@
    (js/main.js), za sobą zostawia bursztynową linię.
    ========================================================================== */
 .site-header-trasa {
+  height: var(--naglowek);
   border-bottom: 0;
 }
 
+/* Dolne 18 px należy do elki: jedzie pod logo i menu, a nie po nich */
 .site-header-trasa .header-inner {
-  height: var(--naglowek);
+  height: calc(var(--naglowek) - 18px);
+}
+
+.site-header-trasa .header-cta {
+  min-height: 36px;
+  padding-block: 5px;
 }
 
 .trasa {
@@ -28,6 +35,7 @@
   height: 3px;
   background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.26) 0 18px, transparent 18px 32px);
   pointer-events: none;
+  overflow-x: clip; /* obrót telefonu: elka nie może poszerzyć strony */
 }
 
 .trasa-slad {
@@ -42,8 +50,8 @@
   position: absolute;
   left: 0;
   bottom: 2px;
-  width: 42px;
-  height: 20px;
+  width: 34px;
+  height: 16px;
   transform: translate3d(0, 0, 0);
 }
 
@@ -84,12 +92,35 @@ html:not(.js-reveal) .trasa-auto {
   --hx: 50%;
   --hy: calc(100% - 182px);
   --kier: 316px; /* średnica kierownicy */
+  --ekran: 100vh; /* wysokość ekranu, na telefonie razem z paskami przeglądarki */
+  /* Odstęp nad tekstem, na telefonie miejsce na twarze. Tyle, żeby bursztynowy
+     przycisk był jeszcze na pierwszym ekranie (495px = nagłówek strony i tekst
+     aż do dołu tego przycisku). */
+  --pod: clamp(max(116px, 28vw), var(--ekran) - 495px, max(200px, 42vw));
   position: relative;
   z-index: 1;
   overflow: hidden;
   color: var(--white);
   background: linear-gradient(180deg, #0d1016 0%, #10141c 48%, #171b24 70%, #2a2524 84%, #3a2b22 100%);
   border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+}
+
+@supports (height: 1svh) {
+  .hero {
+    --ekran: 100svh; /* bez pasków, które się chowają */
+  }
+}
+
+/* Angielski tekst jest o dwie linijki dłuższy */
+.hero:lang(en) {
+  --pod: clamp(max(116px, 28vw), var(--ekran) - 548px, max(200px, 42vw));
+}
+
+@media (min-width: 600px) {
+  .hero,
+  .hero:lang(en) {
+    --pod: clamp(40px, 11vh, 96px);
+  }
 }
 
 .hero-scena,
@@ -243,9 +274,9 @@ html:not(.js-reveal) .trasa-auto {
 .hero-inner {
   position: relative;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 290px; /* tyle miejsca zostaje na miasto i drogę pod tekstem */
+  /* U góry miejsce na twarze, u dołu na miasto i drogę */
+  padding-top: var(--pod);
+  padding-bottom: 290px;
 }
 
 .hero-tekst {
@@ -290,6 +321,38 @@ html:not(.js-reveal) .trasa-auto {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+/* Telefon: tekst trochę ciaśniej, żeby nad nim zmieściły się całe twarze */
+@media (max-width: 599px) {
+  .hero-kicker {
+    text-shadow: 0 0 10px #10141c, 0 0 3px #10141c;
+  }
+
+  .hero h1 {
+    margin-bottom: 14px;
+  }
+
+  .h1-dopisek {
+    margin-top: 11px;
+  }
+
+  .hero-lead {
+    margin-bottom: 22px;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+}
+
+/* Tablet i telefon trzymany poziomo: tekst po lewej, twarze obok niego */
+@media (min-width: 600px) and (max-width: 899px) {
+  .hero-tekst {
+    width: 54%;
+  }
+
+  .h1-glowne {
+    font-size: clamp(3.3rem, 9.4vw, 4.9rem);
+  }
 }
 
 .hero .btn-secondary {
@@ -338,103 +401,122 @@ html:not(.js-reveal) .trasa-auto {
   color: var(--white);
 }
 
-/* ---- Lusterko -------------------------------------------------------- */
-.lusterko {
-  order: -1;
-  position: relative;
-  width: min(100%, 430px);
-  margin: 0 auto 26px;
-  padding-top: 18px;
-}
-
-/* Ramię, na którym lusterko wisi pod krawędzią szyby (nagłówkiem) */
-.lusterko-ramie {
+/* ---- Zdjęcia kursantów w tle nagłówka --------------------------------
+   Przygaszone (--moc), żeby na pierwszym planie był tekst. Każde zdjęcie ma
+   w index.html ramkę wokół obu twarzy: --x0, --x1, --y0, --y1. Tutaj jest
+   miejsce na nią: --od-gory, --wys i --szer (na telefonie szerokość ramki,
+   na większych ekranach odległość jej lewego brzegu od prawej krawędzi).
+   Z tych liczb wychodzi wysokość zdjęcia (--h), więc cała ramka zawsze się
+   mieści i nie wchodzi na nią nagłówek, a zdjęcie gaśnie dopiero za nią.
+   --zjazd rośnie od 0 do 1, gdy strona się przewija (js/scena.js). */
+.hero-foto {
+  --moc: 0.44;
+  --od-gory: 8px;
+  --wys: calc(var(--pod) - 20px);
+  --szer: 94vw;
   position: absolute;
   top: 0;
-  left: 50%;
-  width: 54px;
-  height: 26px;
-  margin-left: -27px;
-  background: linear-gradient(90deg, #0b0c0e, #2b2f36 45%, #0b0c0e);
-  clip-path: polygon(12% 0, 88% 0, 68% 100%, 32% 100%);
-}
-
-.lusterko-obudowa {
-  position: relative;
-  padding: 8px;
-  border-radius: 34px 34px 46px 46px / 34px 34px 62px 62px;
-  background: linear-gradient(180deg, #3a3f47 0%, #1c1f24 14%, #0d0e11 70%, #16181c 100%);
-  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-
-.lusterko-szklo {
-  position: relative;
-  aspect-ratio: 1.9;
-  overflow: hidden;
-  border-radius: 27px 27px 39px 39px / 27px 27px 54px 54px;
-  background: #22252b;
-  /* Safari: zaokrąglenie ma przycinać także warstwy w ruchu */
-  isolation: isolate;
-}
-
-.lusterko-kadr,
-.lusterko-foto,
-.lusterko-okno {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.lusterko-foto img {
+  right: 0;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: calc(100% - 232px);
+  overflow: hidden;
+  opacity: var(--moc);
+  opacity: calc(var(--moc) * (1 - var(--zjazd, 0)));
 }
 
-/* Smuga światła, za którą odsłania się nowe zdjęcie */
-.lusterko-swiatlo {
+.hero-foto img {
+  --a: 1.3334; /* wysokość : szerokość; poziome mają swoją w index.html */
+  --prawa: var(--x1);
+  --h: min(var(--wys) / (var(--y1) - var(--y0)), var(--szer) * var(--a) / (var(--prawa) - var(--x0)));
+  --w: calc(var(--h) / var(--a));
+  /* Lewy brzeg rozpływa się od --s do --e (łagodnie na obu końcach) */
+  --s: max(0, var(--x0) - 0.22);
+  --e: max(0.15, var(--x0));
+  --z-prawej: #000 100%;
+  --z-lewej: linear-gradient(90deg, transparent calc(var(--s) * 100%), rgba(0, 0, 0, 0.12) calc((var(--s) * 0.75 + var(--e) * 0.25) * 100%), rgba(0, 0, 0, 0.5) calc((var(--s) + var(--e)) * 50%), rgba(0, 0, 0, 0.88) calc((var(--s) * 0.25 + var(--e) * 0.75) * 100%), #000 calc(var(--e) * 100%), var(--z-prawej));
+  /* Pod brodą szybko ciemniej: tam zaczyna się tekst */
+  --z-dolu: linear-gradient(180deg, #000 calc(var(--y1) * 100%), rgba(0, 0, 0, 0.38) calc(var(--y1) * 100% + 16px), transparent 100%);
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 40%;
-  background: linear-gradient(90deg, transparent, rgba(255, 210, 134, 0.5) 38%, rgba(255, 244, 218, 0.95) 50%, rgba(255, 210, 134, 0.5) 62%, transparent);
-  opacity: 0;
-  transform: translate3d(-75%, 0, 0);
+  top: min(0px, var(--od-gory) + (var(--wys) - (var(--y0) + var(--y1)) * var(--h)) / 2);
+  /* Węższe od ekranu stoi przy prawej krawędzi, szersze: twarze na środku */
+  right: min(0px, max(100% - var(--w), (100% - (2 - var(--x0) - var(--x1)) * var(--w)) / 2));
+  width: var(--w);
+  max-width: none;
+  height: var(--h);
+  filter: brightness(var(--j, 1));
+  -webkit-mask-image: var(--z-lewej), var(--z-dolu);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--z-lewej), var(--z-dolu);
+  mask-composite: intersect;
 }
 
-/* Odbicie na szkle */
-.lusterko-szklo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(112deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.05) 22%, transparent 23%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 0 26px rgba(0, 0, 0, 0.35);
+/* Tablet i telefon trzymany poziomo: twarze po prawej, obok tekstu */
+@media (min-width: 600px) {
+  .hero-foto {
+    --od-gory: clamp(10px, var(--pod) - 34px, 56px);
+    --wys: min(300px, var(--ekran) - var(--naglowek) - 20px);
+    --szer: calc(46vw - 20px);
+    width: 60vw;
+  }
+
+  .hero-foto img {
+    --prawa: 1;
+    --s: max(0, var(--x0) - 0.12);
+    --z-dolu: linear-gradient(180deg, #000 calc(var(--y1) * 100%), transparent 100%);
+  }
 }
 
-/* Dźwignia dzień/noc na dole obudowy */
-.lusterko-dzwignia {
+/* ---- Zatrzymanie ruchu w tle: dyskretny znak w rogu --------------------- */
+.hero-stop {
   position: absolute;
-  left: 50%;
-  bottom: -7px;
+  left: 3px;
+  bottom: 6px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
   width: 44px;
-  height: 9px;
-  margin-left: -22px;
-  border-radius: 0 0 9px 9px;
-  background: #16181c;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.62);
+  cursor: pointer;
+  transition: color var(--ruch);
 }
 
-/* ---- Wejście po załadowaniu: tekst po kolei, lusterko opada ---------- */
+.hero-stop svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (hover: hover) {
+  .hero-stop:hover {
+    color: var(--amber);
+  }
+}
+
+@media (forced-colors: active) {
+  .hero-stop {
+    background: ButtonFace;
+  }
+}
+
+@media (min-width: 900px) {
+  .hero-stop {
+    left: auto;
+    right: 14px;
+    bottom: 12px;
+  }
+}
+
+/* ---- Wejście po załadowaniu: tekst po kolei --------------------------- */
 @keyframes hero-wjazd {
   from { opacity: 0; transform: translateY(26px); }
-}
-
-@keyframes lusterko-opada {
-  0% { transform: rotate(-5deg) translateY(-26px); opacity: 0; }
-  55% { transform: rotate(1.6deg); opacity: 1; }
-  78% { transform: rotate(-0.7deg); }
-  100% { transform: none; }
 }
 
 .hero-tekst > * {
@@ -446,38 +528,40 @@ html:not(.js-reveal) .trasa-auto {
 .hero-tekst > :nth-child(4) { animation-delay: 260ms; }
 .hero-tekst > :nth-child(5) { animation-delay: 350ms; }
 
-.lusterko-obudowa {
-  transform-origin: 50% -18px;
-  animation: lusterko-opada 1.3s var(--hamowanie) backwards;
-}
-
 @media (min-width: 900px) {
   .hero {
     --hx: 66.67%;
     --hy: 60%;
     --kier: clamp(320px, calc(72vh - 184px), 480px);
     --kier: clamp(320px, calc(72svh - 184px), 480px);
+    display: grid; /* tekst większy niż zwykle rozpycha scenę, zamiast się nakładać */
     background: linear-gradient(180deg, #0c0f15 0%, #101622 26%, #1b2230 44%, #3a3134 54%, #5a3f30 60%, #15171b 61%);
-    height: calc(100vh - var(--naglowek));
-    height: calc(100svh - var(--naglowek));
-    min-height: 640px;
-    max-height: 860px;
+    --wys-hero: clamp(640px, var(--ekran) - var(--naglowek), 860px);
+    min-height: var(--wys-hero);
+  }
+
+  /* Latarnie gasną, zanim wejdą na twarze: liczby poniżej 1 to ułamek
+     wysokości, na której jest horyzont (js/scena.js) */
+  .hero-droga {
+    --gasnie-od: 0.7;
+    --gasnie: 0.94;
   }
 
   .hero-panorama {
     width: 1180px;
   }
 
+  /* Łuna rośnie razem z nagłówkiem, więc na niskim laptopie też kończy się pod twarzami */
   .hero-luna {
     left: -900px;
-    top: -330px;
+    top: calc(var(--wys-hero) * -0.395);
     width: 1800px;
-    height: 660px;
+    height: calc(var(--wys-hero) * 0.79);
   }
 
   /* Lewa strona ciemniejsza: tam stoi tekst */
   .hero-cien {
-    background: linear-gradient(90deg, rgba(14, 16, 20, 0.94) 0%, rgba(14, 16, 20, 0.8) 34%, rgba(14, 16, 20, 0.28) 54%, transparent 68%);
+    background: linear-gradient(90deg, rgba(14, 16, 20, 0.94) 0%, rgba(14, 16, 20, 0.8) 32%, rgba(14, 16, 20, 0.3) 47%, transparent 58%);
   }
 
   .hero-deska {
@@ -491,10 +575,8 @@ html:not(.js-reveal) .trasa-auto {
   }
 
   .hero-inner {
-    position: absolute;
-    inset: 0;
-    display: block;
-    padding-bottom: 0;
+    display: grid;
+    padding-block: 0;
   }
 
   .hero-tekst {
@@ -503,8 +585,18 @@ html:not(.js-reveal) .trasa-auto {
     justify-content: center;
     align-items: flex-start;
     width: min(56%, 660px);
-    height: 100%;
-    padding-bottom: 104px;
+    padding-bottom: 6.5rem;
+  }
+
+  /* Tekst stoi na środku wysokości, ale nigdy bliżej nagłówka niż 26 px */
+  .hero-tekst::before,
+  .hero-tekst::after {
+    content: "";
+    flex: 1 1 0;
+  }
+
+  .hero-tekst::before {
+    min-height: 26px;
   }
 
   .h1-glowne {
@@ -533,29 +625,52 @@ html:not(.js-reveal) .trasa-auto {
     font-size: 0.98rem;
   }
 
-  .lusterko {
-    position: absolute;
-    top: 0;
-    right: clamp(20px, 3vw, 32px);
-    width: clamp(340px, min(38%, 56vh), 500px);
-    margin: 0;
-    padding-top: 30px;
-    perspective: 1100px;
+  /* Komputer: twarze nad miastem, obok tekstu. Pod nimi zdjęcie rozpływa się
+     w łunie zachodu (dół tego pudełka, czyli 60% nagłówka, to horyzont). */
+  .hero-foto {
+    --od-gory: calc(var(--wys-hero) * 0.018);
+    --wys: calc(var(--wys-hero) * 0.39);
+    --szer: 43vw;
+    --zanik: linear-gradient(180deg, #000 68%, transparent 100%);
+    height: 60%;
+    -webkit-mask-image: var(--zanik);
+    mask-image: var(--zanik);
   }
 
-  .lusterko-ramie {
-    height: 38px;
+  .hero-foto img {
+    --s: max(0, var(--x0) - 0.22);
+  }
+}
+
+/* Węższy komputer: opis dochodzi do łuny zachodu, więc pod nim jest ciemniej */
+@media (min-width: 900px) and (max-width: 1179px) {
+  .hero-cien {
+    background:
+      radial-gradient(50% 36% at 26% 67%, rgba(14, 16, 20, 0.86) 0%, rgba(14, 16, 20, 0.78) 62%, transparent 100%),
+      linear-gradient(90deg, rgba(14, 16, 20, 0.94) 0%, rgba(14, 16, 20, 0.8) 32%, rgba(14, 16, 20, 0.3) 47%, transparent 58%);
+  }
+}
+
+@media (min-width: 1180px) {
+  .hero-foto {
+    --szer: min(49vw, 940px);
   }
 
-  .lusterko-obudowa {
-    padding: 11px;
-    border-radius: 48px 48px 64px 64px / 48px 48px 88px 88px;
+  /* Angielski nagłówek jest szerszy */
+  .hero:lang(en) .hero-foto {
+    --szer: min(43vw, 825px);
+  }
+}
+
+/* Bardzo szeroki ekran: zdjęcie zostaje przy drodze i gaśnie też z prawej */
+@media (min-width: 1921px) {
+  .hero-foto {
+    right: calc((100vw - 1920px) / 2);
+    width: 1152px;
   }
 
-  .lusterko-szklo {
-    border-radius: 38px 38px 54px 54px / 38px 38px 78px 78px;
-    transform: rotateY(calc(var(--mx, 0) * 2.4deg)) rotateX(calc(var(--my, 0) * -1.6deg));
-    transition: transform 0.5s ease-out;
+  .hero-foto img {
+    --z-prawej: #000 calc(min(0.95, var(--x1)) * 100%), transparent 100%;
   }
 }
 
@@ -570,8 +685,7 @@ html:not(.js-reveal) .trasa-auto {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-tekst > *,
-  .lusterko-obudowa {
+  .hero-tekst > * {
     animation: none;
   }
 }
@@ -890,7 +1004,7 @@ html:not(.js-reveal) .trasa-auto {
   }
 }
 
-/* Licznik: każda cyfra to pasek 0–9 przesuwany w górę (js/main.js). Leży
+/* Licznik: każda cyfra to pasek przesuwany w pionie (js/main.js). Leży
    dokładnie na prawdziwej cenie, która na ten moment jest przezroczysta.
    Cyfry są w "content", więc nie trafiają do tekstu strony. */
 .price-value,
@@ -914,21 +1028,42 @@ html:not(.js-reveal) .trasa-auto {
   text-align: center;
 }
 
+.licznik > span::before {
+  content: attr(data-cyfry);
+  display: block;
+  white-space: pre;
+}
+
 /* Cyfry wyłaniają się i chowają miękko, a nie na ostrej krawędzi */
 .licznik-kol {
   -webkit-mask-image: linear-gradient(transparent 15%, #000 25%, #000 84%, transparent 93%);
   mask-image: linear-gradient(transparent 15%, #000 25%, #000 84%, transparent 93%);
 }
 
-.licznik-kol::before {
+.licznik > .licznik-rosnie::before {
   content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
-  display: block;
-  white-space: pre;
   transition: transform var(--czas, 1.3s) cubic-bezier(0.25, 0.8, 0.2, 1);
 }
 
-.licznik.is-krecony .licznik-kol::before {
+.is-krecony > .licznik-rosnie::before {
   transform: translateY(calc(var(--cyfra) * -10%));
+}
+
+/* Stawka: 190 → 180 → 170, pakiet: 1800 → 1700 → 1600. Na pasku od góry
+   stoją: cena, o krok wyżej, o dwa kroki wyżej, więc kwoty spadają z góry. */
+.licznik > .licznik-spada::before {
+  transform: translateY(-66.667%);
+}
+
+.is-krecony > .licznik-spada::before {
+  animation: cena-spada 1.3s 0.3s both; /* najpierw karta z ceną nabiera koloru */
+}
+
+@keyframes cena-spada {
+  0%, 14% { transform: translateY(-66.667%); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+  42%, 56% { transform: translateY(-33.333%); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); }
+  88% { transform: translateY(1.4%); }
+  100% { transform: none; }
 }
 
 /* Kurs kat. B w Babskiej Autoszkole — bez ceny (kurs kupuje się w ośrodku) */
@@ -1003,6 +1138,7 @@ html:not(.js-reveal) .trasa-auto {
    Bez JavaScriptu (brak klasy js-reveal) widać ją od razu. */
 .miejsca {
   margin-top: 52px;
+  scroll-margin-top: calc(var(--naglowek) + 46px);
 }
 
 .miejsca .miejsca-tytul {
@@ -1114,8 +1250,13 @@ html:not(.js-reveal) .trasa-auto {
   overflow: hidden;
   overflow: clip;
   padding: 0;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   cursor: grab;
+}
+
+/* Fokus z klawiatury: ramka w środku karty, bo pasek przycina brzegi */
+.gallery-item:focus-visible {
+  outline-offset: -4px;
 }
 
 .is-silnik.is-przeciagany,
@@ -1132,6 +1273,12 @@ html:not(.js-reveal) .trasa-auto {
 
 .is-silnik > .is-blisko {
   will-change: transform;
+}
+
+/* Karty daleko poza ekranem nie zajmują pamięci karty graficznej (słabsze
+   telefony). Ta z tabindex=0 zostaje, żeby dało się na nią wejść Tabem. */
+.is-silnik > [tabindex="-1"]:not(.is-blisko) {
+  visibility: hidden;
 }
 
 /* Karty sprzed pierwszej: przed startem po lewej nie ma nic, pokazują się,
@@ -1179,15 +1326,18 @@ html:not(.js-reveal) .trasa-auto {
   max-width: 18px;
   height: 4px;
   overflow: hidden;
-  background: currentColor;
-  opacity: 0.22;
-  transition: flex-grow 0.5s var(--hamowanie), max-width 0.5s var(--hamowanie), opacity 0.3s ease;
+  background: rgba(27, 29, 33, 0.22);
+  transition: flex-grow 0.5s var(--hamowanie), max-width 0.5s var(--hamowanie), background-color 0.3s ease;
 }
 
-.pasek-kreski i.is-teraz {
+.section-dark .pasek-kreski i {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.pasek-kreski i.is-teraz,
+.section-dark .pasek-kreski i.is-teraz {
   flex-grow: 4;
   max-width: 64px;
-  opacity: 1;
   background: var(--amber);
 }
 
@@ -1280,6 +1430,13 @@ html:not(.js-reveal) .trasa-auto {
 
   .pasek-kreski {
     margin: 0 0 0 8px;
+  }
+}
+
+/* Tablet i mniejszy laptop: miejsce na pływające przyciski kontaktu */
+@media (min-width: 720px) and (max-width: 1360px) {
+  .pasek-stery {
+    padding-right: 60px;
   }
 }
 
@@ -1472,7 +1629,9 @@ html:not(.js-reveal) .pasek-stery {
 /* Szerokość karty zależy od proporcji zrzutu: niskie są szersze, wysokie
    węższe, więc wszystkie zajmują podobnie dużo miejsca (js/pasek-auto.js) */
 .reviews-grid.is-silnik {
-  height: calc(var(--szer) * 1.36 + 64px);
+  height: calc(var(--szer) * 1.36 + 8px);
+  overflow-x: clip; /* cienie kart wychodzą górą i dołem poza pasek */
+  overflow-y: visible;
 }
 
 .review-item {
@@ -1555,20 +1714,25 @@ html:not(.js-reveal) .pasek-stery {
   object-fit: cover;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 720px) {
   .omnie-uklad {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     align-items: start;
-    gap: clamp(40px, 6vw, 88px);
+    gap: clamp(36px, 6vw, 88px);
   }
 
   .omnie-foto {
+    max-width: none;
+    margin: 0;
+  }
+}
+
+@media (min-width: 900px) {
+  .omnie-foto {
     position: sticky;
     top: calc(var(--naglowek) + 28px);
-    max-width: none;
     max-height: calc(100vh - var(--naglowek) - 56px);
-    margin: 0;
   }
 }
 
@@ -1671,6 +1835,29 @@ html:not(.js-reveal) .pasek-stery {
   overflow-x: auto;
 }
 
+/* Konwój jedzie z przewijaniem strony, a złapany myszą albo palcem — za ręką */
+.is-ruch .konwoj-tor {
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+
+.konwoj.is-chwyt .konwoj-tor {
+  cursor: grabbing;
+}
+
+.konwoj-tor li span {
+  transition: color var(--ruch);
+}
+
+@media (hover: hover) {
+  .is-ruch .konwoj-tor li:hover span {
+    color: var(--ink);
+  }
+}
+
 .konwoj-tor li {
   display: flex;
   flex-direction: column;
@@ -1768,7 +1955,13 @@ html:not(.js-reveal) .pasek-stery {
   .khaled-uklad {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: clamp(48px, 7vw, 104px);
-    align-items: center;
+    align-items: start;
+  }
+}
+
+@media (max-width: 379px) {
+  .khaled-cena-kwota strong {
+    display: block;
   }
 }
 
@@ -1820,6 +2013,13 @@ html:not(.js-reveal) .pasek-stery {
 
 .faq-item summary::after {
   transform: rotate(90deg);
+}
+
+@media (forced-colors: active) {
+  .faq-item summary::before,
+  .faq-item summary::after {
+    background: CanvasText;
+  }
 }
 
 .faq-item[open] > summary::before,
@@ -1916,12 +2116,11 @@ html:not(.js-reveal) .pasek-stery {
   width: fit-content;
   margin: 0 0 26px;
   font-family: var(--font-head);
-  font-size: clamp(4.1rem, 18.6vw, 13rem);
+  font-size: clamp(3.9rem, 18.6vw, 13rem);
   font-weight: 700;
   letter-spacing: -0.015em;
   line-height: 0.9;
   text-decoration: none;
-  white-space: nowrap;
 }
 
 /* Dwanaście kresek pasa ruchu, z czego widać cztery; po najechaniu droga
@@ -1977,7 +2176,8 @@ html:not(.js-reveal) .pasek-stery {
    Stopka: wielki napis marki, ucięty dołem strony
    ========================================================================== */
 .footer-znak {
-  margin: 30px 0 calc(-0.3em - 30px);
+  pointer-events: none; /* leży blisko linków do regulaminu, nie może ich zasłaniać */
+  margin: 30px 0 calc(-0.02em - 30px);
   color: rgba(255, 255, 255, 0.07);
   font-family: var(--font-head);
   font-size: min(27vw, 440px);
@@ -2075,7 +2275,7 @@ html:not(.js-reveal) .pasek-stery {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(11, 12, 15, 0.95);
+  background: rgba(11, 12, 15, 0.98);
   opacity: var(--tlo, 1);
 }
 
@@ -2170,6 +2370,54 @@ html:not(.js-reveal) .pasek-stery {
   right: 12px;
 }
 
+/* Dźwięk filmu: bursztynowy, dopóki jest wyciszony. Stoi w pasie nad filmem. */
+.podglad-dzwiek {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 18px 0 13px;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: var(--amber);
+  color: var(--asphalt);
+  font: inherit;
+  font-size: 0.96rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: translateX(-50%);
+  transition: background var(--ruch), color var(--ruch);
+}
+
+.podglad-dzwiek[hidden],
+.podglad-dzwiek .dzwiek-tak,
+.podglad-dzwiek.is-gra .dzwiek-nie {
+  display: none;
+}
+
+.podglad-dzwiek.is-gra .dzwiek-tak {
+  display: inline;
+}
+
+.podglad-dzwiek.is-gra {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--white);
+}
+
+.podglad-dzwiek svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .podglad-prev {
   left: 16px;
   top: calc(50% - 25px);
@@ -2180,10 +2428,24 @@ html:not(.js-reveal) .pasek-stery {
   top: calc(50% - 25px);
 }
 
-@media (hover: none) and (max-width: 900px) {
+/* Telefon trzymany pionowo: strzałki pod zdjęciem, w zasięgu kciuka */
+@media (hover: none) and (orientation: portrait) {
+  .podglad-slajd {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+
   .podglad-prev,
   .podglad-next {
-    display: none;
+    top: auto;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .podglad-prev {
+    left: calc(50% - 62px);
+  }
+
+  .podglad-next {
+    right: calc(50% - 62px);
   }
 }
 
@@ -2194,6 +2456,13 @@ html:not(.js-reveal) .pasek-stery {
   }
 }
 
+/* Znika pasek przewijania okna: tyle samo miejsca (--pasek-okna z
+   js/podglad.js) zostaje z prawej, więc strona pod spodem nie drgnie */
 html.podglad-otwarty {
   overflow: hidden;
+  padding-right: var(--pasek-okna, 0px);
+}
+
+html.podglad-otwarty .js-fab {
+  margin-right: var(--pasek-okna, 0px);
 }

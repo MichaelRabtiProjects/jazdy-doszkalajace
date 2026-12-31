@@ -11,6 +11,7 @@ window.I18N = {
     'Refresher driving lessons (category B) in Warsaw – Wawer, Mokotów and nearby – also in ' +
     'English. Get back behind the wheel after a break or practise WORD exam routes. 170 zł/h. ' +
     'Call: +48 690 360 164.',
+  '__og-obraz': 'Instructor and student during a refresher driving lesson in Warsaw',
   '__og-opis':
     'Refresher driving lessons in Warsaw, also in English. Getting back behind the wheel after a ' +
     'break and WORD exam route practice. 170 zł/h. Call: +48 690 360 164.',
@@ -83,7 +84,7 @@ window.I18N = {
   'grafik-umow-note':
     'We usually meet around Wawer, but if the commute doesn’t suit you, just message me and we’ll ' +
     'agree on another spot. Message or call to arrange a time and details – the longer you put it off, ' +
-    'the longer the stress waits for „someday” :P',
+    'the longer the stress waits for „someday”.',
   'grafik-wczytywanie': 'Loading available times…',
   'grafik-call-btn': 'Call: 690 360 164',
   'grafik-email-btn': 'Send an e-mail',
@@ -240,6 +241,7 @@ window.I18N = {
   'pasek-galeria-prev': 'Previous photos and videos',
   'pasek-galeria-next': 'Next photos and videos',
   'pasek-stop': 'Stop the slideshow',
+  'hero-stop': 'Stop the background motion',
   'galeria-title': 'Gallery',
   'galeria-lead': 'Students who agreed to have their photo published, plus footage from the manoeuvring yard.',
 
@@ -421,6 +423,7 @@ window.I18N = {
 
   /* --- Stopka / Footer --- */
   'footer-prawa': '© 2026 LajtELka – Jazdy doszkalające. All rights reserved.',
+  'footer-dokumenty': 'Documents',
   'footer-regulamin': 'Terms of Service',
   'footer-polityka': 'Privacy Policy',
   'footer-area': 'Refresher driving lessons Warsaw · Wawer',
@@ -444,6 +447,8 @@ window.I18N = {
   'konwoj-elka': 'Learner car',
   'lightbox-label': 'Preview',
   'lightbox-close-label': 'Close preview',
+  'podglad-dzwiek-wlacz': 'Unmute',
+  'podglad-dzwiek-wylacz': 'Mute',
   'lightbox-prev-label': 'Previous',
   'lightbox-next-label': 'Next',
 };

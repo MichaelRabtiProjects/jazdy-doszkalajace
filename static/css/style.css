@@ -172,14 +172,36 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--amber-dark);
+  outline: 3px solid var(--amber-tekst);
   outline-offset: 3px;
   border-radius: 6px;
+}
+
+/* Na ciemnym tle ramka fokusu w jasnym bursztynie */
+.hero :focus-visible,
+.section-dark :focus-visible,
+.mapa-miejsc :focus-visible,
+.site-footer :focus-visible {
+  outline-color: var(--amber);
 }
 
 ::selection {
   background: var(--amber);
   color: var(--asphalt);
+}
+
+/* Bez pojedynczych słów w ostatnim wierszu; dotknięcie w kolorze marki */
+p,
+li,
+figcaption,
+summary {
+  text-wrap: pretty;
+}
+
+a,
+button,
+summary {
+  -webkit-tap-highlight-color: rgba(245, 163, 0, 0.25);
 }
 
 /* Kotwice z menu nie mogą chować się pod przyklejonym nagłówkiem */
@@ -351,6 +373,12 @@ section[id] {
   outline-color: var(--amber);
 }
 
+/* Progi w nagłówku są w em, a szerokość w rem: gdy ktoś ma w przeglądarce
+   większy tekst, menu zwija się wcześniej, zamiast się ucinać */
+.site-header .container {
+  max-width: 77.5rem;
+}
+
 .main-nav {
   display: flex;
   align-items: center;
@@ -411,6 +439,7 @@ section[id] {
 }
 
 .site-header .header-cta {
+  flex-shrink: 0;
   min-height: 42px;
   padding: 8px 18px;
   border-radius: 11px;
@@ -421,7 +450,7 @@ section[id] {
 
 /* Zalogowany kursant ma w menu jeden link więcej i na wąskim ekranie
    przycisk już się nie mieści */
-@media (max-width: 1020px) {
+@media (max-width: 63.75em) {
   .site-header .header-cta {
     display: none;
   }
@@ -469,15 +498,36 @@ section[id] {
   transform: rotate(-45deg);
 }
 
+/* Tryb wysokiego kontrastu w Windows usuwa kolory teł, a z nich są kreski
+   menu i zaznaczenia */
+@media (forced-colors: active) {
+  .nav-toggle span {
+    background: CanvasText;
+  }
+
+  .filter-btn.is-active,
+  .lang-btn.is-active {
+    outline: 2px solid Highlight;
+  }
+}
+
 /* Podpis „Nauka Jazdy” znika, gdy robi się ciasno */
-@media (max-width: 1140px) {
+@media (max-width: 71.25em) {
   .logo-sep,
   .logo-sub {
     display: none;
   }
 }
 
-@media (max-width: 1080px) {
+/* Po angielsku przyciski są dłuższe, więc ciasno robi się wcześniej */
+@media (max-width: 76.25em) {
+  .site-header:lang(en) .logo-sep,
+  .site-header:lang(en) .logo-sub {
+    display: none;
+  }
+}
+
+@media (max-width: 67.5em) {
   .header-inner {
     gap: 14px;
   }
@@ -494,7 +544,7 @@ section[id] {
 }
 
 /* Menu na cały ekran: tablet i telefon */
-@media (max-width: 960px) {
+@media (max-width: 60em) {
   .nav-toggle {
     display: block;
   }
@@ -572,6 +622,7 @@ section[id] {
   /* Otwarte menu: strona pod spodem się nie przewija */
   html.menu-otwarte {
     overflow: hidden;
+    scrollbar-gutter: stable; /* okno na komputerze: nagłówek nie skacze */
   }
 }
 
@@ -588,6 +639,51 @@ section[id] {
     padding-left: 6px;
     padding-right: 6px;
     font-size: 0.88rem;
+  }
+}
+
+/* Podstrony na wąskim telefonie: linki, logo i język w jednym rzędzie.
+   Zalogowany kursant ma w nagłówku o jeden link więcej. */
+@media (max-width: 430px) {
+  .header-inner:has(.header-link) {
+    gap: 6px;
+  }
+
+  .header-inner:has(.header-link) .logo {
+    font-size: 1.4rem;
+  }
+
+  .header-linki {
+    gap: 0;
+  }
+
+  .header-link {
+    padding-inline: 5px;
+    font-size: 0.84rem;
+  }
+
+  .header-inner:has(.header-link) .lang-switch {
+    padding: 2px;
+  }
+
+  .header-inner:has(.header-link) .lang-btn {
+    min-width: 28px;
+    padding-inline: 4px;
+  }
+}
+
+@media (max-width: 359px) {
+  .header-inner:has(.header-link) .logo {
+    font-size: 1.25rem;
+  }
+
+  .header-link {
+    padding-inline: 4px;
+    font-size: 0.78rem;
+  }
+
+  .header-inner:has(.header-link) .lang-btn {
+    min-width: 24px;
   }
 }
 
@@ -632,7 +728,7 @@ section[id] {
   box-shadow: 0 6px 20px rgba(245, 163, 0, 0.26);
 }
 
-/* Światło mijanej latarni: ten sam motyw co w lusterku na górze strony */
+/* Światło mijanej latarni: ten sam motyw co w zdjęciach na górze strony */
 .btn-primary::before {
   content: "";
   position: absolute;
@@ -640,6 +736,10 @@ section[id] {
   z-index: -1;
   background: linear-gradient(105deg, transparent 32%, rgba(255, 240, 205, 0.85) 50%, transparent 68%);
   transform: translateX(-105%);
+}
+
+.btn:disabled::before {
+  display: none;
 }
 
 .btn-secondary {
@@ -1010,6 +1110,43 @@ button.gk-krok-btn:hover .gk-krok-nazwa {
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+  }
+}
+
+/* Komputer: karta stoi obok tekstu i bywa węższa, niż wynika z okna, więc
+   pasek kroków patrzy na szerokość karty */
+@media (min-width: 760px) {
+  .gk {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 800px) {
+    .gk-krok + .gk-krok::before {
+      margin: 0 4px;
+    }
+
+    .gk-krok-btn {
+      gap: 8px;
+      padding: 4px 2px;
+    }
+  }
+
+  @container (max-width: 760px) {
+    .gk-krok-wartosc {
+      display: none;
+    }
+  }
+
+  @container (max-width: 660px) {
+    .gk-krok:not(.is-aktywny) .gk-krok-tekst {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
   }
 }
 
@@ -1991,7 +2128,7 @@ button.gk-godzina:hover {
   background: var(--white);
   border: 1px solid var(--line);
   border-left: 4px solid var(--amber);
-  border-radius: 8px;
+  border-radius: var(--radius-karta);
   padding: 24px;
 }
 
@@ -2026,6 +2163,18 @@ button.gk-godzina:hover {
   gap: 6px 16px;
   margin: 0 0 16px;
   font-size: 0.95rem;
+}
+
+/* Telefon: nazwa nad wartością, bo obok zostawała wąska kolumna */
+@media (max-width: 480px) {
+  .potwierdzenie-dane {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .potwierdzenie-dane dd:not(:last-child) {
+    padding-bottom: 12px;
+  }
 }
 
 .potwierdzenie-dane dt {
@@ -2572,6 +2721,20 @@ button.gk-godzina:hover {
 /* ==========================================================================
    Stopka
    ========================================================================== */
+
+/* Krótka podstrona (logowanie, potwierdzenie): stopka i tak na dole okna */
+body:has(> main.section) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+body:has(> main.section) > main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
 .site-footer {
   position: relative;
   overflow: hidden;
@@ -2622,7 +2785,7 @@ button.gk-godzina:hover {
 
 .dokument-wersja {
   color: var(--ink-soft);
-  margin: -16px 0 28px;
+  margin: 0 0 28px;
 }
 
 .dokument-spis {
@@ -2660,8 +2823,11 @@ button.gk-godzina:hover {
 
 .dokument-sekcja {
   margin-bottom: 36px;
-  /* Zapas, żeby nagłówek nie chował się pod przyklejonym paskiem strony
-     po kliknięciu w spis treści. */
+}
+
+/* Zapas, żeby nagłówek nie chował się pod przyklejonym paskiem strony
+   po kliknięciu w spis treści. */
+section.dokument-sekcja[id] {
   scroll-margin-top: 90px;
 }
 
@@ -2686,7 +2852,7 @@ button.gk-godzina:hover {
   margin-top: 8px;
 }
 
-.dokument-sekcja a {
+.dokument-sekcja a:not(.btn) {
   color: var(--amber-tekst);
   font-weight: 600;
 }

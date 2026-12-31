@@ -22,22 +22,26 @@
 <meta property="og:description" content="Masz prawo jazdy, ale długo nie prowadziłeś? Wróć za kierownicę w swoim tempie, bez oceniania. Warszawa – Wawer, Mokotów. 170 zł/h.">
 <meta property="og:url" content="https://lajtelka.pl/jazdy-po-przerwie">
 <meta property="og:image" content="https://lajtelka.pl/img/og-image.jpg">
-<link rel="stylesheet" href="css/style.css?v=20261230a">
+<link rel="preload" as="font" type="font/woff2" href="fonts/barlow-condensed-latin-700.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/barlow-condensed-latin-ext-700.woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=20261231e">
+<!-- Przelicza style od razu: bez tego Chrome często pomija miękkie przejście między stronami -->
+<script>getComputedStyle(document.documentElement).opacity</script>
 </head>
 <body>
 
 <header class="site-header">
   <div class="container header-inner">
     <div class="header-left">
-      <div class="lang-switch" role="group" aria-label="Język strony / Site language">
-        <span class="lang-btn is-active" title="Polski">PL</span>
-        <a class="lang-btn" href="/en" hreflang="en" title="English version">EN</a>
-      </div>
       <a href="index.html#hero" class="logo"><span class="logo-l">L</span>ajt<span class="logo-l">EL</span>ka<span class="logo-accent logo-sep"> – </span><span class="logo-sub">Nauka Jazdy</span></a>
     </div>
     <div class="header-linki">
       <a class="header-link nav-konto" href="konto.html" id="nav-konto" hidden>Zaloguj się</a>
       <a class="header-link" href="index.html#grafik">Grafik</a>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Język strony / Site language">
+      <span class="lang-btn is-active" title="Polski">PL</span>
+      <a class="lang-btn" href="/en" hreflang="en" title="English version">EN</a>
     </div>
   </div>
 </header>
@@ -99,7 +103,7 @@
       <p>
         Główne miejsca spotkań są w Wawrze i dojazd do nich jest bezpłatny: Będzińska / K&amp;M Park,
         Zerzeń / DoubleTree by Hilton oraz Ferio Wawer. W
-        <a href="index.html#kontakt">dodatkowych miejscach</a> w innych częściach Warszawy jazda
+        <a href="index.html#miejsca-spotkan">dodatkowych miejscach</a> w innych częściach Warszawy jazda
         kosztuje 185 zł/h (dopłata za dojazd). Inne miejsce można uzgodnić telefonicznie.
       </p>
     </section>
@@ -110,7 +114,7 @@
         Wolne terminy są w <a href="index.html#grafik">grafiku na stronie głównej</a>: wybierasz
         długość jazdy i godzinę, wysyłasz krótki formularz i termin jest wstępnie zarezerwowany.
         Możesz też zadzwonić albo napisać na WhatsApp — im dłużej zwlekasz, tym dłużej stres czeka
-        na „kiedyś” :P
+        na „kiedyś”.
       </p>
       <div class="contact-cta">
         <a href="index.html#grafik" class="btn btn-primary">Zobacz wolne terminy</a>
@@ -134,6 +138,6 @@
   </div>
 </footer>
 
-<script src="js/konto-przycisk.js?v=20261230a"></script>
+<script src="js/konto-przycisk.js?v=20261231e"></script>
 </body>
 </html>

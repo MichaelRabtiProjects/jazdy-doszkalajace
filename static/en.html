@@ -36,7 +36,7 @@
 <meta property="og:description" content="Refresher driving lessons in Warsaw, also in English. Getting back behind the wheel after a break and WORD exam route practice. 170 zł/h. Call: +48 690 360 164.">
 <meta property="og:url" content="https://lajtelka.pl/en">
 <meta property="og:image" content="https://lajtelka.pl/img/og-image.jpg">
-<meta property="og:image:alt" content="Instruktor z kursantką podczas jazdy doszkalającej w Warszawie">
+<meta property="og:image:alt" content="Instructor and student during a refresher driving lesson in Warsaw">
 <meta name="twitter:card" content="summary_large_image">
 
 <!--
@@ -90,12 +90,12 @@
 }
 </script>
 
-<link rel="stylesheet" href="css/style.css?v=20261230a">
+<link rel="stylesheet" href="css/style.css?v=20261231e">
 
-<link rel="stylesheet" href="css/glowna.css?v=20261230a">
+<link rel="stylesheet" href="css/glowna.css?v=20261231e">
 
 <!--
-  Pierwsze zdjęcie w lusterku (hero) widać od razu po wejściu (LCP) — preload
+  Pierwsze zdjęcie w tle nagłówka (hero) widać od razu po wejściu — preload
   przyspiesza jego wczytanie. Kolejne zdjęcia pobiera dopiero js/scena.js,
   po jednym, tuż przed zmianą.
 -->
@@ -117,10 +117,6 @@
 <header class="site-header site-header-trasa">
   <div class="container header-inner">
     <div class="header-left">
-      <div class="lang-switch" role="group" aria-label="Język strony / Site language">
-        <button type="button" class="lang-btn" data-lang="pl" aria-pressed="false" title="Polski">PL</button>
-        <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true" title="English">EN</button>
-      </div>
       <a href="#hero" class="logo"><span class="logo-l">L</span>ajt<span class="logo-l">EL</span>ka<span class="logo-accent logo-sep"> – </span><span class="logo-sub">Nauka Jazdy</span></a>
     </div>
     <nav class="main-nav" id="main-nav">
@@ -134,6 +130,10 @@
       <a href="konto.html" id="nav-konto" class="nav-konto" hidden>Zaloguj się</a>
     </nav>
     <a href="#grafik" class="btn btn-primary header-cta" data-i18n="nav-cta">Book a lesson</a>
+    <div class="lang-switch" role="group" aria-label="Język strony / Site language">
+      <button type="button" class="lang-btn" data-lang="pl" aria-pressed="false" title="Polski">PL</button>
+      <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true" title="English">EN</button>
+    </div>
     <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav" data-i18n-attr="aria-label:nav-toggle-label">
       <span></span><span></span><span></span>
     </button>
@@ -150,14 +150,27 @@
 
   <!--
     Hero: widok zza kierownicy. Droga z Wawra na centrum o zachodzie słońca,
-    w lusterku zdjęcia kursantów (te same pliki co w Galerii). Zdjęcie zmienia
-    się wtedy, gdy auto mija latarnię: jej światło przesuwa się po lusterku.
-    Wszystko rysuje js/scena.js; bez JavaScriptu (i przy ograniczonych
-    animacjach w systemie) zostaje nieruchomy obraz z pierwszym zdjęciem.
+    a nad nią, w tle nagłówka, przygaszone zdjęcia kursantów. Wszystko rysuje
+    js/scena.js; bez JavaScriptu (i przy ograniczonych animacjach w systemie)
+    zostaje nieruchomy obraz z pierwszym zdjęciem.
     Rysunki są dekoracją (aria-hidden) — treść niesie tekst obok.
   -->
   <section id="hero" class="hero">
     <div class="hero-scena" aria-hidden="true">
+      <!--
+        Zdjęcia kursantów (te same pliki co w Galerii): przygaszone tło pod
+        nagłówkiem, które u dołu przechodzi w zachód słońca, a następne powoli
+        przenika przez poprzednie (js/scena.js).
+        Obie twarze mają być widoczne w całości na każdym ekranie, dlatego
+        każde zdjęcie ma podaną ramkę wokół obu głów: x0, x1 to jej lewy
+        i prawy brzeg, y0, y1 górny i dolny (ułamki szerokości i wysokości
+        zdjęcia). Z ramki css/glowna.css wylicza wielkość i miejsce zdjęcia.
+        Mniejsza ramka = większe przybliżenie. a = wysokość : szerokość
+        (tylko poziome zdjęcia), j = jasność (ciemne zdjęcie: więcej niż 1).
+      -->
+      <div class="hero-foto" id="hero-foto">
+        <img src="img/galeria/usmiechnieta-kursantka-wieczorna-jazda-doszkalajaca-warszawa.webp" width="1080" height="1440" style="--x0:.08;--x1:.87;--y0:.2;--y1:.65" alt="" fetchpriority="high">
+      </div>
       <div class="hero-dal">
         <span class="hero-luna"></span>
         <svg class="hero-panorama" viewBox="0 0 1600 240"><g class="pan-dal"><path d="M0 240v-11h150v-2.6h34v2.6h44v-4h24v2.6h28v-6.6h16v-35l5-8h10v36h11v5h11v-12h7v-39h11v36h4v-36h11v25h9v23h11v-7h10v-47h4.6l.1-7h.6l.2 7h11.5v48h23v-70h18.6l.1-12h.7l.1 12h5.5v65h10v-25l3-3h8v34h68v-45l14-4v37h8v7h40v-63h15l5 7v53h11v8h9v-27l11-5v28h14v-42h7v-4h10v54h22v14h190v-62h11v-4.4h13v46.4h24v-54h10.6l.1-12h.7l.1 12h7.7l.1-12h.7l.1 12h1.9l2 2v41h10v9h34v-38l20 5v36h46v-4h7v-1.8h4v1.8h25v-24h13v4h4v34h9v-7h6v-1.8h4v1.8h18v11h12v-46h3v-5h5.6v-7h.8l.1 7h3.5v45h11v7h8v-10h6v-1.8h4v1.8h18v11.4h14v-4.4h8v-37h2v-2h4v2h2v41h20v-3.4h24v5h32v1.4h68v-2.4h28v2.4h148v11z"/></g><g class="pan-blisko"><path d="M408.7 240v-102.6l15.3-13.6v-7.6l12.8-11.4v16.6l3.2 2.8v115.8z
@@ -246,43 +259,36 @@ M1111.3 240v-111h6.3v2.8h11.1v108.2z"/><path d="M0 240v-8h20c.5 0 1.8-2.7 3.6-2.
       </ul>
       </div>
 
-      <div class="lusterko" aria-hidden="true">
-        <span class="lusterko-ramie"></span>
-        <div class="lusterko-obudowa">
-          <div class="lusterko-szklo" id="lusterko">
-            <div class="lusterko-kadr"><div class="lusterko-foto"><img src="img/galeria/usmiechnieta-kursantka-wieczorna-jazda-doszkalajaca-warszawa.webp" width="1080" height="1440" style="object-position:50% 36%" alt="" fetchpriority="high"></div></div>
-            <span class="lusterko-swiatlo"></span>
-          </div>
-          <span class="lusterko-dzwignia"></span>
-        </div>
-        <!-- Kolejne zdjęcia: w <template>, więc przeglądarka ich nie pobiera,
-             dopóki nie poprosi o nie js/scena.js. Nowe zdjęcie = nowa linijka;
-             drugi procent w object-position to wysokość twarzy na zdjęciu. -->
-        <template id="lusterko-zdjecia">
-            <img src="img/galeria/zadowolona-kursantka-z-instruktorem-jazdy-kat-b-warszawa.webp" width="1080" height="1440" style="object-position:50% 45%" alt="">
-            <img src="img/galeria/instruktor-nauki-jazdy-z-kursantka-jazda-nocna-warszawa.webp" width="1080" height="1440" style="object-position:50% 38%" alt="">
-            <img src="img/galeria/jazda-doszkalajaca-w-deszczu-kursantka-z-instruktorem-warszawa.webp" width="1080" height="1439" style="object-position:50% 43%" alt="">
-            <img src="img/galeria/kursantka-z-instruktorem-nauka-jazdy-kat-b-wawer.webp" width="1080" height="1441" style="object-position:50% 40%" alt="">
-            <img src="img/galeria/zadowolona-kursantka-jazdy-doszkalajace-warszawa.webp" width="1080" height="1441" style="object-position:50% 33%" alt="">
-            <img src="img/galeria/kursantka-po-lekcji-jazdy-z-instruktorem-warszawa-wawer.webp" width="1080" height="1441" style="object-position:50% 48%" alt="">
-            <img src="img/galeria/jazdy-doszkalajace-dla-kobiet-instruktor-wawer.webp" width="1080" height="1441" style="object-position:50% 36%" alt="">
-            <img src="img/galeria/jazdy-doszkalajace-kat-b-wawer.webp" width="1400" height="1866" style="object-position:50% 63%" alt="">
-            <img src="img/galeria/jazdy-doszkalajace-bez-stresu-kursantka-warszawa.webp" width="1080" height="1440" style="object-position:50% 36%" alt="">
-            <img src="img/galeria/instruktor-jazdy-doszkalajacej-warszawa.webp" width="881" height="1176" style="object-position:50% 79%" alt="">
-            <img src="img/galeria/samochod-do-nauki-jazdy-doszkalajacej-warszawa.webp" width="881" height="1176" style="object-position:50% 43%" alt="">
-            <img src="img/galeria/nauka-jazdy-bezstresowo.webp" width="859" height="1146" style="object-position:50% 51%" alt="">
-            <img src="img/galeria/kursant-po-jezdzie.webp" width="859" height="1146" style="object-position:50% 34%" alt="">
-            <img src="img/galeria/najlepsza-szkola-jazdy-warszawa-wawer.webp" width="859" height="1146" style="object-position:50% 33%" alt="">
-            <img src="img/galeria/jazdy-przed-egzaminem-warszawa-wawer.webp" width="1400" height="1050" style="object-position:50% 74%" alt="">
-            <img src="img/galeria/kursant-kciuk-w-gore-po-jezdzie-warszawa.webp" width="1121" height="1494" style="object-position:50% 45%" alt="">
-            <img src="img/galeria/nauka-jazdy-warszawa-wawer-zadowolony-kursant.webp" width="859" height="1146" style="object-position:50% 56%" alt="">
-            <img src="img/galeria/zdany-egzamin-word-odlewnicza.webp" width="859" height="1146" style="object-position:50% 46%" alt="">
-            <img src="img/galeria/instruktor-z-kursantka-jazdy-doszkalajace-warszawa-wawer.webp" width="1080" height="1440" style="object-position:50% 43%" alt="">
-            <img src="img/galeria/usmiechnieta-kursantka-po-jezdzie-doszkalajacej-warszawa.webp" width="1080" height="1440" style="object-position:50% 48%" alt="">
-            <img src="img/galeria/kursant-kciuk-w-gore-nauka-jazdy-kat-b-warszawa.webp" width="1080" height="1440" style="object-position:50% 53%" alt="">
-        </template>
-      </div>
     </div>
+    <!-- Kolejne zdjęcia: w <template>, więc przeglądarka ich nie pobiera,
+         dopóki nie poprosi o nie js/scena.js. Nowe zdjęcie = nowa linijka
+         z ramką twarzy jak wyżej; --j rozjaśnia ciemne zdjęcie, a --a to
+         wysokość podzielona przez szerokość (domyślnie pionowe 3:4). -->
+    <template id="hero-zdjecia">
+      <img src="img/galeria/zadowolona-kursantka-z-instruktorem-jazdy-kat-b-warszawa.webp" width="1080" height="1440" style="--x0:.1;--x1:.94;--y0:.24;--y1:.7;--j:1.4" alt="">
+      <img src="img/galeria/instruktor-nauki-jazdy-z-kursantka-jazda-nocna-warszawa.webp" width="1080" height="1440" style="--x0:.13;--x1:.93;--y0:.15;--y1:.68" alt="">
+      <img src="img/galeria/jazda-doszkalajaca-w-deszczu-kursantka-z-instruktorem-warszawa.webp" width="1080" height="1439" style="--x0:.11;--x1:.8;--y0:.24;--y1:.68;--j:1.1" alt="">
+      <img src="img/galeria/kursantka-z-instruktorem-nauka-jazdy-kat-b-wawer.webp" width="1080" height="1441" style="--x0:.13;--x1:.8;--y0:.22;--y1:.65;--j:1.1" alt="">
+      <img src="img/galeria/zadowolona-kursantka-jazdy-doszkalajace-warszawa.webp" width="1080" height="1441" style="--x0:.36;--x1:1;--y0:.2;--y1:.56;--j:1.3" alt="">
+      <img src="img/galeria/kursantka-po-lekcji-jazdy-z-instruktorem-warszawa-wawer.webp" width="1080" height="1441" style="--x0:.18;--x1:.84;--y0:.26;--y1:.71;--j:1.1" alt="">
+      <img src="img/galeria/jazdy-doszkalajace-dla-kobiet-instruktor-wawer.webp" width="1080" height="1441" style="--x0:.27;--x1:.81;--y0:.23;--y1:.57;--j:1.45" alt="">
+      <img src="img/galeria/jazdy-doszkalajace-kat-b-wawer.webp" width="1400" height="1866" style="--x0:.37;--x1:.88;--y0:.42;--y1:.73;--j:.9" alt="">
+      <img src="img/galeria/jazdy-doszkalajace-bez-stresu-kursantka-warszawa.webp" width="1080" height="1440" style="--x0:.25;--x1:.9;--y0:.21;--y1:.6;--j:1.1" alt="">
+      <img src="img/galeria/instruktor-jazdy-doszkalajacej-warszawa.webp" width="881" height="1176" style="--x0:.38;--x1:1;--y0:.455;--y1:.72;--j:.75" alt="">
+      <img src="img/galeria/samochod-do-nauki-jazdy-doszkalajacej-warszawa.webp" width="881" height="1176" style="--x0:.56;--x1:.9;--y0:.25;--y1:.6;--j:.8" alt="">
+      <img src="img/galeria/nauka-jazdy-bezstresowo.webp" width="859" height="1146" style="--x0:.48;--x1:1;--y0:.31;--y1:.69" alt="">
+      <img src="img/galeria/kursant-po-jezdzie.webp" width="859" height="1146" style="--x0:.1;--x1:.78;--y0:.17;--y1:.6" alt="">
+      <img src="img/galeria/najlepsza-szkola-jazdy-warszawa-wawer.webp" width="859" height="1146" style="--x0:.13;--x1:.77;--y0:.11;--y1:.65;--j:1.15" alt="">
+      <img src="img/galeria/jazdy-przed-egzaminem-warszawa-wawer.webp" width="1400" height="1050" style="--x0:.28;--x1:.87;--y0:.33;--y1:.74;--a:.75;--j:1.15" alt="">
+      <img src="img/galeria/kursant-kciuk-w-gore-po-jezdzie-warszawa.webp" width="1121" height="1494" style="--x0:.3;--x1:.79;--y0:.3;--y1:.61;--j:1.25" alt="">
+      <img src="img/galeria/nauka-jazdy-warszawa-wawer-zadowolony-kursant.webp" width="859" height="1146" style="--x0:.27;--x1:.88;--y0:.36;--y1:.7" alt="">
+      <img src="img/galeria/zdany-egzamin-word-odlewnicza.webp" width="859" height="1146" style="--x0:.16;--x1:.74;--y0:.22;--y1:.73;--j:1.2" alt="">
+      <img src="img/galeria/instruktor-z-kursantka-jazdy-doszkalajace-warszawa-wawer.webp" width="1080" height="1440" style="--x0:.17;--x1:.82;--y0:.27;--y1:.67" alt="">
+      <img src="img/galeria/usmiechnieta-kursantka-po-jezdzie-doszkalajacej-warszawa.webp" width="1080" height="1440" style="--x0:.13;--x1:.86;--y0:.22;--y1:.75;--j:1.25" alt="">
+      <img src="img/galeria/kursant-kciuk-w-gore-nauka-jazdy-kat-b-warszawa.webp" width="1080" height="1440" style="--x0:.27;--x1:.77;--y0:.33;--y1:.62;--j:1.4" alt="">
+    </template>
+    <!-- Pokazuje go js/scena.js, bo bez ruchu nie ma czego zatrzymywać -->
+    <button type="button" class="hero-stop pasek-stop" id="hero-stop" aria-pressed="false" aria-label="Stop the background motion" data-i18n-attr="aria-label:hero-stop" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ikona-pauza" d="M9 6.5v11M15 6.5v11"/><path class="ikona-start" d="M9 6.2v11.6l9-5.8z"/></svg></button>
   </section>
 
   <!--
@@ -324,7 +330,7 @@ M1111.3 240v-111h6.3v2.8h11.1v108.2z"/><path d="M0 240v-8h20c.5 0 1.8-2.7 3.6-2.
         <h2 class="section-title reveal" data-i18n="grafik-title">Schedule</h2>
         <p class="section-lead reveal" data-i18n="grafik-lead">Available times for the coming weeks. Choose a meeting point, the lesson length and a time, then send a short form — the time will be provisionally reserved for you straight away.</p>
 
-        <p class="umow-note reveal" data-i18n="grafik-umow-note">We usually meet around Wawer, but if the commute doesn’t suit you, just message me and we’ll agree on another spot. Message or call to arrange a time and details – the longer you put it off, the longer the stress waits for „someday” :P</p>
+        <p class="umow-note reveal" data-i18n="grafik-umow-note">We usually meet around Wawer, but if the commute doesn’t suit you, just message me and we’ll agree on another spot. Message or call to arrange a time and details – the longer you put it off, the longer the stress waits for „someday”.</p>
 
         <div class="contact-cta reveal">
           <a href="tel:+48690360164" class="btn btn-primary" data-i18n="grafik-call-btn">Call: 690 360 164</a>
@@ -746,9 +752,9 @@ M1111.3 240v-111h6.3v2.8h11.1v108.2z"/><path d="M0 240v-8h20c.5 0 1.8-2.7 3.6-2.
       </div>
 
       <div class="reviews-filters reveal" role="group" aria-label="Filter reviews" data-i18n-attr="aria-label:opinie-filtruj-label">
-        <button type="button" class="filter-btn is-active" data-filter="all" data-i18n="opinie-filtr-wszystkie">All</button>
-        <button type="button" class="filter-btn" data-filter="messenger">Messenger</button>
-        <button type="button" class="filter-btn" data-filter="google">Google</button>
+        <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true" data-i18n="opinie-filtr-wszystkie">All</button>
+        <button type="button" class="filter-btn" data-filter="messenger" aria-pressed="false">Messenger</button>
+        <button type="button" class="filter-btn" data-filter="google" aria-pressed="false">Google</button>
       </div>
 
       <p class="reviews-lang-note" data-i18n="opinie-jezyk-nota">The reviews below are screenshots, shown exactly as they were left — most are in Polish, since that’s the language most students write in. A few are already in English or Arabic.</p>
@@ -1108,7 +1114,7 @@ M1111.3 240v-111h6.3v2.8h11.1v108.2z"/><path d="M0 240v-8h20c.5 0 1.8-2.7 3.6-2.
 <footer class="site-footer" id="site-footer">
   <div class="container footer-inner">
     <p data-i18n="footer-prawa">© 2026 LajtELka – Jazdy doszkalające. All rights reserved.</p>
-    <nav class="footer-dokumenty" aria-label="Dokumenty">
+    <nav class="footer-dokumenty" aria-label="Documents" data-i18n-attr="aria-label:footer-dokumenty">
       <a href="regulamin.html" data-i18n="footer-regulamin">Terms of Service</a>
       <a href="polityka-prywatnosci.html" data-i18n="footer-polityka">Privacy Policy</a>
     </nav>
@@ -1140,19 +1146,21 @@ M1111.3 240v-111h6.3v2.8h11.1v108.2z"/><path d="M0 240v-8h20c.5 0 1.8-2.7 3.6-2.
      telefonie przesuwa się palcem w bok, a w dół zamyka. -->
 <dialog class="podglad" id="lightbox" aria-label="Preview" data-i18n-attr="aria-label:lightbox-label">
   <div class="podglad-scena" id="podglad-scena"></div>
-  <p class="podglad-licznik" id="podglad-licznik"></p>
+  <p class="podglad-licznik" id="podglad-licznik" aria-live="polite"></p>
   <button type="button" class="podglad-btn podglad-zamknij" id="lightbox-close" aria-label="Close preview" data-i18n-attr="aria-label:lightbox-close-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <!-- Filmy startują bez dźwięku; ten przycisk stoi nad filmem i go włącza -->
+  <button type="button" class="podglad-dzwiek" id="podglad-dzwiek" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="dzwiek-nie" d="m16 9.5 5 5M21 9.5l-5 5"/><path class="dzwiek-tak" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span class="dzwiek-nie" data-i18n="podglad-dzwiek-wlacz">Unmute</span><span class="dzwiek-tak" data-i18n="podglad-dzwiek-wylacz">Mute</span></button>
   <button type="button" class="podglad-btn podglad-prev" id="lightbox-prev" aria-label="Previous" data-i18n-attr="aria-label:lightbox-prev-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
   <button type="button" class="podglad-btn podglad-next" id="lightbox-next" aria-label="Next" data-i18n-attr="aria-label:lightbox-next-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
 </dialog>
 
-<script src="js/i18n-data-index.js?v=20261230a"></script>
-<script src="js/i18n.js?v=20261230a"></script>
-<script src="js/main.js?v=20261230a"></script>
-<script src="js/pasek-auto.js?v=20261230a"></script>
-<script src="js/podglad.js?v=20261230a"></script>
-<script src="js/scena.js?v=20261230a"></script>
-<script src="js/grafik.js?v=20261230a"></script>
-<script src="js/konto-przycisk.js?v=20261230a"></script>
+<script src="js/i18n-data-index.js?v=20261231e"></script>
+<script src="js/i18n.js?v=20261231e"></script>
+<script src="js/main.js?v=20261231e"></script>
+<script src="js/pasek-auto.js?v=20261231e"></script>
+<script src="js/podglad.js?v=20261231e"></script>
+<script src="js/scena.js?v=20261231e"></script>
+<script src="js/grafik.js?v=20261231e"></script>
+<script src="js/konto-przycisk.js?v=20261231e"></script>
 </body>
 </html>

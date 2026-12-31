@@ -1358,7 +1358,7 @@
     return (
       '<div class="gk-tresc">' +
       '<p class="gk-alert">' + t('grafikNiedostepny') +
-      ' <a href="tel:' + TELEFON + '">' + t('zadzwonPrefiks') + TELEFON_ZAPIS + '</a></p>' +
+      ' <a class="gk-nowrap" href="tel:' + TELEFON + '">' + t('zadzwonPrefiks') + TELEFON_ZAPIS + '</a></p>' +
       '<button type="button" class="btn btn-secondary" data-akcja="ponow">' + t('sprobujPonownie') + '</button>' +
       '</div>'
     );

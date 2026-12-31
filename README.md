@@ -126,6 +126,27 @@ Nazwę nadawcy `LajtELka` trzeba zgłosić dla Polski: menu konta → *Settings*
 dopiero potem merge do `master` i `wrangler deploy` Workera — nowy kod czyta
 nowe kolumny i bez migracji panel przestałby działać.
 
+### Wygląd strony głównej
+
+Czysty HTML, CSS i JavaScript, bez bibliotek:
+
+- `static/css/glowna.css` — strona główna, `static/css/style.css` — część wspólna wszystkich stron.
+- `static/js/scena.js` — nagłówek: droga zza kierownicy i zdjęcia, które w tle przechodzą jedno w drugie.
+- `static/js/pasek-auto.js` — przesuwane paski galerii i opinii.
+- `static/js/podglad.js` — podgląd zdjęć i filmów na cały ekran; film rusza bez dźwięku.
+- `static/js/main.js` — menu, liczniki cen, konwój w „O mnie”, auto w górnej belce.
+
+**Nowe zdjęcie w tle nagłówka:** dopisz `<img>` w `<template id="hero-zdjecia">` w `static/index.html`.
+W `style` podaj ramkę, w której mieszczą się obie twarze (ułamki szerokości i wysokości zdjęcia):
+`--x0` lewa krawędź, `--x1` prawa, `--y0` czubek głowy, `--y1` broda. Strona sama dobiera powiększenie,
+więc na każdym ekranie twarze są całe i nie leżą pod tekstem. Dodatkowo: `--j` rozjaśnia ciemne zdjęcie
+(1 = bez zmian), `--a` to wysokość podzielona przez szerokość (domyślnie 1.3334, czyli pionowe 3:4).
+
+**Licznik cen** czyta kwoty z cennika i schodzi do nich w dwóch krokach: co 10 zł, a od 1000 zł (pakiet) co 100 zł.
+
+Po zmianie w `index.html` albo w tłumaczeniach uruchom `node narzedzia/generuj-en.mjs`.
+Po zmianie CSS lub JS podbij numer `?v=` we wszystkich plikach `static/*.html`.
+
 ### Testy automatyczne
 
 ```powershell

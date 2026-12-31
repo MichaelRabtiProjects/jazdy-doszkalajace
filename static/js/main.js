@@ -16,8 +16,8 @@
       zmien();
       return;
     }
+    var od = el.offsetHeight; // także w połowie poprzedniego ruchu
     el.getAnimations().forEach(function (a) { a.cancel(); });
-    var od = el.offsetHeight;
     if (!naKoniec) zmien();
     var dokad = naKoniec ? 0 : el.offsetHeight;
     var czas = Math.min(750, 340 + Math.abs(dokad - od) * 0.22);
@@ -93,7 +93,8 @@
 
   if (miejscaPokaz && miejscaZwijane) {
     var pokazMape = function (otwarte, odRazu) {
-      if (otwarte === miejscaZwijane.classList.contains('is-otwarte')) return;
+      if (otwarte === miejscaZwijane.classList.contains('is-otwarte') &&
+        String(otwarte) === miejscaPokaz.getAttribute('aria-expanded')) return;
       var przelacz = function () { miejscaZwijane.classList.toggle('is-otwarte', otwarte); };
       if (odRazu) przelacz();
       else plynnie(miejscaZwijane, przelacz, !otwarte);
@@ -103,11 +104,10 @@
     miejscaPokaz.addEventListener('click', function () {
       pokazMape(miejscaPokaz.getAttribute('aria-expanded') !== 'true');
     });
-    document.querySelectorAll('a[href="#miejsca-spotkan"]').forEach(function (a) {
-      a.addEventListener('click', function () {
-        // Od razu, bez rozwijania: przeglądarka liczy już, dokąd przewinąć
-        pokazMape(true, true);
-      });
+    // Na dokumencie, nie na linku: i18n.js wstawia treść od nowa, razem z linkiem
+    document.addEventListener('click', function (e) {
+      // Od razu, bez rozwijania: przeglądarka liczy już, dokąd przewinąć
+      if (e.target.closest && e.target.closest('a[href="#miejsca-spotkan"]')) pokazMape(true, true);
     });
   }
 
@@ -163,12 +163,15 @@
       // Pod otwartym menu nic nie łapie fokusu ani dotyku
       podMenu.forEach(function (el) { el.inert = otwarte; });
     };
-    navToggle.addEventListener('click', function () {
-      ustawMenu(!mainNav.classList.contains('is-open'));
+    navToggle.addEventListener('click', function (e) {
+      var otworz = !mainNav.classList.contains('is-open');
+      ustawMenu(otworz);
+      // Z klawiatury (detail = 0): fokus od razu na pierwszy link
+      if (otworz && e.detail === 0) mainNav.querySelector('a').focus();
     });
 
     // Po kliknięciu w link menu chowa się, zanim strona ruszy do sekcji
-    mainNav.querySelectorAll('a').forEach(function (link) {
+    document.querySelectorAll('.main-nav a, .site-header .logo').forEach(function (link) {
       link.addEventListener('click', function () { ustawMenu(false); });
     });
     document.addEventListener('keydown', function (e) {
@@ -176,7 +179,7 @@
       ustawMenu(false);
       navToggle.focus();
     });
-    var szeroko = window.matchMedia('(min-width: 961px)');
+    var szeroko = window.matchMedia('(min-width: 60.0625em)'); // próg z css/style.css
     if (szeroko.addEventListener) szeroko.addEventListener('change', function () { ustawMenu(false); });
   }
 
@@ -249,9 +252,11 @@
       var target = cel.charAt(0) === '#' && document.querySelector(cel);
       if (target) sectionObserver.observe(target);
     });
-    // Na samej górze (hero) nic nie jest podświetlone
-    var gora = document.getElementById('hero');
-    if (gora) sectionObserver.observe(gora);
+    // Tych sekcji nie ma w menu: gdy są na ekranie, nic nie jest podświetlone
+    ['hero', 'faq', 'kontakt'].forEach(function (id) {
+      var sekcja = document.getElementById(id);
+      if (sekcja) sectionObserver.observe(sekcja);
+    });
   }
 
   /* ======================================================================
@@ -267,11 +272,18 @@
   if (fabs.length && hero && 'IntersectionObserver' in window) {
     var heroVisible = true;
     var footerVisible = false;
-    var podPrzyciskami = { '#grafik-widget': false, '[data-mapa-miejsc]': false };
+    var podPrzyciskami = {
+      '#grafik-widget': false,
+      '[data-mapa-miejsc]': false,
+      '.reviews-filters': false,
+      '#galeria [data-pasek-next]': false,
+      '#opinie [data-pasek-next]': false,
+    };
     // Gdy karta grafiku albo mapa sięga prawie do prawej krawędzi ekranu,
     // przyciski wchodziłyby na godziny, na pasek z przyciskiem "Dalej" i na
-    // pinezki — wtedy je chowamy. Dopiero na szerokim ekranie (kontener
-    // 1240 px wyśrodkowany) jest dość miejsca po prawej.
+    // pinezki (tak samo na filtry opinii i strzałki pasków) — wtedy je
+    // chowamy. Dopiero na szerokim ekranie (kontener 1240 px wyśrodkowany)
+    // jest dość miejsca po prawej.
     var waskiEkran = window.matchMedia('(max-width: 1360px)');
 
     var updateFabs = function () {
@@ -395,6 +407,127 @@
     konwojDroga = Math.max(konwojTor.scrollWidth - konwoj.clientWidth, 0);
   }
 
+  /* Konwój jedzie z dwóch powodów naraz: miejsce z przewijania strony plus
+     to, o ile przesunęła go ręka (złapany myszą albo palcem). Koła i gąsienica
+     kręcą się z jednej, wspólnej pozycji, więc zawsze pasują do ruchu. */
+  var konwojX = 0; // od -konwojDroga (widać czoło) do 0 (widać ogon)
+  var konwojReka = 0;
+  var konwojV = 0; // rozpęd po puszczeniu, w pikselach na sekundę
+  var konwojKlatka = null;
+  var konwojCzas = 0;
+  var chwytKonwoju = null; // {id, x0, y0, od, ruszyl, probki}
+
+  function miejsceKonwoju() {
+    // Start, gdy połowa pojazdów jest już na ekranie; koniec, zanim schowają
+    // się pod nagłówkiem. Dzięki temu widać wszystkie, także motocykl.
+    var r = konwojTor.getBoundingClientRect();
+    var od = window.innerHeight - r.height * 0.5;
+    var dokad = 66 + (window.innerHeight - 66) * 0.12;
+    var k = (od - r.top) / Math.max(od - dokad, 1);
+    return -konwojDroga * (1 - Math.min(Math.max(k, 0), 1));
+  }
+
+  function ustawKonwoj() {
+    var miejsce = miejsceKonwoju();
+    if (chwytKonwoju && chwytKonwoju.ruszyl) konwojReka = konwojX - miejsce; // trzymany stoi w ręku
+    var x = miejsce + konwojReka;
+    if (!chwytKonwoju && konwojKlatka === null) {
+      // Za końcem nie ma już czego pokazać; nadmiar od razu przepada
+      x = Math.min(Math.max(x, -konwojDroga), 0);
+      konwojReka = x - miejsce;
+    }
+    konwojX = x;
+    konwojTor.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+    krec(kolaKonwoju, x);
+    if (gasienica) gasienica.el.style.strokeDashoffset = (x / gasienica.skala).toFixed(1);
+  }
+
+  /** Puszczony konwój toczy się dalej i hamuje, a za końcem wraca jak na sprężynie. */
+  function toczKonwoj(czas) {
+    konwojKlatka = null;
+    var dt = Math.min((czas - konwojCzas) / 1000, 0.05);
+    konwojCzas = czas;
+    var kraj = Math.min(Math.max(konwojX, -konwojDroga), 0);
+    var za = konwojX - kraj;
+    if (za) konwojV += (-110 * za - 21 * konwojV) * dt;
+    else {
+      // Toczenie: im wolniej, tym wyraźniej hamuje, więc naprawdę staje
+      konwojV *= Math.exp(-2.1 * dt);
+      konwojV -= Math.sign(konwojV) * Math.min(Math.abs(konwojV), 70 * dt);
+    }
+    konwojReka += konwojV * dt;
+    if (naEkranie.konwoj && (Math.abs(konwojV) > 5 || Math.abs(za) > 0.5)) konwojKlatka = requestAnimationFrame(toczKonwoj);
+    ustawKonwoj();
+  }
+
+  function pilnujKonwoju() {
+    // Na stronie powiększonej dwoma palcami palec przesuwa widok, a nie auta
+    var powiekszona = function () { return !!window.visualViewport && window.visualViewport.scale > 1.02; };
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', function () {
+        konwojTor.style.touchAction = powiekszona() ? 'auto' : '';
+      });
+    }
+
+    konwojTor.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || chwytKonwoju || powiekszona()) return;
+      if (konwojKlatka !== null) cancelAnimationFrame(konwojKlatka);
+      konwojKlatka = null;
+      konwojV = 0;
+      chwytKonwoju = { id: e.pointerId, x0: e.clientX, y0: e.clientY, od: konwojX, ruszyl: false, probki: [[e.timeStamp, e.clientX]] };
+    });
+
+    window.addEventListener('pointermove', function (e) {
+      var c = chwytKonwoju;
+      if (!c || e.pointerId !== c.id) return;
+      if (e.pointerType === 'mouse' && !(e.buttons & 1)) {
+        pusc(e); // przycisk puszczony poza oknem przeglądarki
+        return;
+      }
+      var dx = e.clientX - c.x0;
+      if (!c.ruszyl) {
+        if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - c.y0)) return;
+        c.ruszyl = true;
+        c.x0 += dx > 0 ? 6 : -6; // bez szarpnięcia na starcie
+        dx = e.clientX - c.x0;
+        konwoj.classList.add('is-chwyt');
+      }
+      var x = c.od + dx;
+      if (x > 0) x *= 0.35; // za końcem stawia opór
+      if (x < -konwojDroga) x = -konwojDroga + (x + konwojDroga) * 0.35;
+      konwojX = x;
+      c.probki.push([e.timeStamp, e.clientX]);
+      while (c.probki.length > 2 && e.timeStamp - c.probki[0][0] > 90) c.probki.shift();
+      ustawKonwoj();
+    });
+
+    var pusc = function (e) {
+      var c = chwytKonwoju;
+      if (!c || e.pointerId !== c.id) return;
+      chwytKonwoju = null;
+      konwoj.classList.remove('is-chwyt');
+      var a = c.probki[0];
+      var b = c.probki[c.probki.length - 1];
+      var rzut = c.ruszyl && e.type === 'pointerup' && e.timeStamp - b[0] < 70 && b[0] - a[0] > 8;
+      konwojV = rzut ? Math.max(-3600, Math.min(3600, ((b[1] - a[1]) / (b[0] - a[0])) * 1000)) : 0;
+      konwojCzas = performance.now();
+      konwojKlatka = requestAnimationFrame(toczKonwoj);
+    };
+    window.addEventListener('pointerup', pusc);
+    window.addEventListener('pointercancel', pusc);
+    konwojTor.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    // Touchpad i kółko w bok (albo z Shiftem), tak jak na paskach zdjęć
+    konwojTor.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      if (konwojKlatka !== null) cancelAnimationFrame(konwojKlatka);
+      konwojKlatka = null;
+      konwojReka -= e.deltaX * (e.deltaMode === 1 ? 24 : 1);
+      ustawKonwoj();
+    }, { passive: false });
+  }
+
   /** 0 = element dopiero wjeżdża od dołu, 1 = właśnie znika górą. */
   function postep(el) {
     var r = el.getBoundingClientRect();
@@ -422,14 +555,7 @@
       telefon.style.setProperty('--ty', (-16 + t * 14).toFixed(2) + 'deg');
       telefon.style.setProperty('--tx', (6 - t * 7).toFixed(2) + 'deg');
     }
-    if (konwoj && naEkranie.konwoj && konwojDroga) {
-      var k = postep(konwoj);
-      // Konwój jedzie w prawo: na początku widać czoło, na końcu ogon
-      var x = -konwojDroga * (1 - Math.min(Math.max((k - 0.06) / 0.88, 0), 1));
-      konwojTor.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
-      krec(kolaKonwoju, x);
-      if (gasienica) gasienica.el.style.strokeDashoffset = (x / gasienica.skala).toFixed(1);
-    }
+    if (konwoj && naEkranie.konwoj && konwojDroga) ustawKonwoj();
   }
   function zaplanuj() {
     if (czekaNaKlatke) return;
@@ -440,6 +566,7 @@
   if (konwoj && konwojTor && !reduceMotion && 'IntersectionObserver' in window) {
     konwoj.classList.add('is-ruch');
     wymiaryKonwoju();
+    pilnujKonwoju();
   }
   if ('IntersectionObserver' in window) {
     [['telefon', telefon], ['konwoj', konwoj]].forEach(function (para) {
@@ -458,18 +585,30 @@
   zaplanuj();
 
   /* ======================================================================
-     Licznik — cyfry w cenniku i ocenie przeskakują jak w liczniku
-     kilometrów. Prawdziwy tekst zostaje na swoim miejscu (niewidoczny na
-     czas ruchu), cyfry leżą dokładnie na nim, a na końcu znikają.
+     Licznik — cyfry w cenniku i w ocenie przeskakują jak w liczniku
+     kilometrów. Cena spada w dwóch krokach do właściwej: krok to 10 zł,
+     a przy cenach od 1000 zł (pakiet) 100 zł. Ocena rośnie od zera.
+     Prawdziwy tekst zostaje na swoim miejscu (niewidoczny na czas ruchu),
+     cyfry leżą dokładnie na nim, a potem znikają.
      ====================================================================== */
-  function krecLicznik(el) {
+
+  /** Kładzie cyfry w pozycji startowej i oddaje funkcję, która je puszcza. */
+  function przygotujLicznik(el) {
     var tekst = el.firstChild;
-    if (!tekst || tekst.nodeType !== 3) return;
+    if (!tekst || tekst.nodeType !== 3) return null;
     var ramka = el.getBoundingClientRect();
     var zakres = document.createRange();
     var warstwa = document.createElement('span');
     warstwa.className = 'licznik';
     warstwa.setAttribute('aria-hidden', 'true');
+
+    // „170 zł” → 190, 180, 170, a pakiet „1600 zł” → 1800, 1700, 1600;
+    // kolejne ceny muszą mieć tyle samo cyfr
+    var kwota = el.classList.contains('price-value') && /^\d+/.exec(tekst.data);
+    var krok = kwota && Number(kwota[0]) >= 1000 ? 100 : 10;
+    var ceny = kwota && [2, 1, 0].map(function (n) { return String(Number(kwota[0]) + n * krok); });
+    if (ceny && ceny[0].length !== ceny[2].length) ceny = null;
+
     var nr = 0;
     var najdluzej = 0;
     tekst.data.split('').forEach(function (znak, i) {
@@ -481,39 +620,84 @@
       var kol = document.createElement('span');
       kol.style.cssText = 'left:' + (r.left - ramka.left) + 'px;top:' + (r.top - ramka.top) + 'px;width:' + r.width +
         'px;height:' + r.height + 'px;line-height:' + r.height + 'px';
-      if (/\d/.test(znak)) {
+      if (ceny && i < ceny[2].length && ceny[0][i] !== ceny[2][i]) {
+        // Od góry: cyfra końcowa, pośrednia, startowa. Pasek zjeżdża w dół.
+        kol.className = 'licznik-kol licznik-spada';
+        kol.setAttribute('data-cyfry', ceny[2][i] + '\n' + ceny[1][i] + '\n' + ceny[0][i]);
+        najdluzej = Math.max(najdluzej, 1600);
+      } else if (!ceny && /\d/.test(znak)) {
         var czas = 1000 + nr * 180;
-        kol.className = 'licznik-kol';
+        kol.className = 'licznik-kol licznik-rosnie';
         kol.style.setProperty('--cyfra', znak);
         kol.style.setProperty('--czas', czas + 'ms');
         najdluzej = Math.max(najdluzej, czas);
         nr++;
       } else {
-        kol.textContent = znak;
+        kol.setAttribute('data-cyfry', znak);
       }
       warstwa.appendChild(kol);
     });
     el.classList.add('is-liczy');
     el.appendChild(warstwa);
-    void warstwa.offsetHeight; // start od zera
-    warstwa.classList.add('is-krecony');
-    setTimeout(function () {
-      warstwa.remove();
-      el.classList.remove('is-liczy');
-    }, najdluzej + 80);
+    return function () {
+      if (Math.abs(el.getBoundingClientRect().width - ramka.width) > 1) najdluzej = 0; // inny rozmiar okna: bez ruchu
+      void warstwa.offsetHeight;
+      warstwa.classList.add('is-krecony');
+      setTimeout(function () {
+        warstwa.remove();
+        el.classList.remove('is-liczy');
+      }, najdluzej && najdluzej + 80);
+    };
   }
 
   var liczniki = document.querySelectorAll('.price-value, .rating-value');
   if (liczniki.length && !reduceMotion && 'IntersectionObserver' in window) {
-    var licznikObserver = new IntersectionObserver(function (wpisy) {
+    // Cyfry stają na starcie tuż przed wjazdem liczby na ekran, a ruszają,
+    // gdy dobrze ją widać. Inaczej mignęłaby gotowa cena.
+    var puscLicznik = [];
+    var ktory = function (el) { return Array.prototype.indexOf.call(liczniki, el); };
+    var ruszObserver = new IntersectionObserver(function (wpisy) {
+      wpisy.forEach(function (w) {
+        if (w.intersectionRatio < 0.6) return;
+        ruszObserver.unobserve(w.target);
+        if (puscLicznik[ktory(w.target)]) puscLicznik[ktory(w.target)]();
+      });
+    }, { threshold: 0.6 });
+    var stanObserver = new IntersectionObserver(function (wpisy) {
       wpisy.forEach(function (w) {
         if (!w.isIntersecting) return;
-        licznikObserver.unobserve(w.target);
-        // Karta najpierw podjeżdża, potem cyfry ruszają
-        setTimeout(function () { krecLicznik(w.target); }, 380);
+        stanObserver.unobserve(w.target);
+        puscLicznik[ktory(w.target)] = przygotujLicznik(w.target);
+        ruszObserver.observe(w.target);
       });
-    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.6 });
-    liczniki.forEach(function (el) { licznikObserver.observe(el); });
+    }, { rootMargin: '160px 0px' });
+    liczniki.forEach(function (el) { stanObserver.observe(el); });
+  }
+
+  /* ======================================================================
+     Wejście prosto do sekcji (np. /#opinie z podstrony): karta grafiku
+     wczytuje się i rośnie już po przewinięciu, więc przez chwilę pilnujemy,
+     żeby sekcja nie uciekła w dół. Pierwszy ruch gościa to wyłącza.
+     ====================================================================== */
+  var celWejscia = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+  var kartaGrafiku = document.getElementById('grafik-widget');
+  var wejscie = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (celWejscia && kartaGrafiku && 'ResizeObserver' in window && (!wejscie || wejscie.type === 'navigate') &&
+    (kartaGrafiku.compareDocumentPosition(celWejscia) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+    var wysokoscKarty = kartaGrafiku.offsetHeight;
+    var straz = new ResizeObserver(function () {
+      if (kartaGrafiku.offsetHeight === wysokoscKarty) return;
+      wysokoscKarty = kartaGrafiku.offsetHeight;
+      celWejscia.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
+    var ruchy = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    var koniecStrazy = function () {
+      straz.disconnect();
+      ruchy.forEach(function (r) { window.removeEventListener(r, koniecStrazy); });
+    };
+    straz.observe(kartaGrafiku);
+    ruchy.forEach(function (r) { window.addEventListener(r, koniecStrazy, { passive: true }); });
+    setTimeout(koniecStrazy, 6000);
   }
 
   /* ======================================================================

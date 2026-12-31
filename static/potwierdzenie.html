@@ -9,17 +9,17 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="description" content="Twoja rezerwacja jazdy doszkalającej — termin, status i zadatek.">
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="css/style.css?v=20261230a">
+<link rel="preload" as="font" type="font/woff2" href="fonts/barlow-condensed-latin-700.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/barlow-condensed-latin-ext-700.woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=20261231e">
+<!-- Przelicza style od razu: bez tego Chrome często pomija miękkie przejście między stronami -->
+<script>getComputedStyle(document.documentElement).opacity</script>
 </head>
 <body>
 
 <header class="site-header">
   <div class="container header-inner">
     <div class="header-left">
-      <div class="lang-switch" role="group" aria-label="Język strony / Site language">
-        <button type="button" class="lang-btn is-active" data-lang="pl" aria-pressed="true" title="Polski">PL</button>
-        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" title="English">EN</button>
-      </div>
       <a href="index.html#hero" class="logo"><span class="logo-l">L</span>ajt<span class="logo-l">EL</span>ka<span class="logo-accent logo-sep"> – </span><span class="logo-sub">Nauka Jazdy</span></a>
     </div>
     <!-- Świadomie bez klasy .main-nav: to menu zwija się na telefonie i wymaga
@@ -27,6 +27,10 @@
     <div class="header-linki">
       <a class="header-link nav-konto" href="konto.html" id="nav-konto" hidden>Zaloguj się</a>
       <a class="header-link" href="index.html#grafik" data-i18n="header-grafik">Grafik</a>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Język strony / Site language">
+      <button type="button" class="lang-btn is-active" data-lang="pl" aria-pressed="true" title="Polski">PL</button>
+      <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" title="English">EN</button>
     </div>
   </div>
 </header>
@@ -54,9 +58,9 @@
   </div>
 </footer>
 
-<script src="js/i18n-data-potwierdzenie.js?v=20261230a"></script>
-<script src="js/i18n.js?v=20261230a"></script>
-<script src="js/potwierdzenie.js?v=20261230a"></script>
-<script src="js/konto-przycisk.js?v=20261230a"></script>
+<script src="js/i18n-data-potwierdzenie.js?v=20261231e"></script>
+<script src="js/i18n.js?v=20261231e"></script>
+<script src="js/potwierdzenie.js?v=20261231e"></script>
+<script src="js/konto-przycisk.js?v=20261231e"></script>
 </body>
 </html>

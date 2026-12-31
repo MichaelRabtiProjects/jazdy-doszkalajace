@@ -5,9 +5,11 @@
      oczy kierowcy 1,25 m nad jezdnią, prawy pas, 50 km/h, latarnie co 30 m.
    - Droga lekko skręca. Kierownica obraca się razem z zakrętem, a panorama
      Warszawy przesuwa się w bok, tak jak widać to z auta.
-   - Gdy auto mija latarnię, po wnętrzu przechodzi światło. Co trzecia
-     latarnia zmienia zdjęcie w lusterku: nowe odsłania się za smugą światła.
-   - Kolejne zdjęcie pobiera się dopiero przed zmianą, po jednym.
+   - Gdy auto mija latarnię, po wnętrzu przechodzi światło.
+   - Zdjęcia są tylko tłem nagłówka: przygaszone (--moc w css/glowna.css),
+     a przy przewijaniu zostają w tyle i gasną, więc zostaje zachód słońca.
+     Co ok. 7 s następne spokojnie przenika przez poprzednie; pobiera się
+     dopiero przed zmianą, po jednym.
    - Gdy hero jest poza ekranem albo karta w tle, nic się nie liczy.
    - Telefon, który nie nadąża, dostaje mniej pikseli do narysowania.
    - „Ogranicz animacje” w systemie: jeden nieruchomy obraz.
@@ -40,13 +42,15 @@
   /* ---- Ekran ------------------------------------------------------------ */
   var W = 0;
   var H = 0;
+  var wysHero = 1;
   var vx = 0; // punkt zbiegu
   var vy = 0;
   var f = 600; // ogniskowa w pikselach
   var niebo = null; // gradienty zależne od rozmiaru
   var jezdnia = null;
   var linia = null;
-  var gasnie = 0; // telefon: na tylu pikselach od góry obraz przechodzi w przezroczysty
+  var gasnieOd = 0; // od tej wysokości do gasnie obraz wyłania się z przezroczystości
+  var gasnie = 0;
   var zanik = null;
 
   var droga = 40; // przejechane metry
@@ -55,9 +59,13 @@
   var ostatniaLatarnia = Math.floor(droga / LATARNIE);
 
   /* Gdy klatki się spóźniają, rysujemy mniej dokładnie. Jeśli to nic nie dało
-     (np. telefon w trybie oszczędzania baterii sam trzyma 30 klatek), wracamy. */
+     (np. telefon w trybie oszczędzania baterii sam trzyma 30 klatek), wracamy.
+     Komputer, który nie nadąża nawet z najprostszym obrazem (np. bez karty
+     graficznej), dostaje stojącą drogę, a zdjęcia dalej się zmieniają. */
   var JAKOSC = [1.75, 1.25, 1]; // pikseli płótna na piksel strony
   var stopien = 0;
+  var zaWolno = false;
+  var zegarZdjec = null;
   var pomiar = { klatek: 0, czas: 0, przedtem: 0, koniec: false };
   function pilnujPlynnosci(ms) {
     if (pomiar.koniec || ms > 250 || performance.now() < 3000) return;
@@ -66,6 +74,11 @@
     var srednio = pomiar.czas / pomiar.klatek;
     pomiar.klatek = 0;
     pomiar.czas = 0;
+    if (srednio > 40 && Math.min(window.devicePixelRatio || 1, JAKOSC[stopien]) <= 1) {
+      zaWolno = pomiar.koniec = true;
+      odswiez();
+      return;
+    }
     if (pomiar.przedtem && srednio > pomiar.przedtem * 0.88) {
       stopien--;
       pomiar.koniec = true;
@@ -125,6 +138,7 @@
     var skala = Math.min(window.devicePixelRatio || 1, JAKOSC[stopien]);
     W = r.width;
     H = r.height;
+    wysHero = hero.offsetHeight;
     vx = p.left - r.left;
     vy = p.top - r.top;
     f = Math.max(430, Math.min(W * 0.5, 760));
@@ -148,8 +162,16 @@
     linia.addColorStop(0.3, 'rgba(255,232,200,.42)');
     linia.addColorStop(0.75, 'rgba(255,232,200,.2)');
 
-    gasnie = parseFloat(getComputedStyle(plotno).getPropertyValue('--gasnie')) || 0;
-    zanik = ctx.createLinearGradient(0, 0, 0, gasnie || 1);
+    // Góra obrazu gaśnie: na telefonie przy krawędzi płótna (piksele), na
+    // komputerze tam, gdzie są twarze (ułamek wysokości horyzontu)
+    var styl = getComputedStyle(plotno);
+    gasnie = parseFloat(styl.getPropertyValue('--gasnie')) || 0;
+    gasnieOd = parseFloat(styl.getPropertyValue('--gasnie-od')) || 0;
+    if (gasnie < 1) {
+      gasnie *= vy;
+      gasnieOd *= vy;
+    }
+    zanik = ctx.createLinearGradient(0, gasnieOd, 0, gasnie || 1);
     zanik.addColorStop(0, 'rgba(0,0,0,0)');
     zanik.addColorStop(1, '#000');
   }
@@ -247,10 +269,11 @@
     }
     ctx.globalAlpha = 1;
     if (gasnie) {
+      ctx.clearRect(0, 0, W, gasnieOd);
       ctx.globalCompositeOperation = 'destination-in';
       ctx.fillStyle = zanik;
       ctx.beginPath();
-      ctx.rect(0, 0, W, gasnie);
+      ctx.rect(0, gasnieOd, W, gasnie - gasnieOd);
       ctx.save();
       ctx.clip();
       ctx.fill();
@@ -293,13 +316,11 @@
     if (wskazowka) wskazowka.style.transform = 'rotate(' + (Math.sin(droga / 37) * 1.4).toFixed(2) + 'deg)';
   }
 
-  /* ---- Lusterko ---------------------------------------------------------- */
-  var lusterko = document.getElementById('lusterko');
-  var kadr = lusterko && lusterko.querySelector('.lusterko-kadr');
-  var smuga = lusterko && lusterko.querySelector('.lusterko-swiatlo');
-  var szablon = document.getElementById('lusterko-zdjecia');
-  var kolejka = szablon ? Array.prototype.slice.call(szablon.content.querySelectorAll('img')) : [];
-  if (kadr && kolejka.length) kolejka.push(kadr.querySelector('img').cloneNode());
+  /* ---- Zdjęcia w tle nagłówka --------------------------------------------- */
+  var foto = document.getElementById('hero-foto');
+  var szablon = document.getElementById('hero-zdjecia');
+  var kolejka = foto && szablon ? Array.prototype.slice.call(szablon.content.querySelectorAll('img')) : [];
+  if (kolejka.length) kolejka.push(foto.querySelector('img').cloneNode());
   var nastepne = 0;
   var gotowe = null; // wczytane zdjęcie, które czeka na swoją latarnię
   var zmiana = false;
@@ -324,46 +345,36 @@
     else { img.onload = ok; img.onerror = pech; }
   }
 
+  /** Następne zdjęcie powoli przenika przez poprzednie, bez żadnych błysków. */
   function zmienZdjecie() {
-    if (!gotowe || zmiana || !kadr.animate) return;
+    if (!gotowe || zmiana || !foto.animate) return;
     zmiana = true;
     latarnieOdZmiany = 0;
-    var stare = kadr.querySelector('.lusterko-foto');
-    var nowe = document.createElement('div');
-    nowe.className = 'lusterko-foto';
-    var wnetrzeFoto = document.createElement('div');
-    wnetrzeFoto.className = 'lusterko-okno';
-    wnetrzeFoto.appendChild(gotowe);
-    nowe.appendChild(wnetrzeFoto);
+    var stare = foto.querySelector('img');
+    var nowe = gotowe;
     gotowe = null;
-    kadr.appendChild(nowe);
-
-    // Rama jedzie z lewej, a zdjęcie w niej w przeciwną stronę: samo zdjęcie
-    // stoi w miejscu i tylko się odsłania. Wszystko na transformacjach,
-    // więc także na telefonie idzie to płynnie.
-    var opcje = { duration: 1150, easing: 'cubic-bezier(.62,.04,.3,1)', fill: 'both' };
-    var rama = nowe.animate([{ transform: 'translate3d(-101%,0,0)' }, { transform: 'none' }], opcje);
-    wnetrzeFoto.animate([{ transform: 'translate3d(101%,0,0)' }, { transform: 'none' }], opcje);
-    puscSwiatlo(opcje);
-    rama.onfinish = function () {
-      if (stare && stare.parentNode) stare.parentNode.removeChild(stare);
-      nowe.getAnimations && nowe.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); });
+    foto.appendChild(nowe);
+    var opcje = { duration: 1900, easing: 'ease-in-out', fill: 'both' };
+    // Poprzednie gaśnie z małym opóźnieniem, żeby w połowie nie zrobiło się ciemno
+    stare.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], opcje);
+    var wejscie = nowe.animate([{ opacity: 0 }, { opacity: 1 }], opcje);
+    wejscie.onfinish = function () {
+      stare.remove();
+      wejscie.cancel();
       zmiana = false;
       przygotuj();
     };
   }
-  /** Smuga (40% szerokości lusterka) jedzie dokładnie po krawędzi nowego zdjęcia. */
-  function puscSwiatlo(opcje) {
-    if (!smuga) return;
-    smuga.animate(
-      [
-        { transform: 'translate3d(-50%,0,0)', opacity: 0 },
-        { opacity: 1, offset: 0.08 },
-        { opacity: 1, offset: 0.92 },
-        { transform: 'translate3d(200%,0,0)', opacity: 0 },
-      ],
-      { duration: opcje.duration, easing: opcje.easing }
-    );
+
+  /** Strona się przewija: zdjęcie zostaje trochę w tyle i gaśnie do zera. */
+  var ostatniZjazd = 0;
+  function zjazd() {
+    if (!foto) return;
+    var u = Math.min(Math.max(window.scrollY / (wysHero * 0.75), 0), 1);
+    if (Math.abs(u - ostatniZjazd) < 0.002) return;
+    ostatniZjazd = u;
+    foto.style.setProperty('--zjazd', u.toFixed(3));
+    foto.style.transform = u ? 'translate3d(0,' + (u * 54).toFixed(1) + 'px,0)' : '';
   }
 
   var blyski = Array.prototype.slice.call(hero.querySelectorAll('.blysk'));
@@ -371,20 +382,21 @@
     blyski.forEach(function (b, i) {
       if (b.animate) b.animate([{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], { duration: 900, delay: i * 60, easing: 'ease-out' });
     });
-    if (++latarnieOdZmiany >= 3) zmienZdjecie(); // zdjęcie jeszcze się pobiera? przy następnej
+    if (++latarnieOdZmiany >= 4) zmienZdjecie(); // ok. 7 s; zdjęcie jeszcze się pobiera? przy następnej
   }
 
   /* ---- Pętla ------------------------------------------------------------- */
   var klatkaId = null;
   var poprzednia = 0;
   var widoczny = true;
+  var zatrzymane = false; // przycisk w rogu sceny
 
   function klatka(czas) {
     klatkaId = requestAnimationFrame(klatka);
     var dt = Math.min((czas - poprzednia) / 1000, 0.05);
     pilnujPlynnosci(czas - poprzednia);
     poprzednia = czas;
-    if (dt <= 0) return;
+    if (dt <= 0 || klatkaId === null) return;
     gaz *= Math.exp(-dt * 2.2);
     predkosc += (KM50 + gaz - predkosc) * (1 - Math.exp(-dt * 5));
     droga += predkosc * dt;
@@ -395,10 +407,17 @@
     }
     rysuj();
     wnetrze();
+    zjazd();
   }
 
   function odswiez() {
-    var jedzie = widoczny && !document.hidden && !spokoj.matches;
+    var dziala = widoczny && !document.hidden && !spokoj.matches && !zatrzymane;
+    var jedzie = dziala && !zaWolno;
+    clearInterval(zegarZdjec);
+    if (dziala && zaWolno) {
+      przygotuj();
+      zegarZdjec = setInterval(zmienZdjecie, 8600);
+    }
     if (jedzie && klatkaId === null) {
       poprzednia = performance.now();
       klatkaId = requestAnimationFrame(klatka);
@@ -408,6 +427,16 @@
       klatkaId = null;
     }
     hero.classList.toggle('is-jedzie', jedzie);
+    if (btnStop) btnStop.hidden = spokoj.matches;
+  }
+
+  var btnStop = document.getElementById('hero-stop');
+  if (btnStop) {
+    btnStop.addEventListener('click', function () {
+      zatrzymane = !zatrzymane;
+      btnStop.setAttribute('aria-pressed', String(zatrzymane));
+      odswiez();
+    });
   }
 
   rozmiar();
@@ -420,7 +449,10 @@
     window.addEventListener('resize', function () { rozmiar(); rysuj(); });
   }
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (w) { widoczny = w[0].isIntersecting; odswiez(); }).observe(hero);
+    // Pod przyklejonym nagłówkiem (66 px) sceny już nie widać, więc staje
+    new IntersectionObserver(function (w) { widoczny = w[0].isIntersecting; odswiez(); }, {
+      rootMargin: '-68px 0px 0px 0px',
+    }).observe(hero);
   }
   document.addEventListener('visibilitychange', odswiez);
   window.addEventListener('load', function () { if (klatkaId !== null) przygotuj(); });
@@ -432,6 +464,7 @@
     var d = Math.abs(window.scrollY - ostatniY);
     ostatniY = window.scrollY;
     if (klatkaId !== null) gaz = Math.min(gaz + d * 0.12, 16);
+    else if (zatrzymane || zaWolno) zjazd(); // zdjęcie w tle dalej gaśnie przy przewijaniu
   }, { passive: true });
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     hero.addEventListener('pointermove', function (e) {

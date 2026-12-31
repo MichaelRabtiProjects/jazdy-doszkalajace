@@ -73,7 +73,7 @@ export async function onRequestGet({ request, env }) {
       od,
       do: do_,
       stawka_godzinowa: stawkaZaGodzine(),
-      rezerwacje: rezerwacje.results.map((r) => ({ ...r, pierwsza: pierwsze.has(r.id) })),
+      rezerwacje: rezerwacje.results.map((r) => ({ ...r, stawka_h: stawkaZaGodzine(r.utworzono_o), pierwsza: pierwsze.has(r.id) })),
       blokady,
       dni,
       miejsca: MIEJSCA.map((m) => ({ id: m.id, nazwa: m.nazwa, wawer: m.wawer })),

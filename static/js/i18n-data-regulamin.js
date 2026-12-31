@@ -25,7 +25,7 @@ window.I18N = {
 
   'par1-h': '§ 1. Provider',
   'par1-1': 'These Terms cover refresher driving lessons and the booking of time slots through the website <span class="dokument-mono">lajtelka.pl</span>.',
-  'par1-2': 'Provider: <strong>Michael Rabti</strong>, <strong>[CORRESPONDENCE ADDRESS]</strong>, <strong>MichaelRabti@gmail.com</strong>, phone 690&nbsp;360&nbsp;164.',
+  'par1-2': 'Provider: <strong>Michael Rabti</strong>, <strong>Równoległa 7/21, 02-235 Warszawa</strong>, <strong>MichaelRabti@gmail.com</strong>, phone 690&nbsp;360&nbsp;164.',
   'par1-3': 'Unregistered business activity under Polish law (no VAT/tax ID, no company registration number, not listed in the CEIDG business register). A receipt is issued on request.',
   'par1-4': 'The Polish Consumer Rights Act and the Polish Civil Code (distance-contract rules) apply to Customers who are consumers.',
   'par1-5': '“Customer” means a person booking a lesson. “Consumer” means a Customer acting outside any trade or profession.',

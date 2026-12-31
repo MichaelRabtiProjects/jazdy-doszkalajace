@@ -80,17 +80,24 @@
       srodek = !plynie && W < 720;
       margines = Math.max((W - 1240) / 2 + 32, Math.min(32, Math.max(20, W * 0.03)));
       karty = [];
-      Array.prototype.forEach.call(tor.children, function (el) {
-        if (el.hidden) return;
+      // Najpierw wszystkie szerokości, potem wszystkie pomiary: przeglądarka
+      // liczy układ raz, a nie od nowa przy każdej karcie
+      var wysToru = tor.clientHeight;
+      var widoczne = Array.prototype.filter.call(tor.children, function (el) { return !el.hidden; });
+      var proporcje = widoczne.map(function (el) {
         // Proporcje znamy z width/height w HTML-u, zanim zdjęcie się pobierze
         var img = el.querySelector('img');
         var prop = img && img.getAttribute('width') / img.getAttribute('height');
-        if (plynie && prop) el.style.width = Math.round(tor.clientHeight * prop) + 'px';
+        if (plynie && prop) el.style.width = Math.round(wysToru * prop) + 'px';
         if (!plynie && prop) {
           // Niski zrzut dostaje szerszą kartę, wysoki węższą
           var w = Math.sqrt((srodek ? W * W * 0.6 : POLE) * prop);
           el.style.width = Math.round(Math.min(w, srodek ? W * 0.79 : 500)) + 'px';
         }
+        return prop;
+      });
+      widoczne.forEach(function (el, i) {
+        var prop = proporcje[i];
         var k = { el: el, szer: el.offsetWidth, wys: 0, punkt: 0, y: 0, x: null, blisko: false };
         k.wys = !plynie && prop ? k.szer / prop : el.offsetHeight;
         najwyzsza = Math.max(najwyzsza, k.wys);
@@ -98,8 +105,8 @@
         karty.push(k);
       });
       if (!plynie) {
-        // Karta przy krawędzi jest mniejsza, więc cień się mieści
-        tor.style.height = Math.ceil(najwyzsza) + 64 + 'px';
+        // Cienie kart wychodzą poza pasek górą i dołem (css: overflow-y: visible)
+        tor.style.height = Math.ceil(najwyzsza) + 8 + 'px';
       }
       var wys = tor.clientHeight;
       var dl = 0;
@@ -222,9 +229,21 @@
 
     /* ---- Pętla ruchu --------------------------------------------------- */
 
+    /** Strona powiększona dwoma palcami: ktoś czyta z bliska, więc pasek stoi,
+        a palec przesuwa widok, a nie karty. */
+    function powiekszona() {
+      return !!window.visualViewport && window.visualViewport.scale > 1.02;
+    }
+
     function samMoze(czas) {
       return !spokoj.matches && stan.widoczny && !document.hidden && !stan.mysz && !stan.fokus && !stan.stop &&
-        !stan.podglad && !stan.trzyma && petla && czas >= wolneOd;
+        !stan.podglad && !stan.trzyma && petla && czas >= wolneOd && !powiekszona();
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', function () {
+        tor.style.touchAction = powiekszona() ? 'auto' : '';
+        rusz();
+      });
     }
 
     /** Ktoś właśnie sam przesunął pasek: chwila spokoju, potem rusza dalej. */
@@ -252,6 +271,7 @@
             cel = null;
             celNr = -1;
             if (petla) x = reszta(x, P);
+            odliczajOdNowa();
           }
         } else {
           var docelowa = plynie && samMoze(czas) ? PREDKOSC : 0;
@@ -292,6 +312,16 @@
       var gra = !spokoj.matches && !stan.stop && petla;
       kreski.classList.toggle('is-odlicza', gra);
       kreski.classList.toggle('is-stoi', gra && (!samMoze(performance.now()) || cel !== null || stan.wjazd));
+    }
+
+    /** Pasek wrócił do tej samej karty (ktoś go dotknął w chwili, gdy miał
+        ruszyć): pełna kreska już się nie wypełni, więc zaczyna od zera. */
+    function odliczajOdNowa() {
+      var kreska = !plynie && kreski && kreski.children[teraz];
+      if (!kreska) return;
+      kreska.classList.remove('is-teraz');
+      void kreska.offsetWidth;
+      kreska.classList.add('is-teraz');
     }
 
     /* ---- Dojazd do karty ----------------------------------------------- */
@@ -349,12 +379,20 @@
 
     if (kreski) {
       kreski.addEventListener('click', function (e) {
-        var r = kreski.lastChild && kreski.lastChild.getBoundingClientRect();
-        var l = kreski.getBoundingClientRect().left;
-        if (!r) return;
-        var u = Math.min(Math.max((e.clientX - l) / (r.right - l), 0), 0.999);
+        // Aktywna kreska jest dłuższa od reszty, więc szukamy najbliższej
+        var nr = -1;
+        var naj = Infinity;
+        Array.prototype.forEach.call(kreski.children, function (k, i) {
+          var r = k.getBoundingClientRect();
+          var d = Math.max(r.left - e.clientX, e.clientX - r.right, 0);
+          if (d < naj) {
+            naj = d;
+            nr = i;
+          }
+        });
+        if (nr < 0) return;
         odczekaj(2200);
-        jedz(Math.floor(u * karty.length), 0);
+        jedz(nr, 0);
       });
       kreski.addEventListener('animationend', function (e) {
         if (e.animationName === 'odliczanie' && samMoze(performance.now())) jedz(teraz + 1, 1);
@@ -367,7 +405,7 @@
     var blokujKlik = false;
 
     tor.addEventListener('pointerdown', function (e) {
-      if (e.button !== 0 || chwyt) return;
+      if (e.button !== 0 || chwyt || powiekszona()) return;
       chwyt = { id: e.pointerId, x0: e.clientX, y0: e.clientY, start: x, ruszyl: false, probki: [[e.timeStamp, e.clientX]] };
       blokujKlik = Math.abs(v) > 200; // złapanie rozpędzonego paska to nie klik w zdjęcie
       stan.trzyma = true;
@@ -379,6 +417,10 @@
 
     tor.addEventListener('pointermove', function (e) {
       if (!chwyt || e.pointerId !== chwyt.id) return;
+      if (e.pointerType === 'mouse' && !(e.buttons & 1)) {
+        pusc(e); // przycisk puszczony poza oknem przeglądarki
+        return;
+      }
       var dx = e.clientX - chwyt.x0;
       if (!chwyt.ruszyl) {
         if (Math.abs(dx) < PROG || Math.abs(dx) < Math.abs(e.clientY - chwyt.y0)) return;
@@ -434,8 +476,9 @@
       setTimeout(function () { blokujKlik = false; }, 0);
       rusz();
     }
-    tor.addEventListener('pointerup', pusc);
-    tor.addEventListener('pointercancel', pusc);
+    // Na oknie, nie na pasku: przycisk można puścić już poza nim
+    window.addEventListener('pointerup', pusc);
+    window.addEventListener('pointercancel', pusc);
 
     // Puszczenie po przeciągnięciu nie może otworzyć podglądu zdjęcia
     tor.addEventListener('click', function (e) {

@@ -6,6 +6,8 @@
    - Klawiatura: strzałki i Esc. <dialog> sam pilnuje fokusu.
    - Film powstaje dopiero po otwarciu, więc wejście na stronę nie pobiera
      ani bajta wideo. Obok otwartego zdjęcia czekają tylko dwa sąsiednie.
+   - Każdy film rusza bez dźwięku; włącza go przycisk nad filmem albo
+     głośnik na pasku samego filmu.
 
    Każdy element [data-full] w [data-lightbox-group] otwiera podgląd.
    Czysty JavaScript, zero bibliotek. */
@@ -21,6 +23,7 @@
   var btnZamknij = document.getElementById('lightbox-close');
   var btnPrev = document.getElementById('lightbox-prev');
   var btnNext = document.getElementById('lightbox-next');
+  var btnDzwiek = document.getElementById('podglad-dzwiek');
   var spokoj = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   var ODSTEP = 28; // przerwa między zdjęciami przy przesuwaniu
@@ -32,7 +35,9 @@
   var slajdy = {}; // numer karty -> <figure>
   var przesuw = 0; // o ile piksele całość jest przesunięta w bok
   var zajete = false; // trwa animacja otwarcia albo zamknięcia
+  var zaraz = false; // „zamknij” wciśnięte jeszcze w trakcie otwierania
   var otwarty = false;
+  var zKlawiatury = false;
 
   /* ---- Slajdy ----------------------------------------------------------- */
 
@@ -60,12 +65,15 @@
     var figura = document.createElement('figure');
     figura.className = 'podglad-slajd' + (zPodpisem ? ' is-opinia' : '');
     figura.prop = mini.getAttribute('width') / mini.getAttribute('height') || 0.75;
-    figura.najszersza = zPodpisem ? 600 : 1200;
+    figura.najszersza = zPodpisem ? 700 : 1200; // zrzuty opinii mają 700 px
 
     if (karta.dataset.type === 'video') {
       var film = document.createElement('video');
       film.controls = true;
       film.playsInline = true;
+      film.defaultMuted = true;
+      film.muted = true;
+      film.addEventListener('volumechange', pokazDzwiek);
       film.preload = 'none';
       film.poster = karta.dataset.poster || mini.src;
       film.src = karta.dataset.full;
@@ -123,8 +131,22 @@
       if (film && potrzebne[i] !== 0) film.pause();
     });
     licznik.textContent = nr + 1 + ' / ' + karty.length;
+    // Czytnik ekranu dostaje razem z numerem opis zdjęcia
+    var opis = document.createElement('span');
+    opis.className = 'visually-hidden';
+    opis.textContent = ' ' + (miniatura(karty[nr]).alt || karty[nr].dataset.caption || '');
+    licznik.appendChild(opis);
     btnPrev.hidden = btnNext.hidden = karty.length < 2;
+    pokazDzwiek();
     rozstaw();
+  }
+
+  /** Przycisk dźwięku: tylko przy filmie, zawsze zgodny z tym, co słychać. */
+  function pokazDzwiek() {
+    var film = slajdy[nr] && slajdy[nr].querySelector('video');
+    if (!film && document.activeElement === btnDzwiek) btnZamknij.focus({ preventScroll: true });
+    btnDzwiek.hidden = !film;
+    if (film) btnDzwiek.classList.toggle('is-gra', !film.muted && film.volume > 0);
   }
 
   function rozstaw() {
@@ -183,11 +205,14 @@
 
   function tlo(od, dokad, czas) {
     if (spokoj.matches || !okno.animate) return;
+    // Po otwarciu nic nie „trzyma” krycia: przy ściąganiu zdjęcia w dół
+    // rządzi nim --tlo
+    var opcje = { duration: czas, easing: 'ease-out', fill: dokad ? 'none' : 'forwards' };
     try {
-      okno.animate([{ opacity: od }, { opacity: dokad }], { duration: czas, easing: 'ease-out', pseudoElement: '::before', fill: 'forwards' });
+      okno.animate([{ opacity: od }, { opacity: dokad }], Object.assign({ pseudoElement: '::before' }, opcje));
     } catch (e) { /* przeglądarka bez animacji pseudoelementów: tło bez przejścia */ }
-    [licznik, btnZamknij, btnPrev, btnNext].forEach(function (el) {
-      el.animate([{ opacity: od }, { opacity: dokad }], { duration: czas, easing: 'ease-out', fill: 'forwards' });
+    [licznik, btnZamknij, btnPrev, btnNext, btnDzwiek].forEach(function (el) {
+      el.animate([{ opacity: od }, { opacity: dokad }], opcje);
     });
   }
 
@@ -216,6 +241,10 @@
     zPodpisem = grupa.dataset.lightboxGroup !== 'galeria';
     przesuw = 0;
     otwarty = true;
+    zaraz = false;
+    zKlawiatury = false;
+    try { zKlawiatury = karta.matches(':focus-visible'); } catch (e) { /* stara przeglądarka */ }
+    document.documentElement.style.setProperty('--pasek-okna', window.innerWidth - document.documentElement.clientWidth + 'px');
     document.documentElement.classList.add('podglad-otwarty');
     document.dispatchEvent(new CustomEvent('jd:podglad', { detail: { otwarty: true } }));
     okno.showModal();
@@ -235,7 +264,8 @@
       if (!otwarty) return;
       zajete = false;
       karta.style.visibility = '';
-      graj();
+      if (zaraz) zamknij();
+      else graj();
     };
   }
 
@@ -254,11 +284,18 @@
     document.documentElement.classList.remove('podglad-otwarty');
     document.dispatchEvent(new CustomEvent('jd:podglad', { detail: { otwarty: false } }));
     karty[nr].focus({ preventScroll: true });
+    // Kto otworzył myszą, a zamknął Escapem, nie potrzebuje ramki fokusu
+    if (!zKlawiatury) karty[nr].blur();
     zajete = false;
+    zaraz = false;
   }
 
   function zamknij() {
-    if (zajete || !otwarty) return;
+    if (!otwarty) return;
+    if (zajete) {
+      zaraz = true;
+      return;
+    }
     zajete = true;
     jazda = null;
     var karta = karty[nr];
@@ -288,6 +325,7 @@
   /* ---- Palec i mysz ------------------------------------------------------- */
 
   var chwyt = null;
+  var klikWTlo = false;
   var powiekszone = function () {
     return window.visualViewport && window.visualViewport.scale > 1.02;
   };
@@ -299,9 +337,14 @@
   }
 
   scena.addEventListener('pointerdown', function (e) {
+    klikWTlo = false;
     if (e.button !== 0 || zajete || powiekszone()) return;
     if (chwyt) {
       // Drugi palec: to zoom, oddajemy sterowanie
+      if (chwyt.os === 'y') {
+        slajdy[nr].querySelector('img, video').style.transform = '';
+        okno.style.removeProperty('--tlo');
+      }
       chwyt = null;
       dojedz(przesuw, 0);
       return;
@@ -363,9 +406,16 @@
         if (el.animate) el.animate([{ transform: skad }, { transform: 'none' }], { duration: 320, easing: JAZDA });
       }
     } else if (e.type === 'pointerup' && !c.cel.closest('img, video, figcaption')) {
-      zamknij(); // klik w tło
+      klikWTlo = true;
     }
   }
+  // Tło zamyka dopiero „click”, nie puszczenie palca: inaczej ten sam dotyk
+  // wcisnąłby jeszcze to, co leży na stronie pod spodem
+  scena.addEventListener('click', function () {
+    if (!klikWTlo) return;
+    klikWTlo = false;
+    zamknij();
+  });
   scena.addEventListener('pointerup', pusc);
   scena.addEventListener('pointercancel', pusc);
 
@@ -380,6 +430,13 @@
   btnZamknij.addEventListener('click', zamknij);
   btnPrev.addEventListener('click', function () { dalej(-1); });
   btnNext.addEventListener('click', function () { dalej(1); });
+  btnDzwiek.addEventListener('click', function () {
+    var film = slajdy[nr] && slajdy[nr].querySelector('video');
+    if (!film) return;
+    var slychac = !film.muted && film.volume > 0;
+    film.muted = slychac;
+    if (!slychac && !film.volume) film.volume = 1;
+  });
   okno.addEventListener('cancel', function (e) {
     e.preventDefault(); // Esc: zamykamy z animacją
     zamknij();
@@ -392,9 +449,12 @@
     else return;
     e.preventDefault();
   });
-  window.addEventListener('resize', function () {
+  var nowyRozmiar = function () {
     if (!okno.open || powiekszone()) return;
     Object.keys(slajdy).forEach(function (i) { rozmiar(slajdy[i]); });
     rozstaw();
-  });
+  };
+  // Obrót telefonu: scena dostaje ostateczny rozmiar chwilę po „resize” okna
+  if ('ResizeObserver' in window) new ResizeObserver(nowyRozmiar).observe(scena);
+  else window.addEventListener('resize', nowyRozmiar);
 })();

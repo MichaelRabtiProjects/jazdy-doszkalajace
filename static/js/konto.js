@@ -17,11 +17,12 @@
   function wrocDoGrafiku() {
     window.location.replace('index.html#grafik');
   }
-  var stan = { widok: 'ladowanie', email: '', konto: null, rezerwacje: [], blad: '', info: '', wysylanie: false };
+  var stan = { widok: 'ladowanie', email: '', konto: null, rezerwacje: [], blad: '', info: '', wysylanie: false,
+    wpisane: null }; // niezapisane „Moje dane”, żeby błąd ich nie skasował
 
   var T = {
     pl: {
-      wstep: 'Zaloguj się albo załóż konto — wystarczy e-mail. Wyślemy Ci 6-cyfrowy kod, bez haseł.',
+      wstep: 'Zaloguj się albo załóż konto — wystarczy e-mail. Wyślemy Ci <span class="gk-nowrap">6-cyfrowy</span> kod, bez haseł.',
       email: 'E-mail',
       wyslijKod: 'Wyślij kod',
       kodWyslany: function (e) { return 'Wysłaliśmy kod na ' + e + '. Sprawdź skrzynkę (także spam) — kod jest ważny 10 minut.'; },
@@ -62,13 +63,13 @@
       anuluj: 'Anuluj',
       usunieto: 'Konto usunięte.',
       zaloguj2: 'Zaloguj się',
-      blad: 'Coś poszło nie tak. Spróbuj ponownie albo zadzwoń: 690 360 164.',
-      wylaczone: 'Konta kursantów jeszcze nie działają. Zarezerwuj jazdę w grafiku albo zadzwoń: 690 360 164.',
+      blad: 'Coś poszło nie tak. Spróbuj ponownie albo zadzwoń: 690\u00a0360\u00a0164.',
+      wylaczone: 'Konta kursantów jeszcze nie działają. Zarezerwuj jazdę w grafiku albo zadzwoń: 690\u00a0360\u00a0164.',
       dni: ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'],
       doUstalenia: 'miejsce do ustalenia',
     },
     en: {
-      wstep: 'Sign in or create an account — all you need is your e-mail. We’ll send you a 6-digit code, no passwords.',
+      wstep: 'Sign in or create an account — all you need is your e-mail. We’ll send you a <span class="gk-nowrap">6-digit</span> code, no passwords.',
       email: 'E-mail',
       wyslijKod: 'Send code',
       kodWyslany: function (e) { return 'We’ve sent a code to ' + e + '. Check your inbox (and spam) — the code is valid for 10 minutes.'; },
@@ -109,8 +110,8 @@
       anuluj: 'Cancel',
       usunieto: 'Account deleted.',
       zaloguj2: 'Sign in',
-      blad: 'Something went wrong. Please try again or call +48 690 360 164.',
-      wylaczone: 'Student accounts are not available yet. Book a lesson in the schedule or call +48 690 360 164.',
+      blad: 'Something went wrong. Please try again or call +48\u00a0690\u00a0360\u00a0164.',
+      wylaczone: 'Student accounts are not available yet. Book a lesson in the schedule or call +48\u00a0690\u00a0360\u00a0164.',
       dni: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
       doUstalenia: 'meeting point to be agreed',
     },
@@ -147,7 +148,9 @@
       opcje.headers['Content-Type'] = 'application/json';
       opcje.body = JSON.stringify(dane);
     }
-    return fetch(sciezka, opcje).then(function (odp) {
+    return fetch(sciezka, opcje).catch(function () {
+      throw new Error(t('blad')); // brak internetu: po ludzku, a nie „Failed to fetch”
+    }).then(function (odp) {
       return odp.json().catch(function () { return {}; }).then(function (j) {
         if (!odp.ok) {
           var e = new Error(j.blad || t('blad'));
@@ -163,6 +166,12 @@
   function ustaw(zmiany) {
     for (var k in zmiany) stan[k] = zmiany[k];
     rysuj();
+    // Odpowiedź na „Odwołaj” i „Zapisz” stoi nad listą jazd: gdy jest poza
+    // ekranem, podjeżdżamy do niej, żeby nikt jej nie przeoczył
+    var odp = (stan.blad || stan.info) && tresc.querySelector('.konto-blad, .konto-info');
+    if (!odp) return;
+    var r = odp.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > window.innerHeight) odp.scrollIntoView({ block: 'center' });
   }
 
   /* ------------------------------------------------------------------ */
@@ -175,7 +184,7 @@
   }
 
   function formularzDanych(nowy) {
-    var k = stan.konto || {};
+    var k = stan.wpisane || stan.konto || {};
     return (
       '<form class="konto-form" id="form-profil" novalidate>' +
       '<label for="k-imie">' + t('imie') + '</label>' +
@@ -186,7 +195,7 @@
       '<label for="k-jezyk">' + t('jezyk') + '</label>' +
       '<select id="k-jezyk" name="jezyk"><option value="pl"' + (k.jezyk !== 'en' ? ' selected' : '') + '>Polski</option>' +
       '<option value="en"' + (k.jezyk === 'en' ? ' selected' : '') + '>English</option></select>' +
-      (nowy ? '<label class="konto-zgoda"><input type="checkbox" name="zgoda" required> <span>' + t('zgoda') + '</span></label>' : '') +
+      (nowy ? '<label class="konto-zgoda"><input type="checkbox" name="zgoda" required' + (k.zgoda_regulamin ? ' checked' : '') + '> <span>' + t('zgoda') + '</span></label>' : '') +
       '<button type="submit" class="btn btn-primary"' + (stan.wysylanie ? ' disabled' : '') + '>' + t('zapisz') + '</button>' +
       '</form>'
     );
@@ -257,7 +266,7 @@
         '<h2 class="konto-naglowek">' + t('nadchodzace') + '</h2>' +
         (nadchodzace.length ? nadchodzace.map(kartaRezerwacji).join('') : '<p class="konto-drobne">' + t('brakNadchodzacych') + '</p>') +
         (historia.length ? '<details class="konto-historia"><summary>' + t('historia') + ' (' + historia.length + ')</summary>' + historia.map(kartaRezerwacji).join('') + '</details>' : '') +
-        '<details class="konto-historia"><summary>' + t('mojeDane') + '</summary><div class="konto-karta">' + formularzDanych(false) + '</div></details>' +
+        '<details class="konto-historia"' + (stan.wpisane ? ' open' : '') + '><summary>' + t('mojeDane') + '</summary><div class="konto-karta">' + formularzDanych(false) + '</div></details>' +
         '<div class="konto-akcje konto-stopka">' +
         '<button type="button" class="btn btn-secondary" id="k-wyloguj">' + t('wyloguj') + '</button>' +
         '<button type="button" class="btn btn-secondary" id="k-wyloguj-wszedzie">' + t('wylogujWszedzie') + '</button>' +
@@ -289,7 +298,7 @@
   }
 
   function wyslijKod(email) {
-    ustaw({ wysylanie: true, blad: '', info: '' });
+    ustaw({ wysylanie: true, email: email, blad: '', info: '' }); // po błędzie adres zostaje w polu
     return api('/api/konto/kod', { email: email, jezyk: jezyk() })
       .then(function () {
         ustaw({ wysylanie: false, email: email, widok: stan.widok === 'usun' ? 'usun' : 'kod' });
@@ -330,10 +339,11 @@
         zgoda_regulamin: f.elements.zgoda ? f.elements.zgoda.checked : undefined,
       };
       var bylNowy = stan.widok === 'profil';
-      ustaw({ wysylanie: true, blad: '', info: '' });
+      ustaw({ wysylanie: true, blad: '', info: '', wpisane: dane });
       api('/api/konto/profil', dane)
         .then(function (d) {
           stan.konto = d.konto;
+          stan.wpisane = null;
           if (bylNowy && POWROT_GRAFIK && d.konto.kompletny) return wrocDoGrafiku();
           stan.info = bylNowy ? '' : t('zapisano');
           return wczytajPanel();
@@ -356,7 +366,7 @@
     if (b.id === 'k-zmien-email') return ustaw({ widok: 'email', blad: '', info: '' });
     if (b.id === 'k-wyloguj' || b.id === 'k-wyloguj-wszedzie') {
       return api('/api/konto/wyloguj', { wszedzie: b.id === 'k-wyloguj-wszedzie' }).then(function () {
-        ustaw({ widok: 'email', konto: null, rezerwacje: [], blad: '', info: '' });
+        ustaw({ widok: 'email', konto: null, rezerwacje: [], blad: '', info: '', wpisane: null });
       }).catch(bladNaEkran);
     }
     if (b.id === 'k-usun') {
